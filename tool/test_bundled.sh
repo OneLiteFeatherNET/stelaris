@@ -10,6 +10,9 @@
 # Usage: tool/test_bundled.sh [flutter test arguments]
 # The number of bundles is the number of processors, or BUNDLE_SHARDS.
 #
+# Runs on Linux (CI) and macOS alike, so it sticks to what both ship: no
+# nproc, no find -printf, and nothing newer than the Bash 3.2 of macOS.
+#
 # A file with a platform or skip annotation (@TestOn, @OnPlatform, @Skip,
 # @Timeout) runs on its own, as a bundle would drop the annotation. @Tags is
 # dropped too, so do not use this to run a subset of the tags.
@@ -18,7 +21,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 out=test/_bundle
-shards=${BUNDLE_SHARDS:-$(nproc)}
+shards=${BUNDLE_SHARDS:-$(getconf _NPROCESSORS_ONLN)}
 
 rm -rf "$out"
 mkdir -p "$out"
@@ -26,15 +29,23 @@ trap 'rm -rf "$out"' EXIT
 
 bundled=()
 separate=()
-# Largest files first, so the round robin below spreads them evenly.
+# Largest files first, so the round robin below spreads them evenly. wc
+# prints the size before each path, and a total line where it counts several.
 while IFS= read -r file; do
   if grep -qE '^@(TestOn|OnPlatform|Skip|Timeout)\b' "$file"; then
     separate+=("$file")
   else
     bundled+=("$file")
   fi
-done < <(find test -name '*_test.dart' -not -path "$out/*" -printf '%s %p\n' |
-  sort -rn | cut -d' ' -f2-)
+done < <(find test -name '*_test.dart' -not -path "$out/*" -exec wc -c {} + |
+  grep -v ' total$' | sort -rn | sed -E 's/^ *[0-9]+ //')
+
+# The list comes from a process substitution, whose failure set -e does not
+# see. Without files the run would pass having run next to nothing.
+if ((${#bundled[@]} == 0)); then
+  echo "test_bundled.sh: found no test files to bundle" >&2
+  exit 1
+fi
 
 if ((${#bundled[@]} < shards)); then
   shards=${#bundled[@]}
