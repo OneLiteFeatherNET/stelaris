@@ -121,6 +121,30 @@ void main() {
       expect(selectedTab(tester), 1);
     });
 
+    testWidgets('save shows on General, but not on Characters, which saves '
+        'on its own', (tester) async {
+      ApiService().fontApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter.json(
+            const PaginatedResult<FontStringDTO>(
+              items: [],
+              totalItems: 0,
+              totalPages: 0,
+              currentPage: 1,
+              pageSize: 10,
+            ).toJson((c) => c.toJson()),
+          );
+      await pumpPage(tester);
+      expect(find.byIcon(Icons.save), findsOneWidget);
+
+      await tester.tap(find.text('Characters'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.save), findsNothing);
+
+      await tester.tap(find.text('General'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.save), findsOneWidget);
+    });
+
     testWidgets('an old ?tab=fontface link opens on General', (tester) async {
       await pumpPage(tester, location: '/fonts/detail?tab=fontface');
 

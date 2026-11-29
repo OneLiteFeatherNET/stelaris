@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/api/state/app_state.dart';
-import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/feature/asset/loading/asset_library.dart';
 import 'package:stelaris/feature/item/enchantment/enchantment_page.dart';
 import 'package:stelaris/feature/item/enchantment/item_group_selector.dart';
@@ -169,27 +168,24 @@ void main() {
       expect(find.byType(ItemComponentsPage), findsOneWidget);
     });
 
-    testWidgets('shows info, delete and save in the header', (tester) async {
-      await pumpPage(tester);
-
-      expect(find.text('Info'), findsOneWidget);
-      expect(find.text('Delete'), findsOneWidget);
-      expect(find.text('Save'), findsOneWidget);
-      expect(find.byType(FloatingActionButton), findsNothing);
-    });
-
-    FilledButton saveButton(WidgetTester tester) => tester.widget<FilledButton>(
-      find.ancestor(
-        of: find.text('Save'),
-        matching: find.bySubtype<FilledButton>(),
-      ),
-    );
-
     Future<void> openEnchantments(WidgetTester tester) async {
       await tester.tap(find.widgetWithText(Tab, 'Enchantments'));
       // The tab shows its data once it loaded and stands still.
       await settleRequests(tester, showsPlaceholders);
     }
+
+    testWidgets('shows info and delete in the header, but no save on any '
+        'tab, they all save on their own', (tester) async {
+      await pumpPage(tester);
+
+      expect(find.text('Info'), findsOneWidget);
+      expect(find.text('Delete'), findsOneWidget);
+      expect(find.text('Save'), findsNothing);
+      expect(find.byType(FloatingActionButton), findsNothing);
+
+      await openEnchantments(tester);
+      expect(find.text('Save'), findsNothing);
+    });
 
     for (final (tab, skeleton) in [
       ('Enchantments', 'enchantment_skeleton'),
@@ -277,19 +273,7 @@ void main() {
       expect(find.text('Meta'), findsOneWidget);
     });
 
-    testWidgets('changing the group marks the item unsaved right away', (
-      tester,
-    ) async {
-      await pumpPage(tester);
-      expect(saveButton(tester).onPressed, isNull);
-
-      await chooseArmorGroup(tester);
-
-      expect(store.state.unsavedChanges, NavigationEntry.items);
-      expect(saveButton(tester).onPressed, isNotNull);
-    });
-
-    testWidgets('save sends the changed item', (tester) async {
+    testWidgets('changing the group saves it right away', (tester) async {
       final adapter = RecordingHttpClientAdapter({
         'id': 'item-1',
         'uiName': 'Ruby Sword',
@@ -298,10 +282,13 @@ void main() {
       await pumpPage(tester, adapter: adapter);
 
       await chooseArmorGroup(tester);
-      await tester.tap(find.text('Save'));
-      await settleRequests(tester, () => store.state.unsavedChanges != null);
+      await settleRequests(
+        tester,
+        () => store.state.selectedItem!.groupName != EnchantmentGroup.armor,
+      );
 
       expect((adapter.lastRequest!.data as Map)['groupName'], 'armor');
+      expect(store.state.selectedItem!.groupName, EnchantmentGroup.armor);
       expect(store.state.unsavedChanges, isNull);
     });
 
