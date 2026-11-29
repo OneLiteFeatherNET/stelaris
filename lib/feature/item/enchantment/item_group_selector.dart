@@ -1,9 +1,10 @@
-import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 import 'package:stelaris/api/state/actions/item_actions.dart';
 import 'package:stelaris/feature/base/button/cancel_button.dart';
 import 'package:stelaris/feature/base/page_header.dart';
+import 'package:stelaris/feature/base/snackbar/info_bar.dart';
+import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/util/constants.dart';
 import 'package:stelaris/util/app_shapes.dart';
@@ -12,9 +13,9 @@ import 'package:stelaris/util/app_shapes.dart';
 /// can carry. A header action on the Enchantments tab, which opens a menu
 /// of the groups.
 ///
-/// A change resets the enchantments, so it is confirmed in a dialog first.
-/// The button always names the item's current group: a cancelled change
-/// leaves it as it was.
+/// A change resets the enchantments, so it is confirmed in a dialog first,
+/// and is then saved right away. The button always names the item's saved
+/// group: a cancelled or failed change leaves it as it was.
 class ItemGroupSelector extends StatelessWidget {
   const ItemGroupSelector({required this.model, super.key});
 
@@ -75,10 +76,18 @@ class ItemGroupSelector extends StatelessWidget {
     );
   }
 
+  /// Saves [group] right away, like the enchantments below it.
+  Future<void> _save(BuildContext context, EnchantmentGroup group) async {
+    final (ok: _, :error) = await context.dispatchAndCatch(
+      ItemGroupUpdateAction(group),
+    );
+    if (error != null && context.mounted) context.showErrorSnackBar(error);
+  }
+
   void _confirmChange(BuildContext context, EnchantmentGroup value) {
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         return AlertDialog(
           title: Text(
             context.l10n.dialog_item_group_change_title,
@@ -101,12 +110,8 @@ class ItemGroupSelector extends StatelessWidget {
             FilledButton(
               child: Text(context.l10n.button_yes),
               onPressed: () {
-                final newEntry = model.copyWith(
-                  groupName: value,
-                  enchantments: ItemModel.defaultEnchantments,
-                );
-                context.dispatch(UpdateItemAction(newEntry));
-                Navigator.of(context).pop(true);
+                Navigator.of(dialogContext).pop(true);
+                _save(context, value);
               },
             ),
           ],

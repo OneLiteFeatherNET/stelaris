@@ -26,7 +26,7 @@ class SoundDetailPage extends StatelessWidget {
   /// refer to.
   static final List<DetailTab> tabs = [
     DetailTab('general', (l10n) => l10n.tab_general),
-    DetailTab('entries', (l10n) => l10n.tab_entries),
+    DetailTab('entries', (l10n) => l10n.tab_entries, autoSave: true),
   ];
 
   @override
@@ -35,28 +35,30 @@ class SoundDetailPage extends StatelessWidget {
       vm: () => _SoundDetailFactory(),
       onDispose: (store) =>
           store.dispatch(RemoveSelectedSoundEvent(), notify: false),
-      builder: (context, vm) => ModelDetailShell(
-        entry: NavigationEntry.sound,
-        title: vm.title,
-        actions: [
-          ModelDetailActions<SoundEventModel>(
-            entry: NavigationEntry.sound,
-            selectModel: (state) => state.selectedSoundEvent,
-            nameSelector: (model) => model.uiName,
-            keySelector: (model) => model.key ?? '',
-            deleteTitle: context.l10n.dialog_sound_delete_title,
-            deleteWarning: context.l10n.delete_dialog_related_sound,
-            removeAction: SoundRemoveAction.new,
-            readNotes: (model) => model.comment,
-          ),
-        ],
-        body: DefaultTabController(
-          // Keyed by the requested tab: a new ?tab= on the same route has to
-          // start a new controller, or the old tab would stay selected.
-          key: ValueKey(requestedTab(context)),
-          initialIndex: initialTabIndex(context, tabs),
-          length: tabs.length,
-          child: Column(
+      // Above the header, whose Save depends on the selected tab.
+      builder: (context, vm) => DefaultTabController(
+        // Keyed by the requested tab: a new ?tab= on the same route has to
+        // start a new controller, or the old tab would stay selected.
+        key: ValueKey(requestedTab(context)),
+        initialIndex: initialTabIndex(context, tabs),
+        length: tabs.length,
+        child: ModelDetailShell(
+          entry: NavigationEntry.sound,
+          title: vm.title,
+          actions: [
+            ModelDetailActions<SoundEventModel>(
+              entry: NavigationEntry.sound,
+              selectModel: (state) => state.selectedSoundEvent,
+              nameSelector: (model) => model.uiName,
+              keySelector: (model) => model.key ?? '',
+              deleteTitle: context.l10n.dialog_sound_delete_title,
+              deleteWarning: context.l10n.delete_dialog_related_sound,
+              removeAction: SoundRemoveAction.new,
+              readNotes: (model) => model.comment,
+              tabs: tabs,
+            ),
+          ],
+          body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ModelDetailTabBar(

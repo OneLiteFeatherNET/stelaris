@@ -12,7 +12,12 @@ const String detailTabParameter = 'tab';
 /// stays stable; the visible [label] comes from the localizations and can
 /// change freely.
 class DetailTab {
-  const DetailTab(this.id, this.label, {this.formerIds = const []});
+  const DetailTab(
+    this.id,
+    this.label, {
+    this.formerIds = const [],
+    this.autoSave = false,
+  });
 
   /// Lowercase, stable name of the tab, e.g. `lore`.
   final String id;
@@ -23,6 +28,11 @@ class DetailTab {
   /// Ids this tab was known by before, still accepted in `?tab=` so older
   /// links keep working (e.g. `meta` after it was merged into `general`).
   final List<String> formerIds;
+
+  /// Whether the tab saves each change right away, e.g. a list with its own
+  /// endpoints. The header shows no Save on such a tab, there is nothing to
+  /// save there.
+  final bool autoSave;
 
   /// Whether [requested] names this tab, by its id or a former one.
   bool matches(String requested) {

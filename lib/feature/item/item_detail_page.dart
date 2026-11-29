@@ -25,15 +25,17 @@ class ItemDetailPage extends StatelessWidget {
   /// The tabs in order. Their ids are what `?tab=` and the command palette
   /// refer to.
   static final List<DetailTab> tabs = [
-    DetailTab('components', (l10n) => l10n.tab_components),
+    // Every tab saves its changes right away, so the header has no Save.
+    DetailTab('components', (l10n) => l10n.tab_components, autoSave: true),
     // General (formerly Meta) only held the group, which moved next to the
     // enchantments it decides.
     DetailTab(
       'enchantments',
       (l10n) => l10n.tab_enchantments,
       formerIds: ['general', 'meta'],
+      autoSave: true,
     ),
-    DetailTab('lore', (l10n) => l10n.tab_lore),
+    DetailTab('lore', (l10n) => l10n.tab_lore, autoSave: true),
   ];
 
   @override
@@ -55,6 +57,7 @@ class ItemDetailPage extends StatelessWidget {
             deleteWarning: context.l10n.delete_dialog_related_item,
             removeAction: ItemRemoveAction.new,
             readNotes: (model) => model.comment,
+            tabs: tabs,
           ),
         ],
         body: DefaultTabController(

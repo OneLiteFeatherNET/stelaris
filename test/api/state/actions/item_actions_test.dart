@@ -424,4 +424,83 @@ void main() {
       expect(store.state.items.items, [source]);
     });
   });
+
+  group('ItemGroupUpdateAction', () {
+    const lore = PaginatedResult<ItemLoreDto>(
+      items: [ItemLoreDto(id: 'l1', text: 'Line', orderIndex: 0)],
+      totalItems: 1,
+      totalPages: 1,
+      currentPage: 1,
+      pageSize: 10,
+    );
+    const enchantments = PaginatedResult<ItemEnchantmentDto>(
+      items: [ItemEnchantmentDto(id: 'e1', name: 'sharpness', level: 2)],
+      totalItems: 1,
+      totalPages: 1,
+      currentPage: 1,
+      pageSize: 10,
+    );
+    const item = ItemModel(
+      id: 'item-1',
+      uiName: 'Sword',
+      lore: lore,
+      enchantments: enchantments,
+    );
+
+    Store<AppState> storeWithItem() => Store<AppState>(
+      initialState: const AppState().copyWith(
+        selectedItem: item,
+        items: const PaginatedResult<ItemModel>(
+          items: [item],
+          totalItems: 1,
+          totalPages: 1,
+          currentPage: 1,
+          pageSize: 10,
+        ),
+      ),
+    );
+
+    test('saves the group, keeps the lore and resets the enchantments '
+        'without leaving unsaved changes', () async {
+      final store = storeWithItem();
+      Object? sent;
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter((options) {
+            sent = options.data;
+            return FakeHttpClientAdapter.response({
+              'id': 'item-1',
+              'uiName': 'Sword',
+              'groupName': 'armor',
+            });
+          });
+
+      await store.dispatchAndWait(ItemGroupUpdateAction(EnchantmentGroup.armor));
+
+      expect((sent as Map)['groupName'], 'armor');
+      final selected = store.state.selectedItem!;
+      expect(selected.groupName, EnchantmentGroup.armor);
+      expect(selected.lore, lore);
+      expect(selected.enchantments, ItemModel.defaultEnchantments);
+      expect(
+        store.state.items.items.single.groupName,
+        EnchantmentGroup.armor,
+      );
+      expect(store.state.unsavedChanges, isNull);
+    });
+
+    test('a failed save keeps the old group and the enchantments', () async {
+      final store = storeWithItem();
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter.json({'status': 500}, statusCode: 500);
+
+      // The store has no wrapError, so the backend's error is rethrown.
+      await expectLater(
+        store.dispatchAndWait(ItemGroupUpdateAction(EnchantmentGroup.armor)),
+        throwsA(anything),
+      );
+
+      expect(store.state.selectedItem, item);
+      expect(store.state.items.items.single, item);
+    });
+  });
 }
