@@ -7,6 +7,7 @@ import 'package:stelaris/feature/base/snackbar/info_bar.dart';
 import 'package:stelaris/feature/base/unsaved/unsaved_changes_guard.dart';
 import 'package:stelaris/feature/dialogs/model_info_dialog.dart';
 import 'package:stelaris/feature/dialogs/notes_view_dialog.dart';
+import 'package:stelaris/feature/model/detail_tabs.dart';
 import 'package:stelaris/feature/model/model_page.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 import 'package:stelaris/util/constants.dart';
@@ -16,7 +17,8 @@ import 'package:stelaris/feature/model/model_delete.dart';
 
 /// The Notes / Info / Delete / Save actions of a detail page's [PageHeader].
 /// Notes only appear when [readNotes] is given, Delete only when
-/// [removeAction] is given. Opens
+/// [removeAction] is given, Save only on [tabs] that don't save on their
+/// own. Opens
 /// the same dialogs as a grid card's menu, so both places stay in sync.
 ///
 /// The model is read from the store when an action is pressed (via
@@ -33,6 +35,7 @@ class ModelDetailActions<E extends DataModel> extends StatelessWidget {
     this.deleteWarning,
     this.readNotes,
     this.namespace,
+    this.tabs,
     super.key,
   });
 
@@ -55,6 +58,11 @@ class ModelDetailActions<E extends DataModel> extends StatelessWidget {
   /// null. A model whose key lies outside the project, e.g. the block of a
   /// blockstate, names its own.
   final String? namespace;
+
+  /// The page's tabs, when it has any. Save is left out while a tab that
+  /// saves on its own ([DetailTab.autoSave]) is selected, which needs a
+  /// [DefaultTabController] above the header.
+  final List<DetailTab>? tabs;
 
   String _namespacedKey(AppState state, E model) =>
       '${namespace ?? state.selectedProject?.key ?? ''}:${keySelector(model)}';
@@ -143,17 +151,45 @@ class ModelDetailActions<E extends DataModel> extends StatelessWidget {
           label: l10n.menu_item_info,
           onPressed: () => _openInfo(context),
         ),
-        const SizedBox(width: 8),
         if (removeAction case final removeAction?) ...[
+          const SizedBox(width: 8),
           PageHeaderAction(
             icon: deleteIcon,
             label: l10n.button_delete,
             onPressed: () => _openDelete(context, removeAction),
           ),
-          const SizedBox(width: 8),
         ],
-        DetailSaveAction(entry: entry),
+        _SaveSlot(entry: entry, tabs: tabs),
       ],
+    );
+  }
+}
+
+/// The header's Save with the gap in front of it, or nothing while a tab
+/// that saves on its own is selected.
+class _SaveSlot extends StatelessWidget {
+  const _SaveSlot({required this.entry, required this.tabs});
+
+  final NavigationEntry entry;
+  final List<DetailTab>? tabs;
+
+  static const Widget _hidden = SizedBox.shrink();
+
+  @override
+  Widget build(BuildContext context) {
+    final save = Padding(
+      padding: const EdgeInsetsDirectional.only(start: 8),
+      child: DetailSaveAction(entry: entry),
+    );
+    final tabs = this.tabs;
+    if (tabs == null) return save;
+    if (tabs.every((tab) => tab.autoSave)) return _hidden;
+    final controller = DefaultTabController.maybeOf(context);
+    if (controller == null) return save;
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) =>
+          tabs[controller.index].autoSave ? _hidden : save,
     );
   }
 }

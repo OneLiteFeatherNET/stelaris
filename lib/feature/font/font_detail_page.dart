@@ -35,6 +35,7 @@ class FontDetailPage extends StatelessWidget {
       'characters',
       (l10n) => l10n.tab_characters,
       formerIds: ['chars'],
+      autoSave: true,
     ),
   ];
 
@@ -43,28 +44,30 @@ class FontDetailPage extends StatelessWidget {
     return StoreConnector<AppState, _FontDetailView>(
       vm: () => _FontDetailFactory(),
       onDispose: (store) => store.dispatch(RemoveSelectedFont(), notify: false),
-      builder: (context, vm) => ModelDetailShell(
-        entry: NavigationEntry.font,
-        title: vm.title,
-        actions: [
-          ModelDetailActions<FontModel>(
-            entry: NavigationEntry.font,
-            selectModel: (state) => state.selectedFont,
-            nameSelector: (model) => model.uiName,
-            keySelector: (model) => model.key ?? '',
-            deleteTitle: context.l10n.dialog_font_delete_title,
-            deleteWarning: context.l10n.delete_dialog_related_font,
-            removeAction: FontRemoveAction.new,
-            readNotes: (model) => model.comment,
-          ),
-        ],
-        body: DefaultTabController(
-          // Keyed by the requested tab: a new ?tab= on the same route has to
-          // start a new controller, or the old tab would stay selected.
-          key: ValueKey(requestedTab(context)),
-          initialIndex: initialTabIndex(context, tabs),
-          length: tabs.length,
-          child: Column(
+      // Above the header, whose Save depends on the selected tab.
+      builder: (context, vm) => DefaultTabController(
+        // Keyed by the requested tab: a new ?tab= on the same route has to
+        // start a new controller, or the old tab would stay selected.
+        key: ValueKey(requestedTab(context)),
+        initialIndex: initialTabIndex(context, tabs),
+        length: tabs.length,
+        child: ModelDetailShell(
+          entry: NavigationEntry.font,
+          title: vm.title,
+          actions: [
+            ModelDetailActions<FontModel>(
+              entry: NavigationEntry.font,
+              selectModel: (state) => state.selectedFont,
+              nameSelector: (model) => model.uiName,
+              keySelector: (model) => model.key ?? '',
+              deleteTitle: context.l10n.dialog_font_delete_title,
+              deleteWarning: context.l10n.delete_dialog_related_font,
+              removeAction: FontRemoveAction.new,
+              readNotes: (model) => model.comment,
+              tabs: tabs,
+            ),
+          ],
+          body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ModelDetailTabBar(
