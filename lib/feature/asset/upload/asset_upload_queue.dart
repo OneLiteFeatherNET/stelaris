@@ -113,6 +113,7 @@ class AssetUploadQueue extends ChangeNotifier {
     required this.upload,
     required this.onStored,
     required this.extension,
+    this.findSame,
     this.maxKeyTries = 20,
   });
 
@@ -121,6 +122,10 @@ class AssetUploadQueue extends ChangeNotifier {
 
   /// The file extension taken, e.g. `.ogg`, in lower case.
   final String extension;
+
+  /// An asset already stored with the content of a read file, handed to
+  /// [onStored] instead of storing the file again; null to store it.
+  final AssetModel? Function(PickedAssetFile file)? findSame;
 
   /// How many keys are tried, the suggested one and its numbered variants.
   final int maxKeyTries;
@@ -226,6 +231,7 @@ class AssetUploadQueue extends ChangeNotifier {
       upload._fail(AssetUploadProblem.tooLarge, size: picked.bytes.length);
       return null;
     }
+    if (findSame?.call(picked) case final same?) return same;
     for (var attempt = 1; attempt <= maxKeyTries; attempt++) {
       final path = attempt == 1 ? upload.keyPath : '${upload.keyPath}_$attempt';
       try {

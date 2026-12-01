@@ -14,10 +14,15 @@ class AssetUploadCard extends StatelessWidget {
     required this.onRetry,
     required this.onDismiss,
     required this.unsupportedMessage,
+    this.compact = false,
     super.key,
   });
 
   final AssetUpload upload;
+
+  /// Whether the card is as low as a compact texture card: only the bar
+  /// shows the progress, and a failure gets one line, its tooltip the rest.
+  final bool compact;
 
   /// Why a file of another type is not uploaded, e.g. only `.ogg` is.
   final String unsupportedMessage;
@@ -84,19 +89,23 @@ class AssetUploadCard extends StatelessWidget {
   Widget _progress(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final stage = upload.stage == AssetUploadStage.waiting
+        ? l10n.asset_upload_waiting
+        : l10n.asset_upload_uploading;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          upload.stage == AssetUploadStage.waiting
-              ? l10n.asset_upload_waiting
-              : l10n.asset_upload_uploading,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        if (!compact) ...[
+          Text(
+            stage,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
+          const SizedBox(height: 8),
+        ],
         LinearProgressIndicator(
+          semanticsLabel: stage,
           value: upload.stage == AssetUploadStage.waiting ? 0 : upload.progress,
         ),
       ],
@@ -120,14 +129,15 @@ class AssetUploadCard extends StatelessWidget {
       AssetUploadProblem.uploadFailed ||
       null => upload.message ?? l10n.asset_upload_failed,
     };
-    return Text(
+    final text = Text(
       reason,
       style: theme.textTheme.bodySmall?.copyWith(
         color: theme.colorScheme.error,
       ),
-      maxLines: 2,
+      maxLines: compact ? 1 : 2,
       overflow: TextOverflow.ellipsis,
     );
+    return compact ? Tooltip(message: reason, child: text) : text;
   }
 }
 

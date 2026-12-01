@@ -385,7 +385,7 @@ class _SoundPickerState extends State<SoundPicker> {
       controller: _dropInfo,
       hint: l10n.sound_picker_upload,
       skippedMessage: l10n.sound_picker_skipped,
-      chooseLabel: l10n.sound_picker_choose_files,
+      chooseLabel: l10n.asset_picker_choose_files,
       chooseKey: const Key('sound_picker_upload'),
       onChoose: _chooseFiles,
     );

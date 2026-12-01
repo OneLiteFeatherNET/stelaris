@@ -870,7 +870,6 @@
   "sound_picker_title": "Add sounds",
   "sound_picker_drop": "Drop .ogg files to upload them",
   "sound_picker_upload": "Drop .ogg files anywhere here to add them, or",
-  "sound_picker_choose_files": "choose files",
   "sound_picker_skipped": "{count, plural, =1{One file skipped, only .ogg is supported} other{{count} files skipped, only .ogg is supported}}",
   "@sound_picker_skipped": {
     "placeholders": {
@@ -1418,7 +1417,25 @@
   "asset_textures_none_unused": "Every texture is in use.",
   "asset_textures_load_failed": "The textures could not be loaded.",
   "asset_textures_upload_title": "Upload a texture",
-  "asset_textures_picker_upload": "Upload…",
+  "asset_picker_choose_files": "choose files",
+  "asset_textures_picker_drop_hint": "Drop .png files anywhere here to store them under {key}, or",
+  "@asset_textures_picker_drop_hint": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "asset_textures_picker_skipped": "{count, plural, =1{One file skipped, only .png is supported} other{{count} files skipped, only .png is supported}}",
+  "@asset_textures_picker_skipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "asset_textures_picker_drop": "Drop .png files to upload them",
+  "asset_textures_drop_rejected": "Only .png files",
   "asset_textures_picker_filter": "Filter & sort",
   "asset_textures_picker_sort_key": "Key (A–Z)",
   "asset_textures_picker_sort_edited": "Edited (newest first)",
