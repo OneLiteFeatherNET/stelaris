@@ -12,6 +12,7 @@ import 'package:stelaris/feature/asset/upload/asset_file_drop_target.dart';
 import 'package:stelaris/feature/base/page_header.dart';
 import 'package:stelaris/feature/base/empty_data_widget.dart';
 import 'package:stelaris/feature/base/snackbar/info_bar.dart';
+import 'package:stelaris/feature/dialogs/delete_dialog.dart';
 import 'package:stelaris/feature/model/model_grid.dart';
 import 'package:stelaris/feature/sound/card/sound_file_card.dart';
 import 'package:stelaris/feature/sound/modal/sound_file_modal_helper.dart';
@@ -351,25 +352,29 @@ class _SoundFileEntriesState extends State<SoundFileEntryPage>
     _playback.replaceCurrent(saved ?? updated);
   }
 
-  Future<void> _confirmAndDelete(SoundFileSource source) async {
+  /// Asks in the delete dialog of the other lists before [source] is
+  /// unlinked; an uploaded sound it plays stays in the project.
+  void _confirmAndDelete(SoundFileSource source) {
+    final name = _assetNames[source.assetId] ?? source.name;
     showDialog<bool>(
       context: context,
-      builder: (BuildContext context) => AlertDialog(
-        title: Text(context.l10n.sound_file_delete_title),
-        content: Text(context.l10n.sound_file_delete_body),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(context.l10n.button_cancel),
+      builder: (context) => DeleteDialog<SoundFileSource>(
+        title: context.l10n.sound_file_delete_title,
+        header: [
+          TextSpan(text: context.l10n.delete_dialog_first_line),
+          TextSpan(
+            text: name,
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
-          FilledButton(
-            onPressed: () {
-              Navigator.of(context).pop(true);
-              context.dispatch(SoundFileSourceDeleteAction(source));
-            },
-            child: Text(context.l10n.button_delete),
-          ),
+          TextSpan(text: context.l10n.delete_dialog_entry),
+          if (source.assetId != null)
+            TextSpan(text: ' ${context.l10n.sound_file_delete_body}'),
         ],
+        value: source,
+        successfully: (value) {
+          context.dispatch(SoundFileSourceDeleteAction(value));
+          return true;
+        },
       ),
     );
   }

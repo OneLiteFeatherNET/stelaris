@@ -3110,7 +3110,7 @@ abstract class AppLocalizations {
   /// No description provided for @sound_file_delete_body.
   ///
   /// In en, this message translates to:
-  /// **'Unlink this file from the sound event?'**
+  /// **'The uploaded sound stays in the project.'**
   String get sound_file_delete_body;
 
   /// No description provided for @sound_section_weight_attenuation.
