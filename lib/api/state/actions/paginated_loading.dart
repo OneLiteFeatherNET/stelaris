@@ -1,5 +1,7 @@
 import 'package:async_redux/async_redux.dart';
+import 'package:dio/dio.dart';
 import 'package:stelaris/api/client_api.dart';
+import 'package:stelaris/api/model/problem_detail.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
@@ -42,6 +44,10 @@ class ModelList<T extends DataModel> {
 /// Loads the first page of [list] when none is loaded. The overview
 /// dispatches it when it opens; further pages are loaded by scrolling, so a
 /// list that already has a page is left alone.
+///
+/// A failed load doesn't throw: it counts as failed, so the overview asks
+/// `isFailed` for the action type and `exceptionFor` for the reason, which
+/// is the backend's problem detail when it sent one.
 abstract class InitListAction<T extends DataModel>
     extends ReduxAction<AppState> {
   InitListAction(this.list);
@@ -53,6 +59,13 @@ abstract class InitListAction<T extends DataModel>
     if (list.of(state).items.isNotEmpty) return null;
     return list.replaceWithFirstPage(() => state);
   }
+
+  @override
+  Object? wrapError(Object error, StackTrace stackTrace) => UserException(
+    error is DioException
+        ? ProblemDetail.fromDioException(error).displayMessage
+        : '$error',
+  ).withDialog(false);
 }
 
 /// Appends the next page of [list], if there is one.

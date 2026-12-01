@@ -66,6 +66,8 @@ class SoundPage extends StatelessWidget {
             context.go('${NavigationEntry.sound.route}/detail');
           },
           onRefresh: () => context.dispatch(RefreshSoundAction()),
+          loadAction: InitSoundAction,
+          onRetry: () => context.dispatch(InitSoundAction()),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore

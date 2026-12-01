@@ -87,6 +87,12 @@ class ModelPage<E extends DataModel> extends StatefulWidget {
   final bool hasMore;
   final bool isLoadingMore;
 
+  /// The action that loads the first page. While nothing is loaded and it
+  /// failed, the page says why instead of showing an empty list, with
+  /// [onRetry] to load again.
+  final Type? loadAction;
+  final VoidCallback? onRetry;
+
   const ModelPage({
     required this.entry,
     required this.models,
@@ -108,6 +114,8 @@ class ModelPage<E extends DataModel> extends StatefulWidget {
     this.onLoadMore,
     this.hasMore = false,
     this.isLoadingMore = false,
+    this.loadAction,
+    this.onRetry,
     super.key,
   });
 
@@ -212,6 +220,28 @@ class _ModelPageState<E extends DataModel> extends State<ModelPage<E>> {
           onPressed: () => context.dispatch(ClearSearchAction()),
           child: Text(l10n.search_reset),
         ),
+      );
+    }
+
+    final loadAction = widget.loadAction;
+    if (widget.models.isEmpty &&
+        loadAction != null &&
+        context.isFailed(loadAction)) {
+      final l10n = context.l10n;
+      final onRetry = widget.onRetry;
+      return EmptyDataWidget.full(
+        key: const Key('model_page_load_failed'),
+        header: l10n.model_page_load_failed,
+        subHeader:
+            context.exceptionFor(loadAction)?.message ??
+            l10n.model_page_load_failed_hint,
+        icon: Icons.cloud_off_outlined,
+        action: onRetry == null
+            ? null
+            : FilledButton.tonal(
+                onPressed: onRetry,
+                child: Text(l10n.model_page_load_retry),
+              ),
       );
     }
 

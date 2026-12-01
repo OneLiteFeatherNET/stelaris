@@ -2849,6 +2849,24 @@ abstract class AppLocalizations {
   /// **'Clear search'**
   String get search_clear_tooltip;
 
+  /// No description provided for @model_page_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The list could not be loaded'**
+  String get model_page_load_failed;
+
+  /// No description provided for @model_page_load_failed_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not answer. Check the connection and try again.'**
+  String get model_page_load_failed_hint;
+
+  /// No description provided for @model_page_load_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get model_page_load_retry;
+
   /// No description provided for @search_no_results.
   ///
   /// In en, this message translates to:
