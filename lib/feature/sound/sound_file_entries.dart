@@ -13,6 +13,7 @@ import 'package:stelaris/feature/asset/upload/asset_file_drop_target.dart';
 import 'package:stelaris/feature/asset/upload/asset_file_types.dart';
 import 'package:stelaris/feature/base/page_header.dart';
 import 'package:stelaris/feature/base/empty_data_widget.dart';
+import 'package:stelaris/feature/base/list_load_failure.dart';
 import 'package:stelaris/feature/base/snackbar/info_bar.dart';
 import 'package:stelaris/feature/dialogs/delete_dialog.dart';
 import 'package:stelaris/feature/model/model_grid.dart';
@@ -201,9 +202,20 @@ class _SoundFileEntriesState extends State<SoundFileEntryPage>
                     label: context.l10n.sound_files_drop,
                     rejectedLabel: context.l10n.sound_drop_rejected,
                     child: vm.hasNoFiles
-                        ? const Align(
+                        ? Align(
                             alignment: Alignment.topCenter,
-                            child: EmptyDataWidget(),
+                            child:
+                                ListLoadFailure.failed(
+                                  context,
+                                  InitSoundFileAction,
+                                )
+                                ? ListLoadFailure(
+                                    loadAction: InitSoundFileAction,
+                                    onRetry: () => context.dispatch(
+                                      InitSoundFileAction(),
+                                    ),
+                                  )
+                                : const EmptyDataWidget(),
                           )
                         : _buildGrid(vm),
                   ),
@@ -241,7 +253,10 @@ class _SoundFileEntriesState extends State<SoundFileEntryPage>
       cardHeight: SoundFileCard.height,
       hasMore: vm.hasNextPage,
       isLoadingMore: vm.isLoadingFiles,
-      onLoadMore: vm.onLoadMoreSoundFiles,
+      onLoadMore: switch (vm.nextPage) {
+        final nextPage? => () => context.dispatchListLoad(nextPage),
+        null => null,
+      },
       itemBuilder: (context, source) => _buildFileCard(projectId, source),
     );
   }

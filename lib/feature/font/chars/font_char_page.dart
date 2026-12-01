@@ -7,6 +7,7 @@ import 'package:stelaris/api/state/factory/font/selected_font_char_state.dart';
 import 'package:stelaris/feature/font/chars/char_list_view.dart';
 import 'package:stelaris/feature/font/chars/font_char_row_warning.dart';
 import 'package:stelaris/feature/base/empty_data_widget.dart';
+import 'package:stelaris/feature/base/list_load_failure.dart';
 import 'package:stelaris/feature/font/chars/dialog/font_char_dialog.dart';
 import 'package:stelaris/feature/font/chars/dialog/font_char_info_dialog.dart';
 import 'package:stelaris/feature/base/page_header.dart';
@@ -49,7 +50,7 @@ class FontCharPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               FontCharRowWarning(lengths: vm.lineLengths),
-              Expanded(child: _buildBodyContent(vm)),
+              Expanded(child: _buildBodyContent(context, vm)),
             ],
           ),
         );
@@ -57,7 +58,14 @@ class FontCharPage extends StatelessWidget {
     );
   }
 
-  Widget _buildBodyContent(SelectedFontCharView vm) {
+  Widget _buildBodyContent(BuildContext context, SelectedFontCharView vm) {
+    if (!vm.hasChars &&
+        ListLoadFailure.failed(context, FontCharFetchAction)) {
+      return ListLoadFailure(
+        loadAction: FontCharFetchAction,
+        onRetry: () => context.dispatch(FontCharFetchAction()),
+      );
+    }
     if (!vm.hasChars) {
       return const EmptyDataWidget();
     } else if (vm.isLoadingMore) {

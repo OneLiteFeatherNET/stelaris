@@ -8,7 +8,9 @@ import 'package:stelaris/api/state/app_state.dart';
 
 /// Loads the chars of the selected font: the first page when none is loaded,
 /// and the next page otherwise. The chars tab dispatches it when it opens.
-class FontCharFetchAction extends ReduxAction<AppState> {
+/// A failed load doesn't throw, see [ReportsListLoadFailure].
+class FontCharFetchAction extends ReduxAction<AppState>
+    with ReportsListLoadFailure {
   @override
   Future<AppState?> reduce() async {
     if (state.selectedFont == null) return null;
@@ -28,8 +30,10 @@ class FontCharFetchAction extends ReduxAction<AppState> {
 /// Appends the next page of chars to the selected font, if there is one.
 ///
 /// While it loads, `isWaiting(FontCharLoadMoreAction)` is true, and another
-/// one dispatched meanwhile is dropped.
-class FontCharLoadMoreAction extends ReduxAction<AppState> with NonReentrant {
+/// one dispatched meanwhile is dropped. A failed load doesn't throw, see
+/// [ReportsListLoadFailure].
+class FontCharLoadMoreAction extends ReduxAction<AppState>
+    with NonReentrant, ReportsListLoadFailure {
   @override
   Future<AppState?> reduce() async {
     final FontModel? selected = state.selectedFont;

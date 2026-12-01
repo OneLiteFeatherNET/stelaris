@@ -7,6 +7,7 @@ import 'package:stelaris/feature/base/mixins/infinite_scroll_mixin.dart';
 import 'package:stelaris/feature/dialogs/delete_dialog.dart';
 import 'package:stelaris/feature/font/chars/char_list_item.dart';
 import 'package:stelaris/feature/font/chars/dialog/font_char_dialog.dart';
+import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/font_part.dart';
 import 'package:stelaris/util/functions.dart';
 import 'package:stelaris/util/l10n_ext.dart';
@@ -87,6 +88,6 @@ class _CharListViewState extends State<CharListView>
 
   @override
   void onLoadMore() {
-    context.dispatch(FontCharLoadMoreAction());
+    context.dispatchListLoad(FontCharLoadMoreAction.new);
   }
 }

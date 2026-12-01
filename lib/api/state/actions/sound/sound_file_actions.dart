@@ -5,7 +5,10 @@ import 'package:stelaris_models/stelaris_models.dart';
 import 'package:stelaris/api/service/client/sound_client_api.dart';
 import 'package:stelaris/api/state/app_state.dart';
 
-class InitSoundFileAction extends ReduxAction<AppState> {
+/// Loads the first page of files of the selected sound event when none is
+/// loaded. A failed load doesn't throw, see [ReportsListLoadFailure].
+class InitSoundFileAction extends ReduxAction<AppState>
+    with ReportsListLoadFailure {
   @override
   Future<AppState?> reduce() async {
     if (state.selectedSoundEvent == null) return null;
@@ -135,8 +138,10 @@ class SoundFileSourceDeleteAction extends ReduxAction<AppState> {
 /// Appends the page [pageToLoad] of files to the selected sound event.
 ///
 /// While it loads, `isWaiting(LoadMoreSoundFiles)` is true, and another one
-/// dispatched meanwhile is dropped.
-class LoadMoreSoundFiles extends ReduxAction<AppState> with NonReentrant {
+/// dispatched meanwhile is dropped. A failed load doesn't throw, see
+/// [ReportsListLoadFailure].
+class LoadMoreSoundFiles extends ReduxAction<AppState>
+    with NonReentrant, ReportsListLoadFailure {
   LoadMoreSoundFiles({required this.pageToLoad, this.pageSize = 1});
 
   final int pageToLoad;
