@@ -9,6 +9,7 @@ import 'package:stelaris/feature/blockstate/block_state_create_dialog.dart';
 import 'package:stelaris/feature/model/model_card_content.dart';
 import 'package:stelaris/feature/model/model_notes.dart';
 import 'package:stelaris/feature/model/model_page.dart';
+import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
@@ -66,13 +67,13 @@ class BlockStatePage extends StatelessWidget {
             context.dispatch(SelectBlockStateAction(model));
             context.go('${NavigationEntry.blockstates.route}/detail');
           },
-          onRefresh: () => context.dispatch(RefreshBlockStateAction()),
+          onRefresh: () => context.dispatchListLoad(RefreshBlockStateAction.new),
           loadAction: InitBlockStateAction,
           onRetry: () => context.dispatch(InitBlockStateAction()),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore
-              ? () => context.dispatch(LoadMoreBlockStatesAction())
+              ? () => context.dispatchListLoad(LoadMoreBlockStatesAction.new)
               : null,
         );
       },

@@ -10,6 +10,7 @@ import 'package:stelaris/feature/model/model_card_content.dart';
 import 'package:stelaris/feature/model/model_create.dart';
 import 'package:stelaris/feature/model/model_notes.dart';
 import 'package:stelaris/feature/model/model_page.dart';
+import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/feature/model/model_copy.dart';
 
@@ -65,13 +66,13 @@ class FontPage extends StatelessWidget {
             context.dispatch(SelectFontAction(model));
             context.go('${NavigationEntry.font.route}/detail');
           },
-          onRefresh: () => context.dispatch(RefreshFontAction()),
+          onRefresh: () => context.dispatchListLoad(RefreshFontAction.new),
           loadAction: InitFontAction,
           onRetry: () => context.dispatch(InitFontAction()),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore
-              ? () => context.dispatch(LoadMoreFontsAction())
+              ? () => context.dispatchListLoad(LoadMoreFontsAction.new)
               : null,
         );
       },

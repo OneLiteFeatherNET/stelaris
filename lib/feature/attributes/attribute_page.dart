@@ -11,6 +11,7 @@ import 'package:stelaris/feature/model/model_card_content.dart';
 import 'package:stelaris/feature/model/model_create.dart';
 import 'package:stelaris/feature/model/model_notes.dart';
 import 'package:stelaris/feature/model/model_page.dart';
+import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/feature/model/model_copy.dart';
 
@@ -88,13 +89,13 @@ class AttributePage extends StatelessWidget {
             context.dispatch(SelectAttributeAction(model));
             context.go('${NavigationEntry.attributes.route}/detail');
           },
-          onRefresh: () => context.dispatch(RefreshAttributeAction()),
+          onRefresh: () => context.dispatchListLoad(RefreshAttributeAction.new),
           loadAction: InitAttributeAction,
           onRetry: () => context.dispatch(InitAttributeAction()),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore
-              ? () => context.dispatch(LoadMoreAttributesAction())
+              ? () => context.dispatchListLoad(LoadMoreAttributesAction.new)
               : null,
         );
       },

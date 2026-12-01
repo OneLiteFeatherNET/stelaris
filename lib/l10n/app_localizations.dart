@@ -2867,6 +2867,12 @@ abstract class AppLocalizations {
   /// **'Try again'**
   String get model_page_load_retry;
 
+  /// No description provided for @model_page_reload_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The list could not be loaded: {reason}'**
+  String model_page_reload_failed(String reason);
+
   /// No description provided for @search_no_results.
   ///
   /// In en, this message translates to:

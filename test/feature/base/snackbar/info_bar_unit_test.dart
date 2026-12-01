@@ -100,6 +100,25 @@ void main() {
       expect(snackBar.backgroundColor, equals(Colors.red.shade800));
       expect(snackBar.behavior, equals(SnackBarBehavior.floating));
       expect(snackBar.duration, equals(const Duration(seconds: 4)));
+      expect(snackBar.action, isNull);
+    });
+
+    test('createErrorText shows its action in white on the red', () {
+      var pressed = false;
+      final snackBar = factory.createErrorText(
+        'Load failed',
+        action: SnackBarAction(
+          label: 'Try again',
+          onPressed: () => pressed = true,
+        ),
+      );
+
+      final action = snackBar.action!;
+      expect(action.label, 'Try again');
+      expect(action.textColor, Colors.white);
+      expect(snackBar.persist, isFalse);
+      action.onPressed();
+      expect(pressed, isTrue);
     });
 
     test('createWarning returns styled amber SnackBar with warning icon', () {

@@ -10,6 +10,7 @@ import 'package:stelaris/feature/model/model_card_content.dart';
 import 'package:stelaris/feature/model/model_create.dart';
 import 'package:stelaris/feature/model/model_notes.dart';
 import 'package:stelaris/feature/model/model_page.dart';
+import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/feature/model/model_copy.dart';
 
@@ -63,13 +64,13 @@ class AdvancementPage extends StatelessWidget {
             context.dispatch(SelectedAdvancementAction(model));
             context.go('${NavigationEntry.advancements.route}/detail');
           },
-          onRefresh: () => context.dispatch(RefreshAdvancementAction()),
+          onRefresh: () => context.dispatchListLoad(RefreshAdvancementAction.new),
           loadAction: InitAdvancementAction,
           onRetry: () => context.dispatch(InitAdvancementAction()),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore
-              ? () => context.dispatch(LoadMoreAdvancementsAction())
+              ? () => context.dispatchListLoad(LoadMoreAdvancementsAction.new)
               : null,
         );
       },
