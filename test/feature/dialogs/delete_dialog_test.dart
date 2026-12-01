@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,5 +73,42 @@ void main() {
         expect(label.text.style?.color, theme.colorScheme.onError);
       });
     }
+
+    testWidgets('stays open while and after a failed delete', (tester) async {
+      final answer = Completer<bool>();
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showDialog(
+                context: context,
+                builder: (_) => DeleteDialog<String>(
+                  title: 'Delete lore',
+                  header: const [TextSpan(text: 'Header text')],
+                  value: 'value',
+                  successfully: (_) => answer.future,
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNull,
+      );
+
+      answer.complete(false);
+      await tester.pumpAndSettle();
+      expect(find.byType(DeleteDialog<String>), findsOneWidget);
+    });
   });
 }
