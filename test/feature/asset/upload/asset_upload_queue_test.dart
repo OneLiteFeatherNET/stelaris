@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stelaris/feature/asset/picker/picked_asset_file.dart';
-import 'package:stelaris/feature/sound/upload/sound_upload_queue.dart';
+import 'package:stelaris/feature/asset/upload/asset_upload_queue.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
 PendingAssetFile _file(String name, {int size = 4}) => PendingAssetFile(
@@ -59,9 +59,10 @@ void main() {
 
   late _Backend backend;
   late List<AssetModel> stored;
-  late SoundUploadQueue queue;
+  late AssetUploadQueue queue;
 
-  SoundUploadQueue newQueue({int maxKeyTries = 20}) => SoundUploadQueue(
+  AssetUploadQueue newQueue({int maxKeyTries = 20}) => AssetUploadQueue(
+    extension: '.ogg',
     upload: backend.upload,
     onStored: stored.add,
     maxKeyTries: maxKeyTries,
@@ -117,8 +118,8 @@ void main() {
     await settle();
 
     final upload = queue.uploads.single;
-    expect(upload.stage, SoundUploadStage.failed);
-    expect(upload.problem, SoundUploadProblem.keyTaken);
+    expect(upload.stage, AssetUploadStage.failed);
+    expect(upload.problem, AssetUploadProblem.keyTaken);
     expect(stored, isEmpty);
   });
 
@@ -127,7 +128,7 @@ void main() {
     await settle();
 
     final upload = queue.uploads.single;
-    expect(upload.problem, SoundUploadProblem.unsupported);
+    expect(upload.problem, AssetUploadProblem.unsupported);
     expect(upload.retryable, isFalse);
     expect(backend.tried, isEmpty);
   });
@@ -137,14 +138,15 @@ void main() {
     await settle();
 
     final upload = queue.uploads.single;
-    expect(upload.problem, SoundUploadProblem.tooLarge);
+    expect(upload.problem, AssetUploadProblem.tooLarge);
     expect(upload.size, maxAssetFileBytes + 1);
     expect(backend.tried, isEmpty);
   });
 
   test('a retry after another refusal stores the file', () async {
     var refuse = true;
-    queue = SoundUploadQueue(
+    queue = AssetUploadQueue(
+      extension: '.ogg',
       upload:
           ({
             required key,
@@ -162,7 +164,7 @@ void main() {
     add([_file('click.ogg')]);
     await settle();
     final upload = queue.uploads.single;
-    expect(upload.problem, SoundUploadProblem.uploadFailed);
+    expect(upload.problem, AssetUploadProblem.uploadFailed);
     expect(upload.retryable, isTrue);
 
     refuse = false;
@@ -182,8 +184,8 @@ void main() {
     expect(backend.tried, ['vulpes:ui/a']);
     expect(queue.busy, isTrue);
     expect(queue.uploads.map((upload) => upload.stage), [
-      SoundUploadStage.uploading,
-      SoundUploadStage.waiting,
+      AssetUploadStage.uploading,
+      AssetUploadStage.waiting,
     ]);
 
     backend.gate!.complete();
