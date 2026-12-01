@@ -7,17 +7,23 @@ import 'package:stelaris/api/state/actions/sound/sound_file_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/factory/sound/selected_sound_state.dart';
 import 'package:stelaris/feature/asset/loading/asset_library.dart';
+import 'package:stelaris/feature/asset/picker/picked_asset_file.dart';
+import 'package:stelaris/feature/asset/upload/asset_file_drop_target.dart';
 import 'package:stelaris/feature/base/page_header.dart';
 import 'package:stelaris/feature/base/empty_data_widget.dart';
 import 'package:stelaris/feature/base/snackbar/info_bar.dart';
 import 'package:stelaris/feature/model/model_grid.dart';
 import 'package:stelaris/feature/sound/card/sound_file_card.dart';
 import 'package:stelaris/feature/sound/modal/sound_file_modal_helper.dart';
+import 'package:stelaris/feature/sound/picker/sound_drop_highlight.dart';
+import 'package:stelaris/feature/sound/picker/sound_picker.dart'
+    show acceptsSoundType;
 import 'package:stelaris/feature/sound/playback/sound_decoder.dart';
 import 'package:stelaris/feature/sound/playback/sound_file_play_button.dart';
 import 'package:stelaris/feature/sound/playback/sound_playback_controller.dart';
 import 'package:stelaris/feature/sound/playback/sound_player.dart';
 import 'package:stelaris/feature/sound/playback/sound_player_bar.dart';
+import 'package:stelaris/feature/sound/upload/sound_upload_queue.dart';
 import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 
@@ -26,6 +32,9 @@ class SoundFileEntryPage extends StatefulWidget {
     this.playback,
     this.soundAssetNames,
     this.shortcutsEnabled = true,
+    this.library,
+    this.uploadSound,
+    this.pickFiles,
     super.key,
   });
 
@@ -39,6 +48,16 @@ class SoundFileEntryPage extends StatefulWidget {
 
   /// Whether the keys play the files, see [SoundPlayerBar.shortcutsEnabled].
   final bool shortcutsEnabled;
+
+  /// Where the sound picker reads the sounds from, [AssetLibrary.shared]
+  /// when null.
+  final AssetLibrary? library;
+
+  /// Stores a sound uploaded in the picker, the backend when null.
+  final SoundAssetUpload? uploadSound;
+
+  /// Opens the file dialog of the picker, the browser's when null.
+  final Future<List<PendingAssetFile>> Function()? pickFiles;
 
   @override
   State<SoundFileEntryPage> createState() => _SoundFileEntriesState();
@@ -75,11 +94,24 @@ class _SoundFileEntriesState extends State<SoundFileEntryPage>
   /// The ids of the names being read.
   Set<String> _pendingAssetIds = const {};
 
+  /// Whether a dialog of the files is open, which takes dropped files then.
+  bool _dialogOpen = false;
+
+  /// Whether every file dragged over the page is of a type that can't be a
+  /// sound.
+  bool _dragRejected = false;
+
   @override
   void dispose() {
     _ownPlayback?.dispose();
     super.dispose();
   }
+
+  SoundPickerDeps get _pickerDeps => SoundPickerDeps(
+    library: widget.library,
+    upload: widget.uploadSound,
+    pickFiles: widget.pickFiles,
+  );
 
   Future<Map<String, String>> _readAssetNames(String projectId) async {
     final read = widget.soundAssetNames;
@@ -130,42 +162,68 @@ class _SoundFileEntriesState extends State<SoundFileEntryPage>
       vm: () => SelectedSoundState(),
       onInit: (store) => store.dispatch(InitSoundFileAction()),
       builder: (context, vm) {
-        return Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PageHeader.small(
-                title: context.l10n.tab_entries,
-                actions: [
-                  PageHeaderAction(
-                    key: const Key('sound_files_add'),
-                    icon: const Icon(Icons.add),
-                    label: context.l10n.button_add,
-                    primary: true,
-                    onPressed: () => _openModal(create: true),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              vm.hasNoFiles
-                  ? const Flexible(child: EmptyDataWidget())
-                  : Expanded(child: _buildGrid(vm)),
-              if (_projectId case final projectId?)
-                SoundPlayerBar(
-                  controller: _playback,
-                  projectId: projectId,
-                  sources: vm.sources.where(_isPlayable).toList(),
-                  titleOf: (source) =>
-                      _assetNames[source.assetId] ?? source.name,
-                  onPlay: (source, {from = Duration.zero}) => _runPlayback(
-                    (projectId) =>
-                        _playback.play(projectId, source, from: from),
-                  ),
-                  onApply: _apply,
-                  shortcutsEnabled: widget.shortcutsEnabled,
+        final state = StoreProvider.state<AppState>(context);
+        final canUpload =
+            state.selectedProject != null &&
+            state.selectedSoundEvent?.id != null;
+        return AssetFileDropTarget(
+          // The dialog of a file takes its own files. It opens on the root
+          // navigator, so the route of the page stays current meanwhile.
+          enabled: canUpload && !_dialogOpen,
+          // Dropped files open the dialog that adds them.
+          onDropAll: (files) => _openAdd(files: files),
+          acceptsType: acceptsSoundType,
+          onRejectingChanged: (rejecting) {
+            if (mounted) setState(() => _dragRejected = rejecting);
+          },
+          builder: (context, dragging) => Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PageHeader.small(
+                  title: context.l10n.tab_entries,
+                  actions: [
+                    PageHeaderAction(
+                      key: const Key('sound_files_add'),
+                      icon: const Icon(Icons.add),
+                      label: context.l10n.button_add,
+                      primary: true,
+                      onPressed: _openAdd,
+                    ),
+                  ],
                 ),
-            ],
+                const SizedBox(height: 12),
+                Expanded(
+                  child: SoundDropHighlight(
+                    dragging: dragging,
+                    rejected: _dragRejected,
+                    label: context.l10n.sound_files_drop,
+                    rejectedLabel: context.l10n.sound_drop_rejected,
+                    child: vm.hasNoFiles
+                        ? const Align(
+                            alignment: Alignment.topCenter,
+                            child: EmptyDataWidget(),
+                          )
+                        : _buildGrid(vm),
+                  ),
+                ),
+                if (_projectId case final projectId?)
+                  SoundPlayerBar(
+                    controller: _playback,
+                    projectId: projectId,
+                    sources: vm.sources.where(_isPlayable).toList(),
+                    titleOf: (source) =>
+                        _assetNames[source.assetId] ?? source.name,
+                    onPlay: (source, {from = Duration.zero}) => _runPlayback(
+                      (projectId) =>
+                          _playback.play(projectId, source, from: from),
+                    ),
+                    onApply: _apply,
+                    shortcutsEnabled: widget.shortcutsEnabled,
+                  ),
+              ],
+            ),
           ),
         );
       },
@@ -184,9 +242,14 @@ class _SoundFileEntriesState extends State<SoundFileEntryPage>
       hasMore: vm.hasNextPage,
       isLoadingMore: vm.isLoadingFiles,
       onLoadMore: vm.onLoadMoreSoundFiles,
-      // Each card waits for its own waveform; one arriving rebuilds only
-      // the card it belongs to.
-      itemBuilder: (context, source) => _WaveformSettled(
+      itemBuilder: (context, source) => _buildFileCard(projectId, source),
+    );
+  }
+
+  /// Each card waits for its own waveform; one arriving rebuilds only the
+  /// card it belongs to.
+  Widget _buildFileCard(String? projectId, SoundFileSource source) =>
+      _WaveformSettled(
         key: ValueKey(source.id ?? source.name),
         controller: _playback,
         projectId: _isPlayable(source) ? projectId : null,
@@ -199,7 +262,7 @@ class _SoundFileEntriesState extends State<SoundFileEntryPage>
           loading:
               projectId != null &&
               (!waveformSettled || _isAssetNameLoading(source)),
-          onEdit: () => _openModal(create: false, source: source),
+          onEdit: () => _openEdit(source),
           onDelete: () => _confirmAndDelete(source),
           // Only an uploaded file has audio: an event names another sound
           // event, a file without asset e.g. a vanilla sound.
@@ -211,15 +274,26 @@ class _SoundFileEntriesState extends State<SoundFileEntryPage>
                 )
               : null,
         ),
-      ),
-    );
-  }
+      );
 
-  /// Opens the dialog of a file. It stops what plays first: the sound would
-  /// keep its old volume and pitch while they are edited.
-  void _openModal({required bool create, SoundFileSource? source}) {
+  /// Opens the dialog that adds files, with dropped [files] uploading.
+  void _openAdd({List<PendingAssetFile> files = const []}) => _whileOpen(
+    showAddSoundsDialog(context: context, deps: _pickerDeps, files: files),
+  );
+
+  /// Opens the dialog of [source]. It stops what plays first: the sound
+  /// would keep its old volume and pitch while they are edited.
+  void _openEdit(SoundFileSource source) => _whileOpen(
+    showSoundFileModal(context: context, source: source, deps: _pickerDeps),
+  );
+
+  /// Stops what plays and notes that [dialog] is open until it closes.
+  void _whileOpen(Future<void> dialog) {
     _playback.stop();
-    showSoundFileModal(context: context, create: create, source: source);
+    setState(() => _dialogOpen = true);
+    dialog.whenComplete(() {
+      if (mounted) setState(() => _dialogOpen = false);
+    });
   }
 
   /// Whether the card of [source] still waits for its asset name. A failed

@@ -4,17 +4,24 @@ import 'dart:typed_data';
 import 'package:async_redux/async_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stelaris/api/api_service.dart';
+import 'package:stelaris/api/service/client/sound_client_api.dart';
 import 'package:stelaris/api/service/sound/sound_file_loader.dart';
 import 'package:stelaris/api/state/app_state.dart';
+import 'package:stelaris/feature/asset/loading/asset_library.dart';
+import 'package:stelaris/feature/asset/upload/asset_file_drop_target.dart';
 import 'package:stelaris/feature/sound/card/sound_file_card.dart';
 import 'package:stelaris/feature/sound/playback/sound_decoder.dart';
 import 'package:stelaris/feature/sound/playback/sound_playback_controller.dart';
 import 'package:stelaris/feature/sound/playback/sound_player.dart';
 import 'package:stelaris/feature/sound/playback/sound_waveform.dart';
 import 'package:stelaris/feature/sound/sound_file_entries.dart';
+import 'package:stelaris/feature/sound/picker/sound_picker_cards.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/l10n/app_localizations_delegates.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+
+import '../../support/fake_http_client_adapter.dart';
 
 class _Loader implements SoundFileLoader {
   @override
@@ -72,6 +79,16 @@ Store<AppState> _store(List<SoundFileSource> files) => Store<AppState>(
     ),
   ),
 );
+
+class _Library extends AssetLibrary {
+  _Library(this.sounds) : super(ApiService().assetApi);
+
+  final List<AssetModel> sounds;
+
+  @override
+  Future<List<AssetModel>> assetsOf(String projectId, AssetKind kind) async =>
+      kind == AssetKind.SOUND ? sounds : const [];
+}
 
 class _Player implements SoundPlayer {
   @override
@@ -245,5 +262,140 @@ void main() {
     await tester.pump();
 
     expect(identical(tester.widget(second), before), isTrue);
+  });
+
+  group('add', () {
+    const bell = AssetModel(
+      id: 'a-bell',
+      projectId: 'proj-1',
+      key: 'vulpes:ui/bell',
+      displayName: 'Bell',
+      kind: AssetKind.SOUND,
+      fileName: 'bell.ogg',
+      contentType: 'audio/ogg',
+      size: 4,
+      sha1: 'sha-bell',
+    );
+
+    Future<void> pumpPage(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1400, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final playback = SoundPlaybackController(
+        loader: _Loader(),
+        player: _Player(),
+        decoder: _Decoder(),
+      );
+      addTearDown(playback.dispose);
+      await tester.pumpWidget(
+        StoreProvider<AppState>(
+          // With a file, so the page reads none from the backend.
+          store: _store([_file('old')]),
+          child: MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SoundFileEntryPage(
+                playback: playback,
+                soundAssetNames: (_) async => {'a-bell': 'Bell'},
+                library: _Library([bell]),
+                uploadSound:
+                    ({
+                      required key,
+                      required displayName,
+                      required fileName,
+                      required bytes,
+                      onSendProgress,
+                    }) => throw UnimplementedError(),
+                pickFiles: () async => const [],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openAdd(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('sound_files_add')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('chosen sounds are added to the event', (tester) async {
+      final requests = <(String, Object?)>[];
+      (ApiService().soundApi as SoundClientApi).apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter((options) {
+            requests.add((options.uri.path, options.data));
+            return FakeHttpClientAdapter.response({
+              'id': 's-bell',
+              'name': 'vulpes:ui/bell',
+              'volume': 1.0,
+              'pitch': 1.0,
+              'attenuationDistance': 16,
+              'preload': false,
+              'type': 'file',
+              'weight': 1,
+              'assetId': 'a-bell',
+            });
+          });
+      await pumpPage(tester);
+
+      await openAdd(tester);
+      expect(find.text('Add sounds'), findsOneWidget);
+      await tester.tap(find.byType(SoundAssetCard));
+      await tester.pump();
+      await tester.tap(find.text('Add 1'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(Dialog), findsNothing);
+      final (path, data) = requests.single;
+      expect(path, endsWith('/e-1/sources'));
+      expect((data! as Map)['assetId'], 'a-bell');
+      expect((data as Map)['name'], 'vulpes:ui/bell');
+      expect(find.byType(SoundFileCard), findsNWidgets(2));
+    });
+
+    testWidgets('adding by hand is a step of the same dialog', (tester) async {
+      await pumpPage(tester);
+
+      await openAdd(tester);
+      await tester.tap(find.byKey(const Key('sound_picker_manual')));
+      await tester.pumpAndSettle();
+      expect(find.text('Create Sound'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('sound_file_back')));
+      await tester.pumpAndSettle();
+      expect(find.text('Add sounds'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('sound_picker_manual')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Add sounds'), findsOneWidget, reason: 'a step back');
+    });
+
+    testWidgets('the page takes no dropped files while the dialog is open', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      final addButton = find.byKey(const Key('sound_files_add'));
+      bool pageTakesFiles() => tester
+          .widget<AssetFileDropTarget>(
+            find.ancestor(
+              of: addButton,
+              matching: find.byType(AssetFileDropTarget),
+            ),
+          )
+          .enabled;
+
+      expect(pageTakesFiles(), isTrue);
+
+      await openAdd(tester);
+      expect(pageTakesFiles(), isFalse);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(pageTakesFiles(), isTrue);
+    });
   });
 }

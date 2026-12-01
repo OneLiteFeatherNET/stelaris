@@ -864,9 +864,55 @@
   "sound_player_tune": "Try out volume and pitch",
   "sound_asset_choose": "Choose uploaded sound",
   "sound_file_plays_event": "Plays another sound event",
-  "sound_asset_linked": "Linked to the uploaded sound",
   "sound_asset_none": "No uploaded sound, e.g. a vanilla one",
   "sound_asset_unlink": "Unlink the uploaded sound",
+  "sound_files_drop": "Drop .ogg files to add them to this event",
+  "sound_picker_title": "Add sounds",
+  "sound_picker_drop": "Drop .ogg files to upload them",
+  "sound_picker_upload": "Drop .ogg files anywhere here to add them, or",
+  "sound_picker_choose_files": "choose files",
+  "sound_picker_skipped": "{count, plural, =1{One file skipped, only .ogg is supported} other{{count} files skipped, only .ogg is supported}}",
+  "@sound_picker_skipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sound_drop_rejected": "Only .ogg files",
+  "sound_picker_sort": "Sort",
+  "sound_picker_manual": "Add manually, e.g. a vanilla sound or another event",
+  "sound_picker_manual_label": "Vanilla sound or event",
+  "sound_picker_add": "Add {count}",
+  "@sound_picker_add": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sound_picker_in_event": "In this event",
+  "sound_picker_empty": "This project has no sounds yet.",
+  "sound_picker_link_failed": "{count, plural, =1{One sound could not be added} other{{count} sounds could not be added}}",
+  "@sound_picker_link_failed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sound_upload_waiting": "Waiting",
+  "sound_upload_uploading": "Uploading",
+  "sound_upload_key_taken": "Every key from {key} on is taken",
+  "@sound_upload_key_taken": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "sound_upload_failed": "The upload failed",
+  "sound_upload_dismiss": "Dismiss",
   "sound_file_card_subtitle": "{type} · Volume {volume} · Pitch {pitch} · Weight {weight}",
   "@sound_file_card_subtitle": {
     "placeholders": {

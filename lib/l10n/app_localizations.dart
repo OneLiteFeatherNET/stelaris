@@ -3275,12 +3275,6 @@ abstract class AppLocalizations {
   /// **'Plays another sound event'**
   String get sound_file_plays_event;
 
-  /// No description provided for @sound_asset_linked.
-  ///
-  /// In en, this message translates to:
-  /// **'Linked to the uploaded sound'**
-  String get sound_asset_linked;
-
   /// No description provided for @sound_asset_none.
   ///
   /// In en, this message translates to:
@@ -3292,6 +3286,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlink the uploaded sound'**
   String get sound_asset_unlink;
+
+  /// No description provided for @sound_files_drop.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop .ogg files to add them to this event'**
+  String get sound_files_drop;
+
+  /// No description provided for @sound_picker_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sounds'**
+  String get sound_picker_title;
+
+  /// No description provided for @sound_picker_drop.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop .ogg files to upload them'**
+  String get sound_picker_drop;
+
+  /// No description provided for @sound_picker_upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop .ogg files anywhere here to add them, or'**
+  String get sound_picker_upload;
+
+  /// No description provided for @sound_picker_choose_files.
+  ///
+  /// In en, this message translates to:
+  /// **'choose files'**
+  String get sound_picker_choose_files;
+
+  /// No description provided for @sound_picker_skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One file skipped, only .ogg is supported} other{{count} files skipped, only .ogg is supported}}'**
+  String sound_picker_skipped(int count);
+
+  /// No description provided for @sound_drop_rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Only .ogg files'**
+  String get sound_drop_rejected;
+
+  /// No description provided for @sound_picker_sort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sound_picker_sort;
+
+  /// No description provided for @sound_picker_manual.
+  ///
+  /// In en, this message translates to:
+  /// **'Add manually, e.g. a vanilla sound or another event'**
+  String get sound_picker_manual;
+
+  /// No description provided for @sound_picker_manual_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Vanilla sound or event'**
+  String get sound_picker_manual_label;
+
+  /// No description provided for @sound_picker_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {count}'**
+  String sound_picker_add(int count);
+
+  /// No description provided for @sound_picker_in_event.
+  ///
+  /// In en, this message translates to:
+  /// **'In this event'**
+  String get sound_picker_in_event;
+
+  /// No description provided for @sound_picker_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'This project has no sounds yet.'**
+  String get sound_picker_empty;
+
+  /// No description provided for @sound_picker_link_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One sound could not be added} other{{count} sounds could not be added}}'**
+  String sound_picker_link_failed(int count);
+
+  /// No description provided for @sound_upload_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get sound_upload_waiting;
+
+  /// No description provided for @sound_upload_uploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading'**
+  String get sound_upload_uploading;
+
+  /// No description provided for @sound_upload_key_taken.
+  ///
+  /// In en, this message translates to:
+  /// **'Every key from {key} on is taken'**
+  String sound_upload_key_taken(String key);
+
+  /// No description provided for @sound_upload_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The upload failed'**
+  String get sound_upload_failed;
+
+  /// No description provided for @sound_upload_dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get sound_upload_dismiss;
 
   /// No description provided for @sound_file_card_subtitle.
   ///

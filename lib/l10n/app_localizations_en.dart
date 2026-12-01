@@ -1768,13 +1768,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sound_file_plays_event => 'Plays another sound event';
 
   @override
-  String get sound_asset_linked => 'Linked to the uploaded sound';
-
-  @override
   String get sound_asset_none => 'No uploaded sound, e.g. a vanilla one';
 
   @override
   String get sound_asset_unlink => 'Unlink the uploaded sound';
+
+  @override
+  String get sound_files_drop => 'Drop .ogg files to add them to this event';
+
+  @override
+  String get sound_picker_title => 'Add sounds';
+
+  @override
+  String get sound_picker_drop => 'Drop .ogg files to upload them';
+
+  @override
+  String get sound_picker_upload =>
+      'Drop .ogg files anywhere here to add them, or';
+
+  @override
+  String get sound_picker_choose_files => 'choose files';
+
+  @override
+  String sound_picker_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files skipped, only .ogg is supported',
+      one: 'One file skipped, only .ogg is supported',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sound_drop_rejected => 'Only .ogg files';
+
+  @override
+  String get sound_picker_sort => 'Sort';
+
+  @override
+  String get sound_picker_manual =>
+      'Add manually, e.g. a vanilla sound or another event';
+
+  @override
+  String get sound_picker_manual_label => 'Vanilla sound or event';
+
+  @override
+  String sound_picker_add(int count) {
+    return 'Add $count';
+  }
+
+  @override
+  String get sound_picker_in_event => 'In this event';
+
+  @override
+  String get sound_picker_empty => 'This project has no sounds yet.';
+
+  @override
+  String sound_picker_link_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sounds could not be added',
+      one: 'One sound could not be added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sound_upload_waiting => 'Waiting';
+
+  @override
+  String get sound_upload_uploading => 'Uploading';
+
+  @override
+  String sound_upload_key_taken(String key) {
+    return 'Every key from $key on is taken';
+  }
+
+  @override
+  String get sound_upload_failed => 'The upload failed';
+
+  @override
+  String get sound_upload_dismiss => 'Dismiss';
 
   @override
   String sound_file_card_subtitle(

@@ -181,7 +181,7 @@ void main() {
       testWidgets('offers no choice without a picker', (tester) async {
         await pumpModal(tester);
 
-        expect(find.text('Choose uploaded sound'), findsNothing);
+        expect(find.byTooltip('Choose uploaded sound'), findsNothing);
       });
 
       testWidgets('the picker takes the place of the form and a chosen sound '
@@ -198,10 +198,10 @@ void main() {
           },
         );
 
-        await tester.tap(find.text('Choose uploaded sound'));
+        await tester.tap(find.byTooltip('Choose uploaded sound'));
         await tester.pumpAndSettle();
         expect(
-          find.text('Choose uploaded sound'),
+          find.byTooltip('Choose uploaded sound'),
           findsNothing,
           reason: 'the picker replaces the form',
         );
@@ -222,7 +222,7 @@ void main() {
           pickSound: _noPicker,
         );
 
-        expect(find.text('Linked to the uploaded sound'), findsOneWidget);
+        expect(find.byTooltip('Unlink the uploaded sound'), findsOneWidget);
         await save(tester);
 
         expect(saved.single.assetId, 'a-1');
@@ -240,7 +240,7 @@ void main() {
           'minecraft:block/ding',
         );
         await tester.pump();
-        expect(find.text('Linked to the uploaded sound'), findsNothing);
+        expect(find.byTooltip('Unlink the uploaded sound'), findsNothing);
         await save(tester);
 
         expect(saved.single.name, 'minecraft:block/ding');
@@ -271,7 +271,7 @@ void main() {
 
         await tester.tap(find.text('Event'));
         await tester.pumpAndSettle();
-        expect(find.text('Choose uploaded sound'), findsNothing);
+        expect(find.byTooltip('Choose uploaded sound'), findsNothing);
         await save(tester);
 
         expect(saved.single.type, 'event');
@@ -289,7 +289,7 @@ void main() {
           },
         );
 
-        await tester.tap(find.text('Choose uploaded sound'));
+        await tester.tap(find.byTooltip('Choose uploaded sound'));
         await tester.pumpAndSettle();
 
         expect(preselected, 'vulpes:ui/click');
@@ -305,18 +305,44 @@ void main() {
           ),
         );
 
-        await tester.tap(find.text('Choose uploaded sound'));
+        await tester.tap(find.byTooltip('Choose uploaded sound'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('back'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Linked to the uploaded sound'), findsOneWidget);
+        expect(find.byTooltip('Unlink the uploaded sound'), findsOneWidget);
         await save(tester);
 
         expect(saved.single.name, 'vulpes:ui/click');
         expect(saved.single.assetId, 'a-1');
       });
     });
+  });
+
+  testWidgets('with a way back, Cancel and Escape go back instead of closing', (
+    tester,
+  ) async {
+    var backs = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SoundFileModal(
+            create: true,
+            onSave: (_) {},
+            onBack: () => backs++,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('sound_file_back')));
+    await tester.tap(find.text('Cancel'));
+    await tester.pump();
+
+    expect(backs, 2);
   });
 }
 

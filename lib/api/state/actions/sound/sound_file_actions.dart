@@ -43,21 +43,26 @@ class InitSoundFileAction extends ReduxAction<AppState> {
 class SoundFileLinkAction extends ReduxAction<AppState> {
   final SoundFileSource source;
 
-  SoundFileLinkAction(this.source);
+  /// The sound event to link [source] to, the selected one when null. A
+  /// file uploaded for one event still goes there when another was
+  /// selected meanwhile.
+  final String? eventId;
+
+  SoundFileLinkAction(this.source, {this.eventId});
 
   @override
   Future<AppState?> reduce() async {
-    if (state.selectedSoundEvent == null) return null;
+    final String? eventId = this.eventId ?? state.selectedSoundEvent?.id;
+    if (eventId == null) return null;
 
-    final SoundEventModel soundModel = state.selectedSoundEvent!;
     final SoundClientApi soundApi = ApiService().soundApi as SoundClientApi;
     final SoundFileSource linkedFile = await soundApi.linkFile(
-      soundModel.id!,
+      eventId,
       source,
     );
 
-    final SoundEventModel? current = _stillSelected(state, soundModel);
-    if (current == null) return null;
+    final SoundEventModel? current = state.selectedSoundEvent;
+    if (current == null || current.id != eventId) return null;
 
     return state.copyWith(
       selectedSoundEvent: current.copyWith(
