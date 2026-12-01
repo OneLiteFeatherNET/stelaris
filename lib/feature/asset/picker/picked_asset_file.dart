@@ -29,3 +29,13 @@ class AssetFileTooLarge implements Exception {
       'AssetFileTooLarge: $name has $size bytes, '
       'at most $maxAssetFileBytes are allowed';
 }
+
+/// A file the user chose among several, known by its name before it is
+/// read. [read] reads it on demand and fails with [AssetFileTooLarge] for a
+/// file larger than [maxAssetFileBytes].
+class PendingAssetFile {
+  const PendingAssetFile({required this.name, required this.read});
+
+  final String name;
+  final Future<PickedAssetFile> Function() read;
+}
