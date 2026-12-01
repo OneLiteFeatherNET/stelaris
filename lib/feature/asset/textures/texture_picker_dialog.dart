@@ -134,6 +134,9 @@ const double _cardHeight = TextureCard.compactHeight;
 /// The space between two cards, across and down.
 const double _spacing = 12;
 
+/// The space between the cards and the frame shown while files are dragged.
+const double _dropGap = 6;
+
 /// The width of the preview beside the grid.
 const double _previewWidth = 280;
 
@@ -584,6 +587,7 @@ class _TexturePickerState extends State<TexturePicker> {
                   dragging: dragging,
                   rejected: _rejecting,
                   label: l10n.asset_textures_picker_drop,
+                  gap: _dropGap,
                   rejectedLabel: l10n.asset_textures_drop_rejected,
                   child: _buildBody(context, open, uploaded),
                 ),

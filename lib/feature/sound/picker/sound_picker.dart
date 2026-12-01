@@ -107,6 +107,9 @@ const double _maxCardExtent = 280;
 /// The space between two cards, across and down.
 const double _spacing = 12;
 
+/// The space between the cards and the frame shown while files are dragged.
+const double _dropGap = 6;
+
 /// The share of the window the dialog takes at most.
 const double _heightShare = 0.85;
 
@@ -368,6 +371,7 @@ class _SoundPickerState extends State<SoundPicker> {
               dragging: dragging,
               rejected: _rejecting,
               label: context.l10n.sound_picker_drop,
+              gap: _dropGap,
               rejectedLabel: context.l10n.sound_drop_rejected,
               child: _buildBody(context),
             ),
