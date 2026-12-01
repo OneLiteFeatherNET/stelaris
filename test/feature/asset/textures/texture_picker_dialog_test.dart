@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 
 import 'package:async_redux/async_redux.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/api_service.dart';
@@ -28,6 +29,7 @@ AssetModel _asset(
   String key, {
   String? name,
   String? sourceAssetId,
+  String? sha1,
   AssetKind kind = AssetKind.TEXTURE,
 }) => AssetModel(
   id: id,
@@ -38,7 +40,7 @@ AssetModel _asset(
   fileName: '$id.png',
   contentType: 'image/png',
   size: 64,
-  sha1: 'sha-$id',
+  sha1: sha1 ?? 'sha-$id',
   sourceAssetId: sourceAssetId,
   width: 16,
   height: 16,
@@ -97,6 +99,11 @@ void _backend(ResponseBody Function(RequestOptions options) answer) {
 
 Future<PickedAssetFile?> _pickPng() async =>
     PickedAssetFile(name: 'ember.png', bytes: png16);
+
+PendingAssetFile _pending(String name) => PendingAssetFile(
+  name: name,
+  read: () async => PickedAssetFile(name: name, bytes: png16),
+);
 
 Future<void> _tapAndSettle(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
@@ -172,6 +179,7 @@ Future<_Outcome> _open(
   String? currentFontId,
   Future<TextureUsageSources> Function(String projectId)? loadSources,
   Future<PickedAssetFile?> Function()? pickFile,
+  List<PendingAssetFile> picked = const [],
   Store<AppState>? store,
   _Library? library,
   bool settle = true,
@@ -202,6 +210,7 @@ Future<_Outcome> _open(
                   onUpdated: outcome.updated.add,
                   library: lib,
                   pickFile: pickFile ?? () async => null,
+                  pickFiles: () async => picked,
                   loadUsageSources:
                       loadSources ??
                       (_) async => const TextureUsageSources(fonts: [_icons]),
@@ -270,21 +279,31 @@ void main() {
     expect(large.height, greaterThan(small.height + 200));
   });
 
-  testWidgets('upload and preview toggle sit in the title row', (tester) async {
+  testWidgets('the preview toggle sits in the title row', (tester) async {
     await _open(tester);
 
     final title = tester.getCenter(find.text('Choose a texture'));
     final search = tester.getRect(
       find.byKey(const Key('texture_picker_search')),
     );
-    for (final key in [
-      'texture_picker_upload',
-      'texture_picker_preview_toggle',
-    ]) {
-      final button = tester.getCenter(find.byKey(Key(key)));
-      expect(button.dy, moreOrLessEquals(title.dy, epsilon: 1));
-      expect(button.dy, lessThan(search.top));
-    }
+    final button = tester.getCenter(
+      find.byKey(const Key('texture_picker_preview_toggle')),
+    );
+    expect(button.dy, moreOrLessEquals(title.dy, epsilon: 1));
+    expect(button.dy, lessThan(search.top));
+  });
+
+  testWidgets('the info line names where new textures are stored', (
+    tester,
+  ) async {
+    await _open(tester);
+
+    expect(
+      find.text('Drop .png files anywhere here to store them under '
+          'vulpes:font/…, or'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('texture_picker_upload')), findsOneWidget);
   });
 
   testWidgets('the clear button empties the search', (tester) async {
@@ -611,46 +630,51 @@ void main() {
         library.assets.add(ember);
         return FakeHttpClientAdapter.response(_json(ember));
       });
-      await _open(tester, library: library, pickFile: _pickPng);
+      await _open(tester, library: library, picked: [_pending('ember.png')]);
       final answered = library.answered;
-      // The list comes after the grid is back, as from the backend.
+      // The list comes after the upload card is gone, as from the backend.
       library.delay = const Duration(milliseconds: 100);
 
-      await _tapAndSettle(
+      await pumpUntil(
         tester,
-        find.byKey(const Key('texture_picker_upload')),
+        action: () async =>
+            tester.tap(find.byKey(const Key('texture_picker_upload'))),
+        done: () => library.answered > answered,
       );
-      await _tapAndSettle(
-        tester,
-        find.byKey(const Key('asset_upload_drop_zone')),
-      );
-      await _submit(tester, 'Upload', () => library.answered > answered);
       await tester.pumpAndSettle();
 
       expect(_card(ember).hitTestable(), findsOneWidget);
     });
 
-    testWidgets('stores a texture and selects it', (tester) async {
+    testWidgets('stores a texture under the folder and selects it', (
+      tester,
+    ) async {
       final ember = _asset('t9', 'vulpes:font/ember', name: 'Ember');
       final library = _Library([_gem, _ruby]);
+      final keys = <String>[];
       _backend((options) {
+        keys.addAll([
+          for (final field in (options.data as FormData).fields)
+            if (field.key == 'key') field.value,
+        ]);
         library.assets.add(ember);
         return FakeHttpClientAdapter.response(_json(ember));
       });
-      final outcome = await _open(tester, library: library, pickFile: _pickPng);
+      final outcome = await _open(
+        tester,
+        library: library,
+        picked: [_pending('ember.png')],
+      );
 
-      await _tapAndSettle(
+      await pumpUntil(
         tester,
-        find.byKey(const Key('texture_picker_upload')),
+        action: () async =>
+            tester.tap(find.byKey(const Key('texture_picker_upload'))),
+        done: () => _card(ember).evaluate().isNotEmpty,
       );
-      expect(find.text('Upload a texture'), findsOneWidget);
-      await _tapAndSettle(
-        tester,
-        find.byKey(const Key('asset_upload_drop_zone')),
-      );
-      await _submit(tester, 'Upload', () => _card(ember).evaluate().isNotEmpty);
       await tester.pumpAndSettle();
 
+      expect(keys, ['vulpes:font/ember']);
       expect(_cardOf(tester, ember).selected, isTrue);
       expect(outcome.closed, isFalse);
     });
@@ -662,41 +686,68 @@ void main() {
         library.offline = true;
         return FakeHttpClientAdapter.response(_json(ember));
       });
-      await _open(tester, library: library, pickFile: _pickPng);
+      await _open(tester, library: library, picked: [_pending('ember.png')]);
       final listings = library.listings;
 
-      await _tapAndSettle(
+      await pumpUntil(
         tester,
-        find.byKey(const Key('texture_picker_upload')),
+        action: () async =>
+            tester.tap(find.byKey(const Key('texture_picker_upload'))),
+        done: () => library.listings > listings,
       );
-      await _tapAndSettle(
-        tester,
-        find.byKey(const Key('asset_upload_drop_zone')),
-      );
-      await _submit(tester, 'Upload', () => library.listings > listings);
       await tester.pumpAndSettle();
 
       expect(find.byType(SnackBar), findsOneWidget);
       expect(_card(_gem), findsOneWidget);
     });
 
-    testWidgets('going back while the file is read', (tester) async {
-      final file = Completer<PickedAssetFile?>();
-      await _open(tester, pickFile: () => file.future);
-
-      await _tapAndSettle(
-        tester,
-        find.byKey(const Key('texture_picker_upload')),
+    testWidgets('the same image again selects the texture already stored', (
+      tester,
+    ) async {
+      final same = _asset(
+        't9',
+        'vulpes:font/ember',
+        name: 'Ember',
+        sha1: sha1.convert(png16).toString().toUpperCase(),
       );
-      await tester.tap(find.byKey(const Key('asset_upload_drop_zone')));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('texture_picker_back')));
-      await tester.pumpAndSettle();
-      file.complete(PickedAssetFile(name: 'ember.png', bytes: png16));
+      var uploads = 0;
+      _backend((options) {
+        uploads++;
+        return FakeHttpClientAdapter.response(_json(same));
+      });
+      await _open(
+        tester,
+        assets: [_gem, same],
+        picked: [_pending('copy.png')],
+      );
+
+      await tester.tap(find.byKey(const Key('texture_picker_upload')));
       await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
-      expect(find.byKey(const Key('texture_picker_grid')), findsOneWidget);
+      expect(uploads, 0);
+      expect(_cardOf(tester, same).selected, isTrue);
+    });
+
+    testWidgets('a file other than .png is skipped and said so', (
+      tester,
+    ) async {
+      var uploads = 0;
+      _backend((options) {
+        uploads++;
+        return FakeHttpClientAdapter.response(_json(_gem));
+      });
+      await _open(tester, picked: [_pending('notes.txt')]);
+
+      await tester.tap(find.byKey(const Key('texture_picker_upload')));
+      await tester.pumpAndSettle();
+
+      expect(uploads, 0);
+      expect(
+        find.text('One file skipped, only .png is supported'),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
     });
   });
 

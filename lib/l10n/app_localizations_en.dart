@@ -1788,9 +1788,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Drop .ogg files anywhere here to add them, or';
 
   @override
-  String get sound_picker_choose_files => 'choose files';
-
-  @override
   String sound_picker_skipped(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2621,7 +2618,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get asset_textures_upload_title => 'Upload a texture';
 
   @override
-  String get asset_textures_picker_upload => 'Upload…';
+  String get asset_picker_choose_files => 'choose files';
+
+  @override
+  String asset_textures_picker_drop_hint(String key) {
+    return 'Drop .png files anywhere here to store them under $key, or';
+  }
+
+  @override
+  String asset_textures_picker_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files skipped, only .png is supported',
+      one: 'One file skipped, only .png is supported',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get asset_textures_picker_drop => 'Drop .png files to upload them';
+
+  @override
+  String get asset_textures_drop_rejected => 'Only .png files';
 
   @override
   String get asset_textures_picker_filter => 'Filter & sort';

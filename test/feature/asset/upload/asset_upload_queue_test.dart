@@ -80,6 +80,26 @@ void main() {
     queue = newQueue();
   });
 
+  test('hands on an asset of the same content instead of storing it', () async {
+    final same = _asset('vulpes:ui/click');
+    queue = AssetUploadQueue(
+      extension: '.ogg',
+      upload: backend.upload,
+      onStored: stored.add,
+      findSame: (file) => file.name == 'copy.ogg' ? same : null,
+    );
+
+    add([_file('copy.ogg'), _file('step.ogg')]);
+    await settle();
+
+    expect(backend.tried, ['vulpes:ui/step']);
+    expect(stored.map((asset) => asset.key), [
+      'vulpes:ui/click',
+      'vulpes:ui/step',
+    ]);
+    expect(queue.uploads, isEmpty);
+  });
+
   test('stores each file under its suggested key and name', () async {
     add([_file('Click.ogg'), _file('step_two.ogg')]);
     await settle();

@@ -14,8 +14,13 @@ class AssetDropHighlight extends StatelessWidget {
     required this.child,
     this.rejected = false,
     this.rejectedLabel,
+    this.gap = 0,
     super.key,
   });
+
+  /// The space between the frame and [child], so the outline of a selected
+  /// card at the edge doesn't run into the frame.
+  final double gap;
 
   final bool dragging;
 
@@ -42,7 +47,9 @@ class AssetDropHighlight extends StatelessWidget {
         : colorScheme.onPrimaryContainer;
     return Stack(
       children: [
-        Positioned.fill(child: child),
+        Positioned.fill(
+          child: Padding(padding: EdgeInsets.all(gap), child: child),
+        ),
         Positioned.fill(
           child: IgnorePointer(
             child: AnimatedOpacity(

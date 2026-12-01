@@ -40,6 +40,26 @@ void main() {
     expect(opacity(tester), 0);
   });
 
+  testWidgets('keeps the gap between the frame and the child', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: AssetDropHighlight(
+          dragging: true,
+          label: 'Drop to upload',
+          gap: 6,
+          child: SizedBox.expand(key: Key('child')),
+        ),
+      ),
+    );
+
+    final frame = tester.getRect(find.byKey(const Key('asset_drop_highlight')));
+    final child = tester.getRect(find.byKey(const Key('child')));
+    expect(child.top - frame.top, 6);
+    expect(child.left - frame.left, 6);
+  });
+
   testWidgets('says why when the dragged files are turned down', (
     tester,
   ) async {

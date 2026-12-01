@@ -2,9 +2,12 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:async_redux/async_redux.dart';
+import 'package:crypto/crypto.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/api/model/problem_detail.dart';
 import 'package:stelaris/api/state/actions/app_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
@@ -18,8 +21,14 @@ import 'package:stelaris/feature/asset/textures/texture_card.dart';
 import 'package:stelaris/feature/asset/textures/texture_detail.dart';
 import 'package:stelaris/feature/asset/textures/texture_library.dart';
 import 'package:stelaris/feature/asset/textures/texture_usage_sources.dart';
+import 'package:stelaris/feature/asset/upload/asset_drop_highlight.dart';
+import 'package:stelaris/feature/asset/upload/asset_drop_info_line.dart';
+import 'package:stelaris/feature/asset/upload/asset_file_drop_target.dart';
+import 'package:stelaris/feature/asset/upload/asset_file_types.dart';
+import 'package:stelaris/feature/asset/upload/asset_upload_card.dart';
 import 'package:stelaris/feature/asset/upload/asset_upload_controller.dart';
 import 'package:stelaris/feature/asset/upload/asset_upload_form.dart';
+import 'package:stelaris/feature/asset/upload/asset_upload_queue.dart';
 import 'package:stelaris/feature/base/dialog/form_dialog.dart';
 import 'package:stelaris/feature/base/dialog/notice_box.dart';
 import 'package:stelaris/feature/base/search/dialog_search_bar.dart';
@@ -31,8 +40,9 @@ import 'package:stelaris_models/stelaris_models.dart';
 /// cards, with a preview of the chosen one beside it that can be hidden.
 ///
 /// Resolves to the chosen texture, or null when the dialog is closed.
-/// [selectedId] is selected when the dialog opens. A new texture is
-/// uploaded under [keyFolder] of [namespace]; [onUpdated] is told about
+/// [selectedId] is selected when the dialog opens. New textures, dropped on
+/// the dialog or chosen from its info line, are uploaded under [keyFolder]
+/// of [namespace] and selected once stored; [onUpdated] is told about
 /// every texture stored in a new version, also when the dialog is closed
 /// afterwards. [currentFontId] is the font the texture is chosen for, which
 /// the update does not name among the other uses.
@@ -46,6 +56,8 @@ Future<AssetModel?> showTexturePickerDialog(
   ValueChanged<AssetModel>? onUpdated,
   AssetLibrary? library,
   Future<PickedAssetFile?> Function() pickFile = pickAssetFile,
+  Future<List<PendingAssetFile>> Function()? pickFiles,
+  AssetFileUpload? upload,
   Future<TextureUsageSources> Function(String projectId) loadUsageSources =
       loadTextureUsageSources,
 }) => showDialog<AssetModel>(
@@ -59,6 +71,8 @@ Future<AssetModel?> showTexturePickerDialog(
     onUpdated: onUpdated,
     library: library,
     pickFile: pickFile,
+    pickFiles: pickFiles,
+    upload: upload,
     loadUsageSources: loadUsageSources,
     onPicked: (texture) => Navigator.of(dialogContext).pop(texture),
     onCancel: () => Navigator.of(dialogContext).pop(),
@@ -79,6 +93,8 @@ class TexturePicker extends StatefulWidget {
     this.onUpdated,
     this.library,
     this.pickFile = pickAssetFile,
+    this.pickFiles,
+    this.upload,
     this.loadUsageSources = loadTextureUsageSources,
     super.key,
   });
@@ -94,7 +110,15 @@ class TexturePicker extends StatefulWidget {
 
   /// The asset library to load from, [AssetLibrary.shared] when null.
   final AssetLibrary? library;
+
+  /// Opens the file dialog for the new version of a texture.
   final Future<PickedAssetFile?> Function() pickFile;
+
+  /// Opens the file dialog for new textures, the browser's when null.
+  final Future<List<PendingAssetFile>> Function()? pickFiles;
+
+  /// Stores a new texture, through [ApiService.assetApi] when null.
+  final AssetFileUpload? upload;
   final Future<TextureUsageSources> Function(String projectId) loadUsageSources;
 
   @override
@@ -109,6 +133,9 @@ const double _cardHeight = TextureCard.compactHeight;
 
 /// The space between two cards, across and down.
 const double _spacing = 12;
+
+/// The space between the cards and the frame shown while files are dragged.
+const double _dropGap = 6;
 
 /// The width of the preview beside the grid.
 const double _previewWidth = 280;
@@ -126,9 +153,11 @@ const double _chromeHeight = 260;
 /// The lowest the content gets, on a small window.
 const double _minContentHeight = 300;
 
-/// What the dialog shows: the grid, the upload of a new texture or a new
-/// version of the selected one. The steps swap the content of the dialog.
-enum _Step { choose, upload, update }
+/// What the dialog shows: the grid or the upload of a new version of the
+/// selected texture. The steps swap the content of the dialog.
+enum _Step { choose, update }
+
+Future<List<PendingAssetFile>> _pickPng() => pickAssetFiles(accept: '.png');
 
 /// What the grid shows: the search, the order and the Unused filter. A
 /// record, so setting the same values again notifies nobody.
@@ -169,8 +198,29 @@ class _TexturePickerState extends State<TexturePicker> {
 
   _Step _step = _Step.choose;
 
-  /// The upload of the current step, null while choosing.
+  /// The upload of a new version, null while choosing.
   AssetUploadController? _upload;
+
+  /// Stores the dropped and chosen textures one after another.
+  late final AssetUploadQueue _uploads = AssetUploadQueue(
+    upload: widget.upload ?? _uploadTexture,
+    onStored: _onStored,
+    extension: '.png',
+    findSame: _sameTexture,
+  )..addListener(_onUploadsChanged);
+
+  /// Keeps the `.png` of dropped files and says how many others were
+  /// skipped.
+  final AssetDropInfoController _dropInfo = AssetDropInfoController(
+    extension: '.png',
+  );
+
+  /// Whether every dragged file is of a type that can't be a texture.
+  bool _rejecting = false;
+
+  /// Whether a texture was stored that the grid doesn't list yet; the
+  /// textures are loaded again once the queue is idle.
+  bool _reloadWhenIdle = false;
 
   @override
   void initState() {
@@ -183,6 +233,10 @@ class _TexturePickerState extends State<TexturePicker> {
   void dispose() {
     _armTimer?.cancel();
     _upload?.dispose();
+    _uploads
+      ..removeListener(_onUploadsChanged)
+      ..dispose();
+    _dropInfo.dispose();
     _library
       ..removeListener(_onLibraryChanged)
       ..dispose();
@@ -193,10 +247,73 @@ class _TexturePickerState extends State<TexturePicker> {
     super.dispose();
   }
 
-  /// The upload of a new texture shows nothing of the library, the grid
-  /// is built again when it goes back.
   void _onLibraryChanged() {
-    if (mounted && _step != _Step.upload) setState(() {});
+    if (mounted) setState(() {});
+  }
+
+  void _onUploadsChanged() {
+    if (!mounted) return;
+    setState(() {});
+    if (_reloadWhenIdle && !_uploads.busy) {
+      _reloadWhenIdle = false;
+      _library.load();
+    }
+  }
+
+  Future<AssetModel> _uploadTexture({
+    required String key,
+    required String displayName,
+    required String fileName,
+    required List<int> bytes,
+    ProgressCallback? onSendProgress,
+  }) => ApiService().assetApi.upload(
+    widget.projectId,
+    key: key,
+    displayName: displayName,
+    fileName: fileName,
+    bytes: bytes,
+    onSendProgress: onSendProgress,
+  );
+
+  /// The uploaded texture with the content of [file], so the same image
+  /// dropped again is chosen instead of stored twice.
+  AssetModel? _sameTexture(PickedAssetFile file) {
+    final hash = sha1.convert(file.bytes).toString();
+    for (final texture in _uploaded) {
+      if (texture.sha1.toLowerCase() == hash) return texture;
+    }
+    return null;
+  }
+
+  /// Selects a stored texture and shows it once the grid lists it.
+  void _onStored(AssetModel texture) {
+    if (!mounted) return;
+    _selection.value = texture.id;
+    _revealed = false;
+    if (_uploaded.any((listed) => listed.id == texture.id)) {
+      setState(() {});
+      return;
+    }
+    _reloadWhenIdle = true;
+    if (!_uploads.busy) _onUploadsChanged();
+  }
+
+  /// Uploads the `.png` of [files]; the info line says how many others were
+  /// skipped.
+  void _enqueue(List<PendingAssetFile> files) {
+    final textures = _dropInfo.take(files);
+    if (textures.isEmpty) return;
+    _uploads.add(
+      textures,
+      namespace: widget.namespace,
+      folder: widget.keyFolder,
+    );
+  }
+
+  Future<void> _chooseFiles() async {
+    final files = await (widget.pickFiles ?? _pickPng)();
+    if (!mounted || files.isEmpty) return;
+    _enqueue(files);
   }
 
   /// Called on a changed text only, not when the cursor moves.
@@ -277,17 +394,6 @@ class _TexturePickerState extends State<TexturePicker> {
     _armTimer = Timer(kDoubleTapTimeout, () => _armedId = null);
   }
 
-  void _startUpload() => setState(() {
-    _upload = AssetUploadController(
-      projectId: widget.projectId,
-      namespace: widget.namespace,
-      pickFile: widget.pickFile,
-      kinds: const {AssetKind.TEXTURE},
-      keyFolder: widget.keyFolder,
-    );
-    _step = _Step.upload;
-  });
-
   void _startUpdate(AssetModel texture) => setState(() {
     _upload = AssetUploadController(
       projectId: widget.projectId,
@@ -313,18 +419,6 @@ class _TexturePickerState extends State<TexturePicker> {
     if (upload.conflict) _library.load();
   }
 
-  /// Stores the new texture, selects it and shows it in the grid.
-  Future<void> _submitUpload() async {
-    final upload = _upload;
-    if (upload == null || !upload.canUpload) return;
-    final texture = await upload.upload();
-    if (texture == null || !mounted) return;
-    _selection.value = texture.id;
-    _revealed = false;
-    _back();
-    await _library.load();
-  }
-
   /// Stores the new version and goes back to the grid with it selected.
   Future<void> _submitUpdate() async {
     final upload = _upload;
@@ -347,10 +441,6 @@ class _TexturePickerState extends State<TexturePicker> {
         if (!didPop) _back();
       },
       child: switch ((_step, upload)) {
-        (_Step.upload, final upload?) => ListenableBuilder(
-          listenable: upload,
-          builder: (context, _) => _buildUpload(context, upload),
-        ),
         (_Step.update, final upload?) => ListenableBuilder(
           listenable: upload,
           builder: (context, _) => _buildUpdate(context, upload),
@@ -370,21 +460,6 @@ class _TexturePickerState extends State<TexturePicker> {
         onPressed: upload.uploading ? null : _back,
         icon: const Icon(Icons.arrow_back),
       );
-
-  Widget _buildUpload(BuildContext context, AssetUploadController upload) {
-    final l10n = context.l10n;
-    return FormDialog(
-      title: l10n.asset_textures_upload_title,
-      leading: _backButton(context, upload),
-      onCancel: upload.uploading ? null : _back,
-      actionLabel: l10n.asset_picker_upload_action,
-      actionIcon: Icons.upload,
-      maxWidth: 560,
-      busy: upload.uploading,
-      onSubmit: upload.canUpload ? _submitUpload : null,
-      content: AssetUploadForm(controller: upload, onSubmitted: _submitUpload),
-    );
-  }
 
   Widget _buildUpdate(BuildContext context, AssetUploadController upload) {
     final l10n = context.l10n;
@@ -487,7 +562,39 @@ class _TexturePickerState extends State<TexturePicker> {
           : () => widget.onPicked(_selectedIn(_uploaded) ?? selected),
       content: SizedBox(
         height: contentHeight,
-        child: _buildBody(context, open, uploaded),
+        child: AssetFileDropTarget(
+          onDropAll: _enqueue,
+          acceptsType: acceptsTextureType,
+          onRejectingChanged: (rejecting) {
+            if (mounted) setState(() => _rejecting = rejecting);
+          },
+          builder: (context, dragging) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AssetDropInfoLine(
+                controller: _dropInfo,
+                hint: l10n.asset_textures_picker_drop_hint(
+                  '${widget.namespace}:${widget.keyFolder}/…',
+                ),
+                skippedMessage: l10n.asset_textures_picker_skipped,
+                chooseLabel: l10n.asset_picker_choose_files,
+                chooseKey: const Key('texture_picker_upload'),
+                onChoose: _chooseFiles,
+              ),
+              const SizedBox(height: 4),
+              Expanded(
+                child: AssetDropHighlight(
+                  dragging: dragging,
+                  rejected: _rejecting,
+                  label: l10n.asset_textures_picker_drop,
+                  gap: _dropGap,
+                  rejectedLabel: l10n.asset_textures_drop_rejected,
+                  child: _buildBody(context, open, uploaded),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -567,12 +674,6 @@ class _TexturePickerState extends State<TexturePicker> {
     final l10n = context.l10n;
     return [
       IconButton(
-        key: const Key('texture_picker_upload'),
-        tooltip: l10n.asset_textures_picker_upload,
-        onPressed: _startUpload,
-        icon: const Icon(Icons.upload_file),
-      ),
-      IconButton(
         key: const Key('texture_picker_preview_toggle'),
         tooltip: open
             ? l10n.asset_textures_picker_preview_hide
@@ -610,7 +711,8 @@ class _TexturePickerState extends State<TexturePicker> {
         ),
       );
     }
-    if (uploaded.isEmpty) {
+    final uploads = _uploads.uploads;
+    if (uploaded.isEmpty && uploads.isEmpty) {
       return Center(
         child: Text(
           l10n.asset_picker_empty_texture,
@@ -628,8 +730,10 @@ class _TexturePickerState extends State<TexturePicker> {
           valueListenable: _view,
           builder: (context, view, _) {
             final matching = _matching(uploaded, view);
-            _reveal(matching, gridWidth);
-            if (matching.isNotEmpty) return _buildGrid(matching);
+            _reveal(matching, uploads.length, gridWidth);
+            if (matching.isNotEmpty || uploads.isNotEmpty) {
+              return _buildGrid(matching, uploads);
+            }
             return Center(
               child: Text(
                 view.onlyUnused && view.query.isEmpty
@@ -667,14 +771,16 @@ class _TexturePickerState extends State<TexturePicker> {
     );
   }
 
-  /// Scrolls the grid once to the texture selected on opening, the row it
-  /// is in worked out from the columns of a grid [width] wide.
-  void _reveal(List<AssetModel> matching, double width) {
+  /// Scrolls the grid once to the selected texture, on opening or once a
+  /// stored one is listed, behind the [before] upload cards; the row it is
+  /// in worked out from the columns of a grid [width] wide.
+  void _reveal(List<AssetModel> matching, int before, double width) {
     if (_revealed) return;
     final id = _selection.value;
-    final index = matching.indexWhere((texture) => texture.id == id);
+    final found = matching.indexWhere((texture) => texture.id == id);
     // Not listed yet, e.g. a new texture before the list is loaded again.
-    if (index < 0) return;
+    if (found < 0) return;
+    final index = found + before;
     _revealed = true;
     if (index == 0) return;
     final columns = math.max(1, (width / (_maxCardExtent + _spacing)).ceil());
@@ -687,7 +793,10 @@ class _TexturePickerState extends State<TexturePicker> {
     });
   }
 
-  Widget _buildGrid(List<AssetModel> matching) {
+  /// The files being uploaded first, where their textures will appear, then
+  /// the [matching] textures.
+  Widget _buildGrid(List<AssetModel> matching, List<AssetUpload> uploads) {
+    final l10n = context.l10n;
     return GridView.builder(
       key: const Key('texture_picker_grid'),
       controller: _grid,
@@ -697,9 +806,20 @@ class _TexturePickerState extends State<TexturePicker> {
         crossAxisSpacing: _spacing,
         mainAxisSpacing: _spacing,
       ),
-      itemCount: matching.length,
+      itemCount: uploads.length + matching.length,
       itemBuilder: (context, index) {
-        final texture = matching[index];
+        if (index < uploads.length) {
+          final upload = uploads[index];
+          return AssetUploadCard(
+            key: ObjectKey(upload),
+            upload: upload,
+            compact: true,
+            unsupportedMessage: l10n.asset_upload_unsupported_texture,
+            onRetry: () => _uploads.retry(upload),
+            onDismiss: () => _uploads.dismiss(upload),
+          );
+        }
+        final texture = matching[index - uploads.length];
         return _SelectionBuilder(
           selection: _selection,
           id: texture.id,

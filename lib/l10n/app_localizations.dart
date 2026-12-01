@@ -3311,12 +3311,6 @@ abstract class AppLocalizations {
   /// **'Drop .ogg files anywhere here to add them, or'**
   String get sound_picker_upload;
 
-  /// No description provided for @sound_picker_choose_files.
-  ///
-  /// In en, this message translates to:
-  /// **'choose files'**
-  String get sound_picker_choose_files;
-
   /// No description provided for @sound_picker_skipped.
   ///
   /// In en, this message translates to:
@@ -4666,11 +4660,35 @@ abstract class AppLocalizations {
   /// **'Upload a texture'**
   String get asset_textures_upload_title;
 
-  /// No description provided for @asset_textures_picker_upload.
+  /// No description provided for @asset_picker_choose_files.
   ///
   /// In en, this message translates to:
-  /// **'Upload…'**
-  String get asset_textures_picker_upload;
+  /// **'choose files'**
+  String get asset_picker_choose_files;
+
+  /// No description provided for @asset_textures_picker_drop_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop .png files anywhere here to store them under {key}, or'**
+  String asset_textures_picker_drop_hint(String key);
+
+  /// No description provided for @asset_textures_picker_skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One file skipped, only .png is supported} other{{count} files skipped, only .png is supported}}'**
+  String asset_textures_picker_skipped(int count);
+
+  /// No description provided for @asset_textures_picker_drop.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop .png files to upload them'**
+  String get asset_textures_picker_drop;
+
+  /// No description provided for @asset_textures_drop_rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Only .png files'**
+  String get asset_textures_drop_rejected;
 
   /// No description provided for @asset_textures_picker_filter.
   ///
