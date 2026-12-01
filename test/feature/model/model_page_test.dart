@@ -31,6 +31,8 @@ Widget createModelPage({
   bool isRefreshing = false,
   ModelNotes<TestModel>? notes,
   ModelCopy<TestModel>? copy,
+  Type? loadAction,
+  VoidCallback? onRetry,
 }) {
   return StoreProvider<AppState>(
     store: store,
@@ -55,10 +57,19 @@ Widget createModelPage({
           onModelTap: (_) {},
           onRefresh: onRefresh ?? () {},
           isRefreshing: isRefreshing,
+          loadAction: loadAction,
+          onRetry: onRetry,
         ),
       ),
     ),
   );
+}
+
+/// Fails like a first page the backend refused, as InitListAction reports it.
+class _FailingLoadAction extends ReduxAction<AppState> {
+  @override
+  Future<AppState?> reduce() async =>
+      throw const UserException('The database is down').withDialog(false);
 }
 
 /// Records the notes it was dispatched with, or fails like a rejected save.
@@ -653,6 +664,51 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Copied to Arena'), findsNothing);
+    });
+  });
+
+  group('a failed first load', () {
+    testWidgets('says why instead of the empty list and loads again', (
+      tester,
+    ) async {
+      final store = Store<AppState>(initialState: const AppState());
+      var retries = 0;
+      await store.dispatchAndWait(_FailingLoadAction());
+
+      await tester.pumpWidget(
+        createModelPage(
+          store: store,
+          models: const [],
+          loadAction: _FailingLoadAction,
+          onRetry: () => retries++,
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('The list could not be loaded'), findsOneWidget);
+      expect(find.text('The database is down'), findsOneWidget);
+      expect(find.text('No data selected'), findsNothing);
+      await tester.tap(find.text('Try again'));
+      expect(retries, 1);
+    });
+
+    testWidgets('shows the loaded models even when a load failed', (
+      tester,
+    ) async {
+      final store = Store<AppState>(initialState: const AppState());
+      await store.dispatchAndWait(_FailingLoadAction());
+
+      await tester.pumpWidget(
+        createModelPage(
+          store: store,
+          models: [TestModel(name: 'Kept', internalId: 1)],
+          loadAction: _FailingLoadAction,
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Kept'), findsOneWidget);
+      expect(find.byKey(const Key('model_page_load_failed')), findsNothing);
     });
   });
 }

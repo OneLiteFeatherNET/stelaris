@@ -122,6 +122,27 @@ void listActionTests<T extends DataModel>({
       expect(identical(store.state, before), isTrue);
     });
 
+    test('counts a failed first page as failed instead of throwing, with '
+        "the backend's reason", () async {
+      final store = storeWith(const [], totalPages: 0, pageSize: 0);
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter.json({
+            'title': 'Service Unavailable',
+            'status': 503,
+            'detail': 'The database is down',
+          }, statusCode: 503);
+      final action = init();
+
+      await store.dispatchAndWait(action);
+
+      expect(store.isFailed(action.runtimeType), isTrue);
+      expect(
+        store.exceptionFor(action.runtimeType)?.message,
+        'The database is down',
+      );
+      expect(store.errors, isEmpty, reason: 'no dialog is asked for');
+    });
+
     test('drops the first page when the project changes while it '
         'loads', () async {
       final store = storeWith(
