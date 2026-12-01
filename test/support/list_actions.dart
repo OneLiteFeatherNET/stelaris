@@ -86,6 +86,31 @@ void listActionTests<T extends DataModel>({
         });
   }
 
+  /// Answers every request with a 503 and the backend's reason.
+  void failWithReason() {
+    ApiService().itemApi.apiClient.dio.httpClientAdapter =
+        FakeHttpClientAdapter.json({
+          'title': 'Service Unavailable',
+          'status': 503,
+          'detail': 'The database is down',
+        }, statusCode: 503);
+  }
+
+  /// Expects [action], dispatched to [store], to have failed with the
+  /// backend's reason, without throwing and without asking for a dialog.
+  Future<void> expectFailedWithReason(
+    Store<AppState> store,
+    ReduxAction<AppState> action,
+  ) async {
+    await store.dispatchAndWait(action);
+    expect(store.isFailed(action.runtimeType), isTrue);
+    expect(
+      store.exceptionFor(action.runtimeType)?.message,
+      'The database is down',
+    );
+    expect(store.errors, isEmpty, reason: 'no dialog is asked for');
+  }
+
   group('${init().runtimeType}', () {
     test('loads the first page when the list is empty', () async {
       final store = storeWith(const [], totalPages: 0, pageSize: 0);
@@ -125,22 +150,9 @@ void listActionTests<T extends DataModel>({
     test('counts a failed first page as failed instead of throwing, with '
         "the backend's reason", () async {
       final store = storeWith(const [], totalPages: 0, pageSize: 0);
-      ApiService().itemApi.apiClient.dio.httpClientAdapter =
-          FakeHttpClientAdapter.json({
-            'title': 'Service Unavailable',
-            'status': 503,
-            'detail': 'The database is down',
-          }, statusCode: 503);
-      final action = init();
+      failWithReason();
 
-      await store.dispatchAndWait(action);
-
-      expect(store.isFailed(action.runtimeType), isTrue);
-      expect(
-        store.exceptionFor(action.runtimeType)?.message,
-        'The database is down',
-      );
-      expect(store.errors, isEmpty, reason: 'no dialog is asked for');
+      await expectFailedWithReason(store, init());
     });
 
     test('drops the first page when the project changes while it '
@@ -161,6 +173,21 @@ void listActionTests<T extends DataModel>({
   });
 
   group('${loadMore().runtimeType}', () {
+    test('counts a failed next page as failed and keeps the loaded ones', () async {
+      final store = storeWith(
+        [model('a'), model('b')],
+        totalItems: 6,
+        totalPages: 3,
+        pageSize: 2,
+      );
+      final before = listOf(store.state);
+      failWithReason();
+
+      await expectFailedWithReason(store, loadMore());
+
+      expect(identical(listOf(store.state), before), isTrue);
+    });
+
     test('is done loading after the next page, so the '
         'page after it loads too (regression)', () async {
       final store = storeWith(
@@ -226,6 +253,16 @@ void listActionTests<T extends DataModel>({
   });
 
   group('${refresh().runtimeType}', () {
+    test('counts a failed refresh as failed and keeps the shown list', () async {
+      final store = storeWith([model('a'), model('b')]);
+      final before = listOf(store.state);
+      failWithReason();
+
+      await expectFailedWithReason(store, refresh());
+
+      expect(identical(listOf(store.state), before), isTrue);
+    });
+
     test('always refetches page 1 and replaces the list, even when more '
         'pages were already loaded', () async {
       final store = storeWith(
