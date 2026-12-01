@@ -106,6 +106,25 @@ void main() {
 
       expect(store.state.selectedSoundEvent, other);
     });
+
+    test('links to the given sound event, not the selected one', () async {
+      final store = storeWith(other);
+      final paths = <String>[];
+      (ApiService().soundApi as SoundClientApi)
+          .apiClient
+          .dio
+          .httpClientAdapter = FakeHttpClientAdapter((options) {
+        paths.add(options.uri.path);
+        return FakeHttpClientAdapter.response(json('f2'));
+      });
+
+      await store.dispatchAndWait(
+        SoundFileLinkAction(file('f2'), eventId: 'sound-1'),
+      );
+
+      expect(paths.single, endsWith('/sound-1/sources'));
+      expect(store.state.selectedSoundEvent, other);
+    });
   });
 
   group('SoundFileUpdateAction', () {
