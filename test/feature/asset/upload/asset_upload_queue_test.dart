@@ -114,6 +114,23 @@ void main() {
       expect(queue.uploads, isEmpty);
     });
 
+    test('never shows while it is checked', () async {
+      final hash = sha1.convert(_bytes('copy.ogg', 4)).toString();
+      queue = sameQueue(hashes: {hash});
+      final shown = <String>[];
+      queue.addListener(
+        () => shown.addAll(queue.uploads.map((upload) => upload.name)),
+      );
+
+      add([_file('copy.ogg')]);
+      expect(queue.busy, isTrue, reason: 'checking still counts as busy');
+      await settle();
+
+      expect(shown, isEmpty);
+      expect(queue.busy, isFalse);
+      expect(known.single.$1, 'copy.ogg');
+    });
+
     test('twice in one drop is stored once', () async {
       queue = sameQueue();
 
