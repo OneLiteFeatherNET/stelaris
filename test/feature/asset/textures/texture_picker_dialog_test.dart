@@ -525,6 +525,56 @@ void main() {
     expect(find.text('Nothing matches the search.'), findsOneWidget);
   });
 
+  group('choose with the preview closed', () {
+    Future<void> search(WidgetTester tester, String text) async {
+      await tester.enterText(
+        find.byKey(const Key('texture_picker_search')),
+        text,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is off while the search hides the selected texture', (
+      tester,
+    ) async {
+      await _open(tester, selectedId: _gem.id);
+      await tester.tap(find.byKey(const Key('texture_picker_preview_toggle')));
+      await tester.pumpAndSettle();
+      expect(_chooseButton(tester).onPressed, isNotNull);
+
+      await search(tester, 'ruby');
+      expect(_chooseButton(tester).onPressed, isNull);
+
+      await search(tester, 'gem');
+      expect(_chooseButton(tester).onPressed, isNotNull);
+    });
+
+    testWidgets('comes back with a tap on a shown card', (tester) async {
+      final outcome = await _open(tester, selectedId: _gem.id);
+      await tester.tap(find.byKey(const Key('texture_picker_preview_toggle')));
+      await tester.pumpAndSettle();
+      await search(tester, 'ruby');
+
+      await tester.tap(_card(_ruby));
+      await tester.pumpAndSettle(const Duration(milliseconds: 400));
+      await tester.tap(find.text('Choose'));
+      await tester.pumpAndSettle();
+
+      expect(outcome.picked, _ruby);
+    });
+
+    testWidgets('stays on with the preview open, which shows the texture', (
+      tester,
+    ) async {
+      await _open(tester, selectedId: _gem.id);
+
+      await search(tester, 'ruby');
+
+      expect(find.byKey(const Key('texture_picker_preview')), findsOneWidget);
+      expect(_chooseButton(tester).onPressed, isNotNull);
+    });
+  });
+
   testWidgets('the preview toggle hides the panel and is remembered', (
     tester,
   ) async {

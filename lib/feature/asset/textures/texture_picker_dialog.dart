@@ -192,6 +192,10 @@ class _TexturePickerState extends State<TexturePicker> {
   /// Whether the grid was scrolled to the texture selected on opening.
   bool _revealed = false;
 
+  /// Whether the search or the filter hides the selected texture while the
+  /// preview is closed, so nothing shows what Choose would pick.
+  bool _selectionHidden = false;
+
   /// The texture tapped last, picked by a second tap until [_armTimer] ends.
   String? _armedId;
   Timer? _armTimer;
@@ -399,8 +403,11 @@ class _TexturePickerState extends State<TexturePicker> {
       widget.onPicked(texture);
       return;
     }
-    // The Choose button turns on with the first listed selection.
-    if (_selectedIn(_uploaded) == null) setState(() {});
+    // The Choose button turns on with the first listed selection, and with
+    // a tapped card, which is shown.
+    if (_selectedIn(_uploaded) == null || _selectionHidden) {
+      setState(() => _selectionHidden = false);
+    }
     _selection.value = texture.id;
     _armedId = texture.id;
     _armTimer?.cancel();
@@ -570,7 +577,7 @@ class _TexturePickerState extends State<TexturePicker> {
       onCancel: widget.onCancel,
       actionLabel: l10n.asset_picker_choose,
       // Read on the press: a tap selects without building the dialog again.
-      onSubmit: selected == null
+      onSubmit: selected == null || _selectionHidden
           ? null
           : () => widget.onPicked(_selectedIn(_uploaded) ?? selected),
       content: SizedBox(
@@ -744,6 +751,12 @@ class _TexturePickerState extends State<TexturePicker> {
           builder: (context, view, _) {
             final matching = _matching(uploaded, view);
             _reveal(matching, uploads.length, gridWidth);
+            final id = _selection.value;
+            _noteSelectionHidden(
+              !open &&
+                  id != null &&
+                  !matching.any((texture) => texture.id == id),
+            );
             if (matching.isNotEmpty || uploads.isNotEmpty) {
               return _buildGrid(matching, uploads);
             }
@@ -782,6 +795,17 @@ class _TexturePickerState extends State<TexturePicker> {
         );
       },
     );
+  }
+
+  /// Turns Choose off while [hidden], once the grid is built: the grid is
+  /// built again on every keystroke, the dialog only when this changes.
+  void _noteSelectionHidden(bool hidden) {
+    if (hidden == _selectionHidden) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && hidden != _selectionHidden) {
+        setState(() => _selectionHidden = hidden);
+      }
+    });
   }
 
   /// Scrolls the grid once to the selected texture, on opening or once a
