@@ -726,6 +726,12 @@ void main() {
 
       expect(uploads, 0);
       expect(_cardOf(tester, same).selected, isTrue);
+      expect(
+        find.text('copy.png is already in the project as Ember'),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('a file other than .png is skipped and said so', (

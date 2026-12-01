@@ -1,15 +1,21 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stelaris/feature/asset/picker/picked_asset_file.dart';
 import 'package:stelaris/feature/asset/upload/asset_upload_queue.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
+/// [size] bytes starting with the name, so files of other names differ in
+/// content.
+Uint8List _bytes(String name, int size) =>
+    Uint8List(size)..setAll(0, name.codeUnits.take(size));
+
 PendingAssetFile _file(String name, {int size = 4}) => PendingAssetFile(
   name: name,
-  read: () async => PickedAssetFile(name: name, bytes: Uint8List(size)),
+  read: () async => PickedAssetFile(name: name, bytes: _bytes(name, size)),
 );
 
 AssetModel _asset(String key, {String? displayName}) => AssetModel(
@@ -80,24 +86,67 @@ void main() {
     queue = newQueue();
   });
 
-  test('hands on an asset of the same content instead of storing it', () async {
+  group('the same content', () {
     final same = _asset('vulpes:ui/click');
-    queue = AssetUploadQueue(
-      extension: '.ogg',
-      upload: backend.upload,
-      onStored: stored.add,
-      findSame: (file) => file.name == 'copy.ogg' ? same : null,
-    );
+    late List<(String, AssetModel)> known;
 
-    add([_file('copy.ogg'), _file('step.ogg')]);
-    await settle();
+    setUp(() => known = []);
 
-    expect(backend.tried, ['vulpes:ui/step']);
-    expect(stored.map((asset) => asset.key), [
-      'vulpes:ui/click',
-      'vulpes:ui/step',
-    ]);
-    expect(queue.uploads, isEmpty);
+    AssetUploadQueue sameQueue({Set<String> hashes = const {}}) =>
+        AssetUploadQueue(
+          extension: '.ogg',
+          upload: backend.upload,
+          onStored: stored.add,
+          findSame: (hash) => hashes.contains(hash) ? same : null,
+          onAlreadyStored: (fileName, asset) => known.add((fileName, asset)),
+        );
+
+    test('as a stored asset is reported instead of stored', () async {
+      final hash = sha1.convert(_bytes('copy.ogg', 4)).toString();
+      queue = sameQueue(hashes: {hash});
+
+      add([_file('copy.ogg')]);
+      await settle();
+
+      expect(backend.tried, isEmpty);
+      expect(stored, isEmpty);
+      expect(known, [('copy.ogg', same)]);
+      expect(queue.uploads, isEmpty);
+    });
+
+    test('twice in one drop is stored once', () async {
+      queue = sameQueue();
+
+      add([
+        _file('bell.ogg'),
+        _file('bell copy.ogg'),
+        _file('step.ogg', size: 8),
+      ]);
+      await pumpEventQueue();
+
+      expect(backend.tried, ['vulpes:ui/bell', 'vulpes:ui/step']);
+      expect(stored.map((asset) => asset.key), [
+        'vulpes:ui/bell',
+        'vulpes:ui/step',
+      ]);
+      expect(known.single.$1, 'bell copy.ogg');
+      expect(known.single.$2.key, 'vulpes:ui/bell');
+    });
+
+    test('goes to onStored without onAlreadyStored', () async {
+      queue = AssetUploadQueue(
+        extension: '.ogg',
+        upload: backend.upload,
+        onStored: stored.add,
+        findSame: (_) => same,
+      );
+
+      add([_file('copy.ogg')]);
+      await settle();
+
+      expect(backend.tried, isEmpty);
+      expect(stored, [same]);
+    });
   });
 
   test('stores each file under its suggested key and name', () async {

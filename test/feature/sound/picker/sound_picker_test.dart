@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,9 +41,12 @@ class _Library extends AssetLibrary {
       kind == AssetKind.SOUND ? sounds : const [];
 }
 
+/// Bytes of the name, so files of other names differ in content.
+Uint8List _bytes(String name) => Uint8List.fromList(name.codeUnits);
+
 PendingAssetFile _pending(String name) => PendingAssetFile(
   name: name,
-  read: () async => PickedAssetFile(name: name, bytes: Uint8List(4)),
+  read: () async => PickedAssetFile(name: name, bytes: _bytes(name)),
 );
 
 /// What the picker handed on.
@@ -56,6 +60,7 @@ class _Outcome {
 void main() {
   late _Outcome outcome;
   Completer<void>? uploadGate;
+  var uploads = 0;
 
   Future<AssetModel> upload({
     required String key,
@@ -64,6 +69,7 @@ void main() {
     required List<int> bytes,
     ProgressCallback? onSendProgress,
   }) async {
+    uploads++;
     await uploadGate?.future;
     return _sound('new-$key', key, displayName);
   }
@@ -109,7 +115,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  setUp(() => uploadGate = null);
+  setUp(() {
+    uploadGate = null;
+    uploads = 0;
+  });
 
   Finder card(String name) =>
       find.ancestor(of: find.text(name), matching: find.byType(SoundAssetCard));
@@ -215,6 +224,45 @@ void main() {
     await tester.tap(find.text('Add 1'));
     await tester.pump();
     expect(outcome.added.single.single.key, 'vulpes:ui/bell');
+  });
+
+  testWidgets('a file already in the project selects that sound instead', (
+    tester,
+  ) async {
+    final same = AssetModel(
+      id: 's9',
+      projectId: 'p-1',
+      key: 'vulpes:ui/bell',
+      displayName: 'Bell',
+      kind: AssetKind.SOUND,
+      fileName: 'bell.ogg',
+      contentType: 'audio/ogg',
+      size: 8,
+      sha1: sha1.convert(_bytes('copy.ogg')).toString(),
+    );
+    await pumpPicker(
+      tester,
+      sounds: [_click, same],
+      picked: [_pending('copy.ogg')],
+    );
+
+    await tester.tap(find.byKey(const Key('sound_picker_upload')));
+    await tester.pump();
+    await tester.pump();
+
+    expect(uploads, 0);
+    expect(find.byType(AssetUploadCard), findsNothing);
+    expect(
+      find.text('copy.ogg is already in the project as Bell'),
+      findsOneWidget,
+    );
+    // The card glows a moment later, its glow starting from nothing.
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byKey(const Key('asset_card_flash')), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add 1'));
+    expect(outcome.added.single.single.id, 's9');
   });
 
   testWidgets('files handed in on opening are uploaded', (tester) async {
