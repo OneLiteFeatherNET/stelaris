@@ -52,7 +52,7 @@ class InfoBarFactory {
         ],
       ),
       backgroundColor: Colors.green.shade700,
-      action: action == null ? null : _onGreen(action),
+      action: action == null ? null : _onColored(action),
       // A button would otherwise keep the bar up until it is dismissed.
       persist: false,
       duration: duration,
@@ -62,8 +62,8 @@ class InfoBarFactory {
   }
 
   /// [action] in white unless it brings its own color: the theme's action
-  /// color is a light tint that doesn't stand out on the green.
-  static SnackBarAction _onGreen(SnackBarAction action) => SnackBarAction(
+  /// color is a light tint that doesn't stand out on the green or red.
+  static SnackBarAction _onColored(SnackBarAction action) => SnackBarAction(
     key: action.key,
     label: action.label,
     onPressed: action.onPressed,
@@ -127,11 +127,13 @@ class InfoBarFactory {
     );
   }
 
-  /// Creates an error [SnackBar] with red background and an error icon.
+  /// Creates an error [SnackBar] with red background and an error icon, and
+  /// [action] as its button when given, e.g. to try again.
   SnackBar createErrorText(
     String text, {
     double width = snackBarWidth,
     Duration duration = const Duration(seconds: 4),
+    SnackBarAction? action,
   }) {
     return SnackBar(
       content: Row(
@@ -148,6 +150,9 @@ class InfoBarFactory {
         ],
       ),
       backgroundColor: Colors.red.shade800,
+      action: action == null ? null : _onColored(action),
+      // A button would otherwise keep the bar up until it is dismissed.
+      persist: false,
       duration: duration,
       width: width,
       behavior: SnackBarBehavior.floating,

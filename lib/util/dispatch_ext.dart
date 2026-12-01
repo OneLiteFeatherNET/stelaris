@@ -1,6 +1,7 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/state/app_state.dart';
+import 'package:stelaris/feature/base/snackbar/info_bar.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 
 /// What became of a dispatched action: whether it went through, and the
@@ -51,12 +52,10 @@ extension DispatchListLoad on BuildContext {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(
-            reason == null || reason.isEmpty
-                ? l10n.model_page_load_failed
-                : l10n.model_page_reload_failed(reason),
-          ),
+        InfoBarFactory().createErrorText(
+          reason == null || reason.isEmpty
+              ? l10n.model_page_load_failed
+              : l10n.model_page_reload_failed(reason),
           action: SnackBarAction(
             label: l10n.model_page_load_retry,
             onPressed: () {
