@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/feature/asset/loading/asset_library.dart';
 import 'package:stelaris/feature/asset/picker/picked_asset_file.dart';
+import 'package:stelaris/feature/asset/upload/asset_upload_card.dart';
 import 'package:stelaris/feature/sound/picker/sound_picker.dart';
 import 'package:stelaris/feature/sound/picker/sound_picker_cards.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
@@ -199,7 +200,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.byType(SoundUploadCard), findsOneWidget);
+    expect(find.byType(AssetUploadCard), findsOneWidget);
     expect(find.text('bell.ogg'), findsOneWidget);
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
@@ -210,7 +211,7 @@ void main() {
     uploadGate!.complete();
     await tester.pumpAndSettle();
 
-    expect(find.byType(SoundUploadCard), findsNothing);
+    expect(find.byType(AssetUploadCard), findsNothing);
     await tester.tap(find.text('Add 1'));
     await tester.pump();
     expect(outcome.added.single.single.key, 'vulpes:ui/bell');
@@ -231,7 +232,7 @@ void main() {
     await tester.tap(find.byKey(const Key('sound_picker_upload')));
     await tester.pumpAndSettle();
 
-    expect(find.byType(SoundUploadCard), findsNothing);
+    expect(find.byType(AssetUploadCard), findsNothing);
     expect(
       find.text('One file skipped, only .ogg is supported'),
       findsOneWidget,

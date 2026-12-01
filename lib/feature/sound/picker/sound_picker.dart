@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
@@ -7,14 +6,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/api/model/problem_detail.dart';
 import 'package:stelaris/feature/asset/loading/asset_library.dart';
+import 'package:stelaris/feature/asset/picker/asset_sort.dart';
 import 'package:stelaris/feature/asset/picker/pick_asset_file.dart';
 import 'package:stelaris/feature/asset/picker/picked_asset_file.dart';
+import 'package:stelaris/feature/asset/upload/asset_drop_info_line.dart';
 import 'package:stelaris/feature/asset/upload/asset_file_drop_target.dart';
+import 'package:stelaris/feature/asset/upload/asset_file_types.dart';
 import 'package:stelaris/feature/base/dialog/form_dialog.dart';
 import 'package:stelaris/feature/base/search/dialog_search_bar.dart';
-import 'package:stelaris/feature/sound/picker/sound_drop_highlight.dart';
+import 'package:stelaris/feature/asset/upload/asset_drop_highlight.dart';
 import 'package:stelaris/feature/sound/picker/sound_picker_cards.dart';
-import 'package:stelaris/feature/sound/upload/sound_upload_queue.dart';
+import 'package:stelaris/feature/asset/upload/asset_upload_card.dart';
+import 'package:stelaris/feature/asset/upload/asset_upload_queue.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
@@ -34,19 +37,6 @@ const SoundFileSource defaultSoundValues = SoundFileSource(
 );
 
 Future<List<PendingAssetFile>> _pickOgg() => pickAssetFiles(accept: '.ogg');
-
-/// Whether a file of [name] can be uploaded as a sound.
-bool _isOgg(String name) => name.toLowerCase().endsWith('.ogg');
-
-/// Whether a dragged file of [mimeType] may be a sound; `.ogg` comes as
-/// audio, video or application, depending on the system.
-bool acceptsSoundType(String mimeType) =>
-    mimeType.startsWith('audio/') ||
-    mimeType == 'video/ogg' ||
-    mimeType == 'application/ogg';
-
-/// How long the info line says that files were skipped.
-const Duration _skippedShown = Duration(seconds: 6);
 
 /// Lets the user choose uploaded sounds of [projectId] from a grid of cards
 /// and upload new ones into it, like the texture picker.
@@ -102,7 +92,7 @@ class SoundPicker extends StatefulWidget {
   final AssetLibrary? library;
 
   /// Stores a new sound, through [ApiService.assetApi] when null.
-  final SoundAssetUpload? upload;
+  final AssetFileUpload? upload;
 
   /// Opens the file dialog for `.ogg` files, the browser's when null.
   final Future<List<PendingAssetFile>> Function()? pickFiles;
@@ -126,13 +116,10 @@ const double _chromeHeight = 260;
 /// The lowest the content gets, on a small window.
 const double _minContentHeight = 300;
 
-/// How the grid of the picker is ordered.
-enum _Sort { key, newest, oldest, edited }
-
-class _SoundPickerState extends State<SoundPicker>
-    with SingleTickerProviderStateMixin {
+class _SoundPickerState extends State<SoundPicker> {
   late final AssetLibrary _library = widget.library ?? AssetLibrary.shared;
-  late final SoundUploadQueue _uploads = SoundUploadQueue(
+  late final AssetUploadQueue _uploads = AssetUploadQueue(
+    extension: '.ogg',
     upload: widget.upload ?? _uploadSound,
     onStored: _onStored,
   );
@@ -142,7 +129,7 @@ class _SoundPickerState extends State<SoundPicker>
   bool _loading = true;
   ProblemDetail? _loadError;
   String _query = '';
-  _Sort _sort = _Sort.key;
+  AssetSort _sort = AssetSort.key;
 
   /// The ids of the selected sounds, in the order they were selected. Only
   /// the cards and the action listen, so a tap rebuilds neither the dialog
@@ -152,15 +139,10 @@ class _SoundPickerState extends State<SoundPicker>
   /// Whether every dragged file is of a type that can't be uploaded.
   bool _rejecting = false;
 
-  /// How many files of the last drop or choice were not `.ogg`, said in the
-  /// info line for a while.
-  int _skipped = 0;
-  Timer? _skippedTimer;
-
-  /// Shakes the info line when nothing of a drop could be taken.
-  late final AnimationController _shake = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 400),
+  /// Keeps the `.ogg` of dropped files and says how many others were
+  /// skipped.
+  final AssetDropInfoController _dropInfo = AssetDropInfoController(
+    extension: '.ogg',
   );
 
   bool get _multiple => widget.onAdd != null;
@@ -180,8 +162,7 @@ class _SoundPickerState extends State<SoundPicker>
       ..dispose();
     _search.dispose();
     _selection.dispose();
-    _skippedTimer?.cancel();
-    _shake.dispose();
+    _dropInfo.dispose();
     super.dispose();
   }
 
@@ -237,22 +218,10 @@ class _SoundPickerState extends State<SoundPicker>
     }
   }
 
-  /// Uploads the `.ogg` of [files] and says in the info line how many others
-  /// were skipped, shaking it when none was left.
+  /// Uploads the `.ogg` of [files]; the info line says how many others were
+  /// skipped.
   void _enqueue(List<PendingAssetFile> files) {
-    final sounds = [
-      for (final file in files)
-        if (_isOgg(file.name)) file,
-    ];
-    final skipped = files.length - sounds.length;
-    if (skipped > 0) {
-      _skippedTimer?.cancel();
-      _skippedTimer = Timer(_skippedShown, () {
-        if (mounted) setState(() => _skipped = 0);
-      });
-      setState(() => _skipped = skipped);
-      if (sounds.isEmpty) _shake.forward(from: 0);
-    }
+    final sounds = _dropInfo.take(files);
     if (sounds.isEmpty) return;
     _uploads.add(
       sounds,
@@ -313,38 +282,7 @@ class _SoundPickerState extends State<SoundPicker>
             sound.displayName.toLowerCase().contains(query) ||
             sound.key.toLowerCase().contains(query))
           sound,
-    ]..sort(switch (_sort) {
-      _Sort.key => _byKey,
-      _Sort.newest => _byDate((sound) => sound.creationDate),
-      _Sort.oldest => _byDate(
-        (sound) => sound.creationDate,
-        newestFirst: false,
-      ),
-      _Sort.edited => _byDate((sound) => sound.modificationDate),
-    });
-  }
-
-  /// By the date [dateOf] gives, a sound without one last, the same dates
-  /// by key.
-  static Comparator<AssetModel> _byDate(
-    DateTime? Function(AssetModel sound) dateOf, {
-    bool newestFirst = true,
-  }) => (a, b) {
-    final byDate = switch ((dateOf(a), dateOf(b))) {
-      (final first?, final second?) =>
-        newestFirst ? second.compareTo(first) : first.compareTo(second),
-      (null, null) => 0,
-      (null, _) => 1,
-      (_, null) => -1,
-    };
-    return byDate != 0 ? byDate : _byKey(a, b);
-  };
-
-  static int _byKey(AssetModel a, AssetModel b) {
-    final byKey = a.key.compareTo(b.key);
-    if (byKey != 0) return byKey;
-    final byName = a.displayName.compareTo(b.displayName);
-    return byName != 0 ? byName : a.id.compareTo(b.id);
+    ]..sort(_sort.comparator);
   }
 
   @override
@@ -426,7 +364,7 @@ class _SoundPickerState extends State<SoundPicker>
           _buildDropHint(context),
           const SizedBox(height: 4),
           Expanded(
-            child: SoundDropHighlight(
+            child: AssetDropHighlight(
               dragging: dragging,
               rejected: _rejecting,
               label: context.l10n.sound_picker_drop,
@@ -440,62 +378,16 @@ class _SoundPickerState extends State<SoundPicker>
   );
 
   /// Says that files can be dropped on the dialog, with a link to the file
-  /// dialog for those who do not drag, or for a while how many files were
-  /// skipped as they are not `.ogg`.
+  /// dialog, or for a while how many files were skipped as not `.ogg`.
   Widget _buildDropHint(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final skipped = _skipped > 0;
-    final color = skipped
-        ? theme.colorScheme.error
-        : theme.colorScheme.onSurfaceVariant;
-    final line = Row(
-      children: [
-        Icon(
-          skipped ? Icons.error_outline : Icons.info_outline,
-          size: 16,
-          color: color,
-        ),
-        const SizedBox(width: 8),
-        Flexible(
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 150),
-            layoutBuilder: (current, previous) => Stack(
-              alignment: AlignmentDirectional.centerStart,
-              children: [...previous, ?current],
-            ),
-            child: Text(
-              skipped
-                  ? l10n.sound_picker_skipped(_skipped)
-                  : l10n.sound_picker_upload,
-              key: ValueKey(skipped),
-              style: theme.textTheme.bodySmall?.copyWith(color: color),
-            ),
-          ),
-        ),
-        const SizedBox(width: 4),
-        TextButton(
-          key: const Key('sound_picker_upload'),
-          style: TextButton.styleFrom(
-            visualDensity: VisualDensity.compact,
-            textStyle: theme.textTheme.bodySmall,
-          ),
-          onPressed: _chooseFiles,
-          child: Text(l10n.sound_picker_choose_files),
-        ),
-      ],
-    );
-    return AnimatedBuilder(
-      animation: _shake,
-      child: line,
-      // A few swings that die down, like a refused password.
-      builder: (context, child) => Transform.translate(
-        offset: Offset(
-          math.sin(_shake.value * math.pi * 6) * 6 * (1 - _shake.value),
-          0,
-        ),
-        child: child,
-      ),
+    return AssetDropInfoLine(
+      controller: _dropInfo,
+      hint: l10n.sound_picker_upload,
+      skippedMessage: l10n.sound_picker_skipped,
+      chooseLabel: l10n.sound_picker_choose_files,
+      chooseKey: const Key('sound_picker_upload'),
+      onChoose: _chooseFiles,
     );
   }
 
@@ -540,27 +432,13 @@ class _SoundPickerState extends State<SoundPicker>
   /// The order of the grid, like the texture picker.
   Widget _buildSortMenu(BuildContext context) {
     final l10n = context.l10n;
-    final colorScheme = Theme.of(context).colorScheme;
-    Widget sortItem(_Sort sort, String label) {
-      final active = sort == _sort;
-      return MenuItemButton(
-        key: Key('sound_picker_sort_${sort.name}'),
-        onPressed: () => setState(() => _sort = sort),
-        leadingIcon: Icon(
-          active ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-          color: active ? colorScheme.primary : null,
-        ),
-        child: Text(label),
-      );
-    }
-
     return MenuAnchor(
-      menuChildren: [
-        sortItem(_Sort.key, l10n.asset_textures_picker_sort_key),
-        sortItem(_Sort.newest, l10n.sort_created_newest_first),
-        sortItem(_Sort.oldest, l10n.sort_created_oldest_first),
-        sortItem(_Sort.edited, l10n.asset_textures_picker_sort_edited),
-      ],
+      menuChildren: assetSortMenuItems(
+        context,
+        current: _sort,
+        onSelected: (sort) => setState(() => _sort = sort),
+        keyPrefix: 'sound_picker_sort_',
+      ),
       builder: (context, controller, _) => SizedBox(
         // The anchor would stretch the button to the bar's height otherwise.
         width: 32,
@@ -568,7 +446,7 @@ class _SoundPickerState extends State<SoundPicker>
         child: IconButton(
           key: const Key('sound_picker_sort'),
           padding: EdgeInsets.zero,
-          isSelected: _sort != _Sort.key,
+          isSelected: _sort != AssetSort.key,
           icon: const Icon(Icons.sort),
           tooltip: l10n.sound_picker_sort,
           onPressed: () =>
@@ -617,11 +495,12 @@ class _SoundPickerState extends State<SoundPicker>
       ),
       itemCount: items.length,
       itemBuilder: (context, index) => switch (items[index]) {
-        final SoundUpload upload => SoundUploadCard(
+        final AssetUpload upload => AssetUploadCard(
           key: ObjectKey(upload),
           upload: upload,
           onRetry: () => _uploads.retry(upload),
           onDismiss: () => _uploads.dismiss(upload),
+          unsupportedMessage: l10n.asset_upload_unsupported_sound,
         ),
         final AssetModel sound => _SelectionBuilder(
           key: ValueKey('sound_${sound.id}'),

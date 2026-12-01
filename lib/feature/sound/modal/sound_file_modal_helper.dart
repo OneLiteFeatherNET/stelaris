@@ -7,7 +7,7 @@ import 'package:stelaris/feature/asset/loading/asset_library.dart';
 import 'package:stelaris/feature/asset/picker/picked_asset_file.dart';
 import 'package:stelaris/feature/sound/modal/sound_file_modal.dart';
 import 'package:stelaris/feature/sound/picker/sound_picker.dart';
-import 'package:stelaris/feature/sound/upload/sound_upload_queue.dart';
+import 'package:stelaris/feature/asset/upload/asset_upload_queue.dart';
 import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 
@@ -21,7 +21,7 @@ class SoundPickerDeps {
   });
 
   final AssetLibrary? library;
-  final SoundAssetUpload? upload;
+  final AssetFileUpload? upload;
   final Future<List<PendingAssetFile>> Function()? pickFiles;
 }
 

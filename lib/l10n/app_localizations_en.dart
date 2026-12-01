@@ -1837,21 +1837,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sound_upload_waiting => 'Waiting';
+  String get asset_upload_waiting => 'Waiting';
 
   @override
-  String get sound_upload_uploading => 'Uploading';
+  String get asset_upload_uploading => 'Uploading';
 
   @override
-  String sound_upload_key_taken(String key) {
+  String asset_upload_key_taken(String key) {
     return 'Every key from $key on is taken';
   }
 
   @override
-  String get sound_upload_failed => 'The upload failed';
+  String get asset_upload_failed => 'The upload failed';
 
   @override
-  String get sound_upload_dismiss => 'Dismiss';
+  String get asset_upload_dismiss => 'Dismiss';
 
   @override
   String sound_file_card_subtitle(
