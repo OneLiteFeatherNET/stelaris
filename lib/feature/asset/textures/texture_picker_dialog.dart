@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:async_redux/async_redux.dart';
-import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -12,6 +11,7 @@ import 'package:stelaris/api/model/problem_detail.dart';
 import 'package:stelaris/api/state/actions/app_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/feature/asset/loading/asset_library.dart';
+import 'package:stelaris/feature/asset/picker/asset_card_flash.dart';
 import 'package:stelaris/feature/asset/picker/asset_key.dart';
 import 'package:stelaris/feature/asset/picker/asset_sort.dart';
 import 'package:stelaris/feature/asset/picker/pick_asset_file.dart';
@@ -207,7 +207,11 @@ class _TexturePickerState extends State<TexturePicker> {
     onStored: _onStored,
     extension: '.png',
     findSame: _sameTexture,
+    onAlreadyStored: _onAlreadyStored,
   )..addListener(_onUploadsChanged);
+
+  /// Lets the card of a texture a dropped file already was glow.
+  final AssetFlashController _flash = AssetFlashController();
 
   /// Keeps the `.png` of dropped files and says how many others were
   /// skipped.
@@ -237,6 +241,7 @@ class _TexturePickerState extends State<TexturePicker> {
       ..removeListener(_onUploadsChanged)
       ..dispose();
     _dropInfo.dispose();
+    _flash.dispose();
     _library
       ..removeListener(_onLibraryChanged)
       ..dispose();
@@ -275,14 +280,22 @@ class _TexturePickerState extends State<TexturePicker> {
     onSendProgress: onSendProgress,
   );
 
-  /// The uploaded texture with the content of [file], so the same image
-  /// dropped again is chosen instead of stored twice.
-  AssetModel? _sameTexture(PickedAssetFile file) {
-    final hash = sha1.convert(file.bytes).toString();
+  /// The uploaded texture with the content of the sha1 [hash], so the same
+  /// image dropped again is chosen instead of stored twice.
+  AssetModel? _sameTexture(String hash) {
     for (final texture in _uploaded) {
       if (texture.sha1.toLowerCase() == hash) return texture;
     }
     return null;
+  }
+
+  /// Chooses the texture that already holds the content of [fileName],
+  /// says so in the info line and lets its card glow.
+  void _onAlreadyStored(String fileName, AssetModel texture) {
+    if (!mounted) return;
+    _dropInfo.alreadyStored(fileName, texture.displayName);
+    _onStored(texture);
+    _flash.flash(texture.id);
   }
 
   /// Selects a stored texture and shows it once the grid lists it.
@@ -820,19 +833,23 @@ class _TexturePickerState extends State<TexturePicker> {
           );
         }
         final texture = matching[index - uploads.length];
-        return _SelectionBuilder(
-          selection: _selection,
+        return AssetCardFlash(
+          flash: _flash,
           id: texture.id,
-          builder: (context, selected) => TextureCard(
-            key: ValueKey('texture_${texture.id}'),
-            texture: texture,
-            // A compact card doesn't show them.
-            usages: null,
-            source: null,
-            bytes: _library.thumbnailOf(texture),
-            selected: selected,
-            compact: true,
-            onTap: () => _tap(texture),
+          child: _SelectionBuilder(
+            selection: _selection,
+            id: texture.id,
+            builder: (context, selected) => TextureCard(
+              key: ValueKey('texture_${texture.id}'),
+              texture: texture,
+              // A compact card doesn't show them.
+              usages: null,
+              source: null,
+              bytes: _library.thumbnailOf(texture),
+              selected: selected,
+              compact: true,
+              onTap: () => _tap(texture),
+            ),
           ),
         );
       },

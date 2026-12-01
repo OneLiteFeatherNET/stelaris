@@ -1,3 +1,4 @@
+import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/model/problem_detail.dart';
@@ -51,6 +52,12 @@ class AssetUpload extends ChangeNotifier {
   final String keyPath;
 
   String get name => file.name;
+
+  /// The file as read while it was checked, so it is read only once.
+  PickedAssetFile? _picked;
+
+  /// The sha1 of the content, in lower case hex, once it was read.
+  String? _hash;
 
   AssetUploadStage _stage = AssetUploadStage.waiting;
   AssetUploadStage get stage => _stage;
@@ -106,14 +113,19 @@ class AssetUpload extends ChangeNotifier {
 /// asset to [onStored].
 ///
 /// A taken key doesn't stop a file: it is stored under the next free
-/// numbered key, e.g. `ui/click_2`. Notifies when an upload is added or
-/// leaves; each [AssetUpload] notifies about its own progress.
+/// numbered key, e.g. `ui/click_2`. Every file is read and checked before
+/// it shows: one whose content is already stored, found by [findSame] or
+/// stored by this queue, or that comes twice in a drop, is not stored
+/// again and never shows; the asset holding it goes to [onAlreadyStored].
+/// Notifies when an upload shows or leaves; each [AssetUpload] notifies
+/// about its own progress.
 class AssetUploadQueue extends ChangeNotifier {
   AssetUploadQueue({
     required this.upload,
     required this.onStored,
     required this.extension,
     this.findSame,
+    this.onAlreadyStored,
     this.maxKeyTries = 20,
   });
 
@@ -123,22 +135,41 @@ class AssetUploadQueue extends ChangeNotifier {
   /// The file extension taken, e.g. `.ogg`, in lower case.
   final String extension;
 
-  /// An asset already stored with the content of a read file, handed to
-  /// [onStored] instead of storing the file again; null to store it.
-  final AssetModel? Function(PickedAssetFile file)? findSame;
+  /// The asset already stored with the content of this sha1, in lower case
+  /// hex, or null when there is none.
+  final AssetModel? Function(String sha1)? findSame;
+
+  /// Gets the name of a file whose content was already stored and the asset
+  /// that holds it; [onStored] gets it when null.
+  final void Function(String fileName, AssetModel asset)? onAlreadyStored;
+
+  /// The assets this queue stored by the sha1 of their content, so the same
+  /// file twice in a drop, or again while the list isn't loaded anew, is
+  /// stored once.
+  final Map<String, AssetModel> _storedByHash = {};
 
   /// How many keys are tried, the suggested one and its numbered variants.
   final int maxKeyTries;
 
   final List<AssetUpload> _uploads = [];
+
+  /// The files not read and checked yet, not shown meanwhile.
+  final List<AssetUpload> _checking = [];
+
+  /// The names of the files that wait for a shown upload of the same
+  /// content, by its sha1, told once it is stored.
+  final Map<String, List<String>> _followers = {};
   bool _running = false;
+  bool _checkRunning = false;
   bool _disposed = false;
 
-  /// The files not stored yet, in the order they were added.
+  /// The files to store and the failed ones, in the order they were added;
+  /// a file still being checked isn't among them.
   List<AssetUpload> get uploads => List.unmodifiable(_uploads);
 
-  /// Whether a file is still to be stored.
+  /// Whether a file is still to be checked or stored.
   bool get busy =>
+      _checking.isNotEmpty ||
       _uploads.any((upload) => upload.stage != AssetUploadStage.failed);
 
   /// Queues [files], each stored under `namespace:folder/<file name>`; a
@@ -160,13 +191,81 @@ class AssetUploadQueue extends ChangeNotifier {
     ];
     if (added.isEmpty) return;
     for (final upload in added) {
-      if (!upload.name.toLowerCase().endsWith(extension)) {
+      if (upload.name.toLowerCase().endsWith(extension)) {
+        _checking.add(upload);
+      } else {
         upload._fail(AssetUploadProblem.unsupported);
+        _uploads.add(upload);
       }
     }
-    _uploads.addAll(added);
     notifyListeners();
-    _run();
+    _check();
+  }
+
+  /// Reads the files of [_checking] one after another and shows those to
+  /// store, or that failed; the others go to [onAlreadyStored].
+  Future<void> _check() async {
+    if (_checkRunning) return;
+    _checkRunning = true;
+    try {
+      while (!_disposed && _checking.isNotEmpty) {
+        final upload = _checking.first;
+        final known = await _read(upload);
+        if (_disposed) return;
+        _checking.remove(upload);
+        final hash = upload._hash;
+        if (known != null) {
+          upload.dispose();
+          _tellAlreadyStored(upload.name, known);
+        } else if (hash != null && _waitsToBeStored(hash)) {
+          // Told once the shown one of the same content is stored.
+          (_followers[hash] ??= []).add(upload.name);
+          upload.dispose();
+        } else {
+          _uploads.add(upload);
+          _run();
+        }
+        notifyListeners();
+      }
+    } finally {
+      _checkRunning = false;
+    }
+  }
+
+  /// Whether a shown upload has the content of [hash] and isn't stored yet.
+  bool _waitsToBeStored(String hash) =>
+      _uploads.any((upload) => upload._hash == hash);
+
+  /// Reads [upload] and returns the asset already holding its content, or
+  /// null when it is to be stored or failed.
+  Future<AssetModel?> _read(AssetUpload upload) async {
+    final PickedAssetFile picked;
+    try {
+      picked = await upload.file.read();
+    } on AssetFileTooLarge catch (error) {
+      upload._fail(AssetUploadProblem.tooLarge, size: error.size);
+      return null;
+    } on Object {
+      upload._fail(AssetUploadProblem.readFailed);
+      return null;
+    }
+    if (picked.bytes.length > maxAssetFileBytes) {
+      upload._fail(AssetUploadProblem.tooLarge, size: picked.bytes.length);
+      return null;
+    }
+    final hash = sha1.convert(picked.bytes).toString();
+    upload
+      .._picked = picked
+      .._hash = hash;
+    return _storedByHash[hash] ?? findSame?.call(hash);
+  }
+
+  void _tellAlreadyStored(String fileName, AssetModel asset) {
+    if (onAlreadyStored case final tell?) {
+      tell(fileName, asset);
+    } else {
+      onStored(asset);
+    }
   }
 
   /// Tries a failed [upload] again.
@@ -177,9 +276,11 @@ class AssetUploadQueue extends ChangeNotifier {
     _run();
   }
 
-  /// Drops a failed [upload] from the queue.
+  /// Drops a failed [upload] from the queue, and the files of the same
+  /// content waiting for it.
   void dismiss(AssetUpload upload) {
     if (upload.stage != AssetUploadStage.failed) return;
+    if (upload._hash case final hash?) _followers.remove(hash);
     _remove(upload);
   }
 
@@ -200,11 +301,18 @@ class AssetUploadQueue extends ChangeNotifier {
             .firstOrNull;
         if (next == null) return;
         next._moveTo(AssetUploadStage.uploading);
-        final asset = await _store(next);
+        final stored = await _store(next);
         if (_disposed) return;
-        if (asset != null) {
+        if (stored case (:final asset, :final existing)) {
           _remove(next);
-          onStored(asset);
+          if (existing) {
+            _tellAlreadyStored(next.name, asset);
+          } else {
+            onStored(asset);
+          }
+          for (final name in _followers.remove(next._hash) ?? const []) {
+            _tellAlreadyStored(name, asset);
+          }
         } else {
           // Whether the queue is busy may have changed with the failure.
           notifyListeners();
@@ -215,33 +323,31 @@ class AssetUploadQueue extends ChangeNotifier {
     }
   }
 
-  /// Stores the file of [upload] under the first free key, or fails it.
-  Future<AssetModel?> _store(AssetUpload upload) async {
-    final PickedAssetFile picked;
-    try {
-      picked = await upload.file.read();
-    } on AssetFileTooLarge catch (error) {
-      upload._fail(AssetUploadProblem.tooLarge, size: error.size);
-      return null;
-    } on Object {
-      upload._fail(AssetUploadProblem.readFailed);
-      return null;
+  /// Stores the file of [upload] under the first free key, or finds the
+  /// asset that already holds its content, e.g. stored since a failed read
+  /// is tried again; null when it fails.
+  Future<({AssetModel asset, bool existing})?> _store(
+    AssetUpload upload,
+  ) async {
+    if (upload._picked == null) {
+      final known = await _read(upload);
+      if (known != null) return (asset: known, existing: true);
     }
-    if (picked.bytes.length > maxAssetFileBytes) {
-      upload._fail(AssetUploadProblem.tooLarge, size: picked.bytes.length);
-      return null;
-    }
-    if (findSame?.call(picked) case final same?) return same;
+    final picked = upload._picked;
+    final hash = upload._hash;
+    if (picked == null || hash == null) return null;
     for (var attempt = 1; attempt <= maxKeyTries; attempt++) {
       final path = attempt == 1 ? upload.keyPath : '${upload.keyPath}_$attempt';
       try {
-        return await this.upload(
+        final asset = await this.upload(
           key: '${upload._namespace}:$path',
           displayName: suggestAssetName(picked.name),
           fileName: picked.name,
           bytes: picked.bytes,
           onSendProgress: upload._setProgress,
         );
+        _storedByHash[hash] = asset;
+        return (asset: asset, existing: false);
       } on DioException catch (error) {
         if (_disposed) return null;
         final status = error.response?.statusCode;
@@ -268,7 +374,7 @@ class AssetUploadQueue extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    for (final upload in _uploads) {
+    for (final upload in [..._uploads, ..._checking]) {
       upload.dispose();
     }
     super.dispose();
