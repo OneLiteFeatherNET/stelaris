@@ -63,6 +63,8 @@ void main() {
       find.text('The list could not be loaded: The database is down'),
       findsOneWidget,
     );
+    // The red error bar the other failures show.
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
 
     fail = false;
     await tester.tap(find.text('Try again'));
