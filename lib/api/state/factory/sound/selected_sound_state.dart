@@ -1,5 +1,4 @@
 import 'package:async_redux/async_redux.dart';
-import 'package:flutter/foundation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 import 'package:stelaris/api/state/actions/sound/sound_file_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
@@ -19,21 +18,17 @@ class SelectedSoundState
     return SelectedSoundView(
       selected: state.selectedSoundEvent!,
       isLoadingFiles: isLoadingFiles,
-      onLoadMoreSoundFiles: () {
-        if (selectedEvent != null &&
-            selectedEvent.id != null &&
-            selectedEvent.files.hasNextPage &&
-            !isLoadingFiles) {
-          dispatch(
-            LoadMoreSoundFiles(
+      nextPage:
+          selectedEvent != null &&
+              selectedEvent.id != null &&
+              selectedEvent.files.hasNextPage
+          ? () => LoadMoreSoundFiles(
               pageToLoad: selectedEvent.files.currentPage + 1,
               pageSize: selectedEvent.files.pageSize > 0
                   ? selectedEvent.files.pageSize
                   : 20,
-            ),
-          );
-        }
-      },
+            )
+          : null,
     );
   }
 }
@@ -46,11 +41,13 @@ class SelectedSoundView extends Vm {
   SelectedSoundView({
     required this.selected,
     required this.isLoadingFiles,
-    required this.onLoadMoreSoundFiles,
+    required this.nextPage,
   }) : super(equals: [selected, selected.files.items.length, isLoadingFiles]);
 
   final SoundEventModel selected;
-  final VoidCallback onLoadMoreSoundFiles;
+  /// Builds the action that loads the next page of files, null when all are
+  /// loaded.
+  final LoadMoreSoundFiles Function()? nextPage;
 
   /// Returns a boolean indicator if the selected sound event contains sound files or not.
   bool get hasNoFiles => selected.files.items.isEmpty;

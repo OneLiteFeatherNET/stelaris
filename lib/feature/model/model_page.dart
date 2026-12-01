@@ -7,6 +7,7 @@ import 'package:stelaris/api/state/model_search_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/feature/base/page_header.dart';
 import 'package:stelaris/feature/base/empty_data_widget.dart';
+import 'package:stelaris/feature/base/list_load_failure.dart';
 import 'package:stelaris/feature/model/filter_option.dart';
 import 'package:stelaris/feature/model/model_filter.dart';
 import 'package:stelaris/feature/model/model_grid.dart';
@@ -226,22 +227,11 @@ class _ModelPageState<E extends DataModel> extends State<ModelPage<E>> {
     final loadAction = widget.loadAction;
     if (widget.models.isEmpty &&
         loadAction != null &&
-        context.isFailed(loadAction)) {
-      final l10n = context.l10n;
-      final onRetry = widget.onRetry;
-      return EmptyDataWidget.full(
+        ListLoadFailure.failed(context, loadAction)) {
+      return ListLoadFailure(
         key: const Key('model_page_load_failed'),
-        header: l10n.model_page_load_failed,
-        subHeader:
-            context.exceptionFor(loadAction)?.message ??
-            l10n.model_page_load_failed_hint,
-        icon: Icons.cloud_off_outlined,
-        action: onRetry == null
-            ? null
-            : FilledButton.tonal(
-                onPressed: onRetry,
-                child: Text(l10n.model_page_load_retry),
-              ),
+        loadAction: loadAction,
+        onRetry: widget.onRetry,
       );
     }
 
