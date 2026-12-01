@@ -66,6 +66,8 @@ class ItemPage extends StatelessWidget {
             context.go('${NavigationEntry.items.route}/detail');
           },
           onRefresh: () => context.dispatch(RefreshItemAction()),
+          loadAction: InitItemAction,
+          onRetry: () => context.dispatch(InitItemAction()),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore

@@ -66,6 +66,8 @@ class FontPage extends StatelessWidget {
             context.go('${NavigationEntry.font.route}/detail');
           },
           onRefresh: () => context.dispatch(RefreshFontAction()),
+          loadAction: InitFontAction,
+          onRetry: () => context.dispatch(InitFontAction()),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore

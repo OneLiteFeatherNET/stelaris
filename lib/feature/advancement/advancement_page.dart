@@ -64,6 +64,8 @@ class AdvancementPage extends StatelessWidget {
             context.go('${NavigationEntry.advancements.route}/detail');
           },
           onRefresh: () => context.dispatch(RefreshAdvancementAction()),
+          loadAction: InitAdvancementAction,
+          onRetry: () => context.dispatch(InitAdvancementAction()),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore

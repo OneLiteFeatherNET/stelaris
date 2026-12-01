@@ -89,6 +89,8 @@ class AttributePage extends StatelessWidget {
             context.go('${NavigationEntry.attributes.route}/detail');
           },
           onRefresh: () => context.dispatch(RefreshAttributeAction()),
+          loadAction: InitAttributeAction,
+          onRetry: () => context.dispatch(InitAttributeAction()),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore

@@ -67,6 +67,8 @@ class BlockStatePage extends StatelessWidget {
             context.go('${NavigationEntry.blockstates.route}/detail');
           },
           onRefresh: () => context.dispatch(RefreshBlockStateAction()),
+          loadAction: InitBlockStateAction,
+          onRetry: () => context.dispatch(InitBlockStateAction()),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore

@@ -49,6 +49,8 @@ class ExpressionFunctionPage extends StatelessWidget {
             context.go('${NavigationEntry.function.route}/detail');
           },
           onRefresh: () => context.dispatch(RefreshExpressionFunctionAction()),
+          loadAction: InitExpressionFunctionAction,
+          onRetry: () => context.dispatch(InitExpressionFunctionAction()),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore

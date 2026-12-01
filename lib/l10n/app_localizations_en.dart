@@ -1522,6 +1522,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get search_clear_tooltip => 'Clear search';
 
   @override
+  String get model_page_load_failed => 'The list could not be loaded';
+
+  @override
+  String get model_page_load_failed_hint =>
+      'The server did not answer. Check the connection and try again.';
+
+  @override
+  String get model_page_load_retry => 'Try again';
+
+  @override
   String get search_no_results => 'No matches';
 
   @override
