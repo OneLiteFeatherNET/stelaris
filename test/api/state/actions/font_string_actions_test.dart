@@ -41,6 +41,45 @@ void main() {
       'pageSize': 2,
     };
 
+    test('counts failed chars as failed instead of throwing', () async {
+      final store = Store<AppState>(
+        initialState: const AppState().copyWith(
+          selectedFont: const FontModel(id: 'font-1', uiName: 'font'),
+        ),
+      );
+      ApiService().fontApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter.json({
+            'title': 'Service Unavailable',
+            'status': 503,
+            'detail': 'The database is down',
+          }, statusCode: 503);
+
+      await store.dispatchAndWait(FontCharFetchAction());
+
+      expect(store.isFailed(FontCharFetchAction), isTrue);
+      expect(
+        store.exceptionFor(FontCharFetchAction)?.message,
+        'The database is down',
+      );
+    });
+
+    test('counts failed next chars as failed and keeps the loaded ones', () async {
+      final store = Store<AppState>(
+        initialState: const AppState().copyWith(selectedFont: font),
+      );
+      ApiService().fontApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter.json({
+            'title': 'Service Unavailable',
+            'status': 503,
+            'detail': 'The database is down',
+          }, statusCode: 503);
+
+      await store.dispatchAndWait(FontCharLoadMoreAction());
+
+      expect(store.isFailed(FontCharLoadMoreAction), isTrue);
+      expect(store.state.selectedFont!.chars.items.map((c) => c.id), ['c1']);
+    });
+
     test('appends the next chars to the loaded ones (regression)', () async {
       final store = Store<AppState>(
         initialState: const AppState().copyWith(selectedFont: font),

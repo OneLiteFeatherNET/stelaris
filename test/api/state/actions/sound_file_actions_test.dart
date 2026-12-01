@@ -83,6 +83,42 @@ void main() {
   List<String?> fileIds(Store<AppState> store) =>
       store.state.selectedSoundEvent!.files.items.map((f) => f.id).toList();
 
+  group('loading the files', () {
+    void fail() {
+      (ApiService().soundApi as SoundClientApi)
+          .apiClient
+          .dio
+          .httpClientAdapter = FakeHttpClientAdapter.json({
+            'title': 'Service Unavailable',
+            'status': 503,
+            'detail': 'The database is down',
+          }, statusCode: 503);
+    }
+
+    test('counts failed first files as failed instead of throwing', () async {
+      final store = storeWith(SoundEventModel(id: 'sound-1', uiName: 'sound'));
+      fail();
+
+      await store.dispatchAndWait(InitSoundFileAction());
+
+      expect(store.isFailed(InitSoundFileAction), isTrue);
+      expect(
+        store.exceptionFor(InitSoundFileAction)?.message,
+        'The database is down',
+      );
+    });
+
+    test('counts failed next files as failed and keeps the loaded ones', () async {
+      final store = storeWith(sound);
+      fail();
+
+      await store.dispatchAndWait(LoadMoreSoundFiles(pageToLoad: 2, pageSize: 2));
+
+      expect(store.isFailed(LoadMoreSoundFiles), isTrue);
+      expect(fileIds(store), ['f1']);
+    });
+  });
+
   group('SoundFileLinkAction', () {
     test(
       'keeps form edits made while the file is linked (regression)',
