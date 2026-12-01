@@ -1679,7 +1679,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sound_file_delete_title => 'Delete file';
 
   @override
-  String get sound_file_delete_body => 'Unlink this file from the sound event?';
+  String get sound_file_delete_body =>
+      'The uploaded sound stays in the project.';
 
   @override
   String get sound_section_weight_attenuation => 'Weight & Attenuation';

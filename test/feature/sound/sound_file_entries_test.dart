@@ -10,6 +10,7 @@ import 'package:stelaris/api/service/sound/sound_file_loader.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/feature/asset/loading/asset_library.dart';
 import 'package:stelaris/feature/asset/upload/asset_file_drop_target.dart';
+import 'package:stelaris/feature/dialogs/delete_dialog.dart';
 import 'package:stelaris/feature/sound/card/sound_file_card.dart';
 import 'package:stelaris/feature/sound/playback/sound_decoder.dart';
 import 'package:stelaris/feature/sound/playback/sound_playback_controller.dart';
@@ -397,5 +398,54 @@ void main() {
       await tester.pumpAndSettle();
       expect(pageTakesFiles(), isTrue);
     });
+  });
+
+  testWidgets('deleting a file asks in the delete dialog of the other lists', (
+    tester,
+  ) async {
+    final playback = SoundPlaybackController(
+      loader: _Loader(),
+      player: _Player(),
+      decoder: _Decoder(),
+    );
+    addTearDown(playback.dispose);
+    final store = _store([_file('one')]);
+
+    await tester.pumpWidget(
+      StoreProvider<AppState>(
+        store: store,
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SoundFileEntryPage(
+              playback: playback,
+              soundAssetNames: (_) async => {'a-one': 'One'},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DeleteDialog<SoundFileSource>), findsOneWidget);
+    expect(find.text('Delete file'), findsOneWidget);
+    expect(
+      find.textContaining('Are you sure you want to delete One?'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('The uploaded sound stays in the project.'),
+      findsOneWidget,
+    );
+    expect(find.text('This action cannot be undone.'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DeleteDialog<SoundFileSource>), findsNothing);
+    expect(store.state.selectedSoundEvent!.files.items, hasLength(1));
   });
 }

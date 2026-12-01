@@ -829,7 +829,7 @@
   "sound_key": "Key",
   "sound_subtitle": "Subtitle",
   "sound_file_delete_title": "Delete file",
-  "sound_file_delete_body": "Unlink this file from the sound event?",
+  "sound_file_delete_body": "The uploaded sound stays in the project.",
   "sound_section_weight_attenuation": "Weight & Attenuation",
   "sound_weight": "Weight",
   "sound_attenuation_distance": "Attenuation Distance",
