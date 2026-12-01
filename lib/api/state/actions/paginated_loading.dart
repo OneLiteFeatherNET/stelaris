@@ -41,15 +41,27 @@ class ModelList<T extends DataModel> {
   }
 }
 
+/// Lets a list load that failed count as failed instead of throwing, with
+/// the backend's problem detail as the reason when it sent one: the pages
+/// ask `isFailed` and `exceptionFor`, or the status of the dispatch.
+mixin ReportsListLoadFailure on ReduxAction<AppState> {
+  @override
+  Object? wrapError(Object error, StackTrace stackTrace) => UserException(
+    error is DioException
+        ? ProblemDetail.fromDioException(error).displayMessage
+        : '$error',
+  ).withDialog(false);
+}
+
 /// Loads the first page of [list] when none is loaded. The overview
 /// dispatches it when it opens; further pages are loaded by scrolling, so a
 /// list that already has a page is left alone.
 ///
-/// A failed load doesn't throw: it counts as failed, so the overview asks
-/// `isFailed` for the action type and `exceptionFor` for the reason, which
-/// is the backend's problem detail when it sent one.
+/// A failed load doesn't throw, see [ReportsListLoadFailure]: the overview
+/// shows the reason while nothing is loaded.
 abstract class InitListAction<T extends DataModel>
-    extends ReduxAction<AppState> {
+    extends ReduxAction<AppState>
+    with ReportsListLoadFailure {
   InitListAction(this.list);
 
   final ModelList<T> list;
@@ -59,22 +71,16 @@ abstract class InitListAction<T extends DataModel>
     if (list.of(state).items.isNotEmpty) return null;
     return list.replaceWithFirstPage(() => state);
   }
-
-  @override
-  Object? wrapError(Object error, StackTrace stackTrace) => UserException(
-    error is DioException
-        ? ProblemDetail.fromDioException(error).displayMessage
-        : '$error',
-  ).withDialog(false);
 }
 
 /// Appends the next page of [list], if there is one.
 ///
 /// While it loads, `isWaiting` is true for the concrete action type, and
-/// another one of that type dispatched meanwhile is dropped.
+/// another one of that type dispatched meanwhile is dropped. A failed load
+/// doesn't throw, see [ReportsListLoadFailure].
 abstract class LoadMoreListAction<T extends DataModel>
     extends ReduxAction<AppState>
-    with NonReentrant {
+    with NonReentrant, ReportsListLoadFailure {
   LoadMoreListAction(this.list);
 
   final ModelList<T> list;
@@ -100,8 +106,11 @@ abstract class LoadMoreListAction<T extends DataModel>
 
 /// Refetches the first page of [list] and replaces what was loaded,
 /// however many pages that was. Used by the manual refresh of the overview.
+/// A failed refresh keeps the list and doesn't throw, see
+/// [ReportsListLoadFailure].
 abstract class RefreshListAction<T extends DataModel>
-    extends ReduxAction<AppState> {
+    extends ReduxAction<AppState>
+    with ReportsListLoadFailure {
   RefreshListAction(this.list);
 
   final ModelList<T> list;

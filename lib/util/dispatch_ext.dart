@@ -29,3 +29,41 @@ extension DispatchAndCatch on BuildContext {
     }
   }
 }
+
+extension DispatchListLoad on BuildContext {
+  /// Dispatches the list load [action] builds, e.g. a refresh or the next
+  /// page, and says in a snack bar why it failed, with a way to try again.
+  ///
+  /// A shown list stays as it was, so the snack bar is the only sign of the
+  /// failure. A newer one replaces it, e.g. when scrolling asks for the next
+  /// page again.
+  Future<void> dispatchListLoad(
+    ReduxAction<AppState> Function() action,
+  ) async {
+    final messenger = ScaffoldMessenger.of(this);
+    final l10n = this.l10n;
+    final status = await dispatchAndWait(action());
+    if (!status.isCompletedFailed) return;
+    final reason = switch (status.wrappedError) {
+      final UserException error => error.message,
+      _ => null,
+    };
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            reason == null || reason.isEmpty
+                ? l10n.model_page_load_failed
+                : l10n.model_page_reload_failed(reason),
+          ),
+          action: SnackBarAction(
+            label: l10n.model_page_load_retry,
+            onPressed: () {
+              if (mounted) dispatchListLoad(action);
+            },
+          ),
+        ),
+      );
+  }
+}

@@ -10,6 +10,7 @@ import 'package:stelaris/feature/model/model_card_content.dart';
 import 'package:stelaris/feature/model/model_create.dart';
 import 'package:stelaris/feature/model/model_notes.dart';
 import 'package:stelaris/feature/model/model_page.dart';
+import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/feature/model/model_copy.dart';
 
@@ -65,13 +66,13 @@ class SoundPage extends StatelessWidget {
             context.dispatch(SelectSoundAction(model));
             context.go('${NavigationEntry.sound.route}/detail');
           },
-          onRefresh: () => context.dispatch(RefreshSoundAction()),
+          onRefresh: () => context.dispatchListLoad(RefreshSoundAction.new),
           loadAction: InitSoundAction,
           onRetry: () => context.dispatch(InitSoundAction()),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore
-              ? () => context.dispatch(LoadMoreSoundEventsAction())
+              ? () => context.dispatchListLoad(LoadMoreSoundEventsAction.new)
               : null,
         );
       },

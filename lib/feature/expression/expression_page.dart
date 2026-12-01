@@ -9,6 +9,7 @@ import 'package:stelaris/feature/model/model_card_content.dart';
 import 'package:stelaris/feature/model/model_create.dart';
 import 'package:stelaris/feature/model/model_notes.dart';
 import 'package:stelaris/feature/model/model_page.dart';
+import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
@@ -54,13 +55,13 @@ class ExpressionPage extends StatelessWidget {
             context.dispatch(SelectExpressionAction(model));
             context.go('${NavigationEntry.expression.route}/detail');
           },
-          onRefresh: () => context.dispatch(RefreshExpressionAction()),
+          onRefresh: () => context.dispatchListLoad(RefreshExpressionAction.new),
           loadAction: InitExpressionAction,
           onRetry: () => context.dispatch(InitExpressionAction()),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore
-              ? () => context.dispatch(LoadMoreExpressionsAction())
+              ? () => context.dispatchListLoad(LoadMoreExpressionsAction.new)
               : null,
         );
       },

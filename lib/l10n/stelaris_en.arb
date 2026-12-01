@@ -732,6 +732,14 @@
   "model_page_load_failed": "The list could not be loaded",
   "model_page_load_failed_hint": "The server did not answer. Check the connection and try again.",
   "model_page_load_retry": "Try again",
+  "model_page_reload_failed": "The list could not be loaded: {reason}",
+  "@model_page_reload_failed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "search_no_results": "No matches",
   "search_no_results_hint": "Try another search or reset the filters.",
   "search_reset": "Reset search",

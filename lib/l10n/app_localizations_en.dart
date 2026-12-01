@@ -1532,6 +1532,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get model_page_load_retry => 'Try again';
 
   @override
+  String model_page_reload_failed(String reason) {
+    return 'The list could not be loaded: $reason';
+  }
+
+  @override
   String get search_no_results => 'No matches';
 
   @override
