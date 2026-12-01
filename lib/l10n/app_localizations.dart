@@ -3371,35 +3371,35 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{One sound could not be added} other{{count} sounds could not be added}}'**
   String sound_picker_link_failed(int count);
 
-  /// No description provided for @sound_upload_waiting.
+  /// No description provided for @asset_upload_waiting.
   ///
   /// In en, this message translates to:
   /// **'Waiting'**
-  String get sound_upload_waiting;
+  String get asset_upload_waiting;
 
-  /// No description provided for @sound_upload_uploading.
+  /// No description provided for @asset_upload_uploading.
   ///
   /// In en, this message translates to:
   /// **'Uploading'**
-  String get sound_upload_uploading;
+  String get asset_upload_uploading;
 
-  /// No description provided for @sound_upload_key_taken.
+  /// No description provided for @asset_upload_key_taken.
   ///
   /// In en, this message translates to:
   /// **'Every key from {key} on is taken'**
-  String sound_upload_key_taken(String key);
+  String asset_upload_key_taken(String key);
 
-  /// No description provided for @sound_upload_failed.
+  /// No description provided for @asset_upload_failed.
   ///
   /// In en, this message translates to:
   /// **'The upload failed'**
-  String get sound_upload_failed;
+  String get asset_upload_failed;
 
-  /// No description provided for @sound_upload_dismiss.
+  /// No description provided for @asset_upload_dismiss.
   ///
   /// In en, this message translates to:
   /// **'Dismiss'**
-  String get sound_upload_dismiss;
+  String get asset_upload_dismiss;
 
   /// No description provided for @sound_file_card_subtitle.
   ///

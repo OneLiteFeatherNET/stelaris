@@ -7,8 +7,8 @@ const Duration _fade = Duration(milliseconds: 150);
 /// Tints [child] lightly and says with [label] what a drop does while files
 /// are dragged over the page; in the error colors with [rejectedLabel] when
 /// the dragged files can't be taken.
-class SoundDropHighlight extends StatelessWidget {
-  const SoundDropHighlight({
+class AssetDropHighlight extends StatelessWidget {
+  const AssetDropHighlight({
     required this.dragging,
     required this.label,
     required this.child,
@@ -51,7 +51,7 @@ class SoundDropHighlight extends StatelessWidget {
               curve: Curves.easeOut,
               // Built while hidden too, so it fades out as well as in.
               child: AnimatedContainer(
-                key: const Key('sound_drop_highlight'),
+                key: const Key('asset_drop_highlight'),
                 duration: _fade,
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.08),

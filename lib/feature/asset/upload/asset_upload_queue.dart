@@ -5,8 +5,8 @@ import 'package:stelaris/feature/asset/picker/asset_key.dart';
 import 'package:stelaris/feature/asset/picker/picked_asset_file.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
-/// Stores [bytes] as a sound asset under [key], shown as [displayName].
-typedef SoundAssetUpload =
+/// Stores [bytes] as an asset under [key], shown as [displayName].
+typedef AssetFileUpload =
     Future<AssetModel> Function({
       required String key,
       required String displayName,
@@ -16,11 +16,11 @@ typedef SoundAssetUpload =
     });
 
 /// Where an upload of the queue stands. A stored file leaves the queue.
-enum SoundUploadStage { waiting, uploading, failed }
+enum AssetUploadStage { waiting, uploading, failed }
 
 /// Why an upload failed.
-enum SoundUploadProblem {
-  /// Not an `.ogg` file, so never tried.
+enum AssetUploadProblem {
+  /// Not of the [AssetUploadQueue.extension], so never tried.
   unsupported,
 
   /// Larger than [maxAssetFileBytes].
@@ -32,14 +32,14 @@ enum SoundUploadProblem {
   /// The key and every numbered variant of it is taken.
   keyTaken,
 
-  /// The backend refused the file, see [SoundUpload.message].
+  /// The backend refused the file, see [AssetUpload.message].
   uploadFailed,
 }
 
-/// One file in the [SoundUploadQueue]. Notifies when its stage or progress
+/// One file in the [AssetUploadQueue]. Notifies when its stage or progress
 /// changes, so only its card is built again.
-class SoundUpload extends ChangeNotifier {
-  SoundUpload._(this.file, this._namespace, this.keyPath);
+class AssetUpload extends ChangeNotifier {
+  AssetUpload._(this.file, this._namespace, this.keyPath);
 
   final PendingAssetFile file;
 
@@ -52,17 +52,17 @@ class SoundUpload extends ChangeNotifier {
 
   String get name => file.name;
 
-  SoundUploadStage _stage = SoundUploadStage.waiting;
-  SoundUploadStage get stage => _stage;
+  AssetUploadStage _stage = AssetUploadStage.waiting;
+  AssetUploadStage get stage => _stage;
 
   /// How much of the file went up, from 0 to 1, or null while unknown.
   double? _progress;
   double? get progress => _progress;
 
-  SoundUploadProblem? _problem;
-  SoundUploadProblem? get problem => _problem;
+  AssetUploadProblem? _problem;
+  AssetUploadProblem? get problem => _problem;
 
-  /// The backend's reason for [SoundUploadProblem.uploadFailed], when it
+  /// The backend's reason for [AssetUploadProblem.uploadFailed], when it
   /// gave one.
   String? _message;
   String? get message => _message;
@@ -74,66 +74,70 @@ class SoundUpload extends ChangeNotifier {
   /// Whether trying again may succeed; a file of the wrong type or size
   /// stays wrong.
   bool get retryable =>
-      _stage == SoundUploadStage.failed &&
-      _problem != SoundUploadProblem.unsupported &&
-      _problem != SoundUploadProblem.tooLarge;
+      _stage == AssetUploadStage.failed &&
+      _problem != AssetUploadProblem.unsupported &&
+      _problem != AssetUploadProblem.tooLarge;
 
-  void _moveTo(SoundUploadStage stage) {
+  void _moveTo(AssetUploadStage stage) {
     _stage = stage;
     _progress = null;
-    if (stage != SoundUploadStage.failed) {
+    if (stage != AssetUploadStage.failed) {
       _problem = null;
       _message = null;
     }
     notifyListeners();
   }
 
-  void _fail(SoundUploadProblem problem, {String? message, int? size}) {
+  void _fail(AssetUploadProblem problem, {String? message, int? size}) {
     _problem = problem;
     _message = message;
     _size = size;
-    _moveTo(SoundUploadStage.failed);
+    _moveTo(AssetUploadStage.failed);
   }
 
   void _setProgress(int sent, int total) {
-    if (total <= 0 || _stage != SoundUploadStage.uploading) return;
+    if (total <= 0 || _stage != AssetUploadStage.uploading) return;
     _progress = (sent / total).clamp(0.0, 1.0);
     notifyListeners();
   }
 }
 
-/// Uploads sound files one after another and hands each stored sound to
-/// [onStored].
+/// Uploads files of one [extension] one after another and hands each stored
+/// asset to [onStored].
 ///
 /// A taken key doesn't stop a file: it is stored under the next free
 /// numbered key, e.g. `ui/click_2`. Notifies when an upload is added or
-/// leaves; each [SoundUpload] notifies about its own progress.
-class SoundUploadQueue extends ChangeNotifier {
-  SoundUploadQueue({
+/// leaves; each [AssetUpload] notifies about its own progress.
+class AssetUploadQueue extends ChangeNotifier {
+  AssetUploadQueue({
     required this.upload,
     required this.onStored,
+    required this.extension,
     this.maxKeyTries = 20,
   });
 
-  final SoundAssetUpload upload;
+  final AssetFileUpload upload;
   final ValueChanged<AssetModel> onStored;
+
+  /// The file extension taken, e.g. `.ogg`, in lower case.
+  final String extension;
 
   /// How many keys are tried, the suggested one and its numbered variants.
   final int maxKeyTries;
 
-  final List<SoundUpload> _uploads = [];
+  final List<AssetUpload> _uploads = [];
   bool _running = false;
   bool _disposed = false;
 
   /// The files not stored yet, in the order they were added.
-  List<SoundUpload> get uploads => List.unmodifiable(_uploads);
+  List<AssetUpload> get uploads => List.unmodifiable(_uploads);
 
   /// Whether a file is still to be stored.
   bool get busy =>
-      _uploads.any((upload) => upload.stage != SoundUploadStage.failed);
+      _uploads.any((upload) => upload.stage != AssetUploadStage.failed);
 
   /// Queues [files], each stored under `namespace:folder/<file name>`; a
-  /// file other than `.ogg` fails at once.
+  /// file of another [extension] fails at once.
   void add(
     Iterable<PendingAssetFile> files, {
     required String? namespace,
@@ -143,7 +147,7 @@ class SoundUploadQueue extends ChangeNotifier {
     final validNamespace = validNamespaceOr(namespace);
     final added = [
       for (final file in files)
-        SoundUpload._(
+        AssetUpload._(
           file,
           validNamespace,
           suggestAssetPath(file.name, folder: folder),
@@ -151,8 +155,8 @@ class SoundUploadQueue extends ChangeNotifier {
     ];
     if (added.isEmpty) return;
     for (final upload in added) {
-      if (!upload.name.toLowerCase().endsWith('.ogg')) {
-        upload._fail(SoundUploadProblem.unsupported);
+      if (!upload.name.toLowerCase().endsWith(extension)) {
+        upload._fail(AssetUploadProblem.unsupported);
       }
     }
     _uploads.addAll(added);
@@ -161,20 +165,20 @@ class SoundUploadQueue extends ChangeNotifier {
   }
 
   /// Tries a failed [upload] again.
-  void retry(SoundUpload upload) {
+  void retry(AssetUpload upload) {
     if (!upload.retryable) return;
-    upload._moveTo(SoundUploadStage.waiting);
+    upload._moveTo(AssetUploadStage.waiting);
     notifyListeners();
     _run();
   }
 
   /// Drops a failed [upload] from the queue.
-  void dismiss(SoundUpload upload) {
-    if (upload.stage != SoundUploadStage.failed) return;
+  void dismiss(AssetUpload upload) {
+    if (upload.stage != AssetUploadStage.failed) return;
     _remove(upload);
   }
 
-  void _remove(SoundUpload upload) {
+  void _remove(AssetUpload upload) {
     if (!_uploads.remove(upload)) return;
     notifyListeners();
     // Its card may still listen until it is gone.
@@ -187,10 +191,10 @@ class SoundUploadQueue extends ChangeNotifier {
     try {
       while (!_disposed) {
         final next = _uploads
-            .where((upload) => upload.stage == SoundUploadStage.waiting)
+            .where((upload) => upload.stage == AssetUploadStage.waiting)
             .firstOrNull;
         if (next == null) return;
-        next._moveTo(SoundUploadStage.uploading);
+        next._moveTo(AssetUploadStage.uploading);
         final asset = await _store(next);
         if (_disposed) return;
         if (asset != null) {
@@ -207,19 +211,19 @@ class SoundUploadQueue extends ChangeNotifier {
   }
 
   /// Stores the file of [upload] under the first free key, or fails it.
-  Future<AssetModel?> _store(SoundUpload upload) async {
+  Future<AssetModel?> _store(AssetUpload upload) async {
     final PickedAssetFile picked;
     try {
       picked = await upload.file.read();
     } on AssetFileTooLarge catch (error) {
-      upload._fail(SoundUploadProblem.tooLarge, size: error.size);
+      upload._fail(AssetUploadProblem.tooLarge, size: error.size);
       return null;
     } on Object {
-      upload._fail(SoundUploadProblem.readFailed);
+      upload._fail(AssetUploadProblem.readFailed);
       return null;
     }
     if (picked.bytes.length > maxAssetFileBytes) {
-      upload._fail(SoundUploadProblem.tooLarge, size: picked.bytes.length);
+      upload._fail(AssetUploadProblem.tooLarge, size: picked.bytes.length);
       return null;
     }
     for (var attempt = 1; attempt <= maxKeyTries; attempt++) {
@@ -237,21 +241,21 @@ class SoundUploadQueue extends ChangeNotifier {
         final status = error.response?.statusCode;
         if (status == 409) continue;
         if (status == 413) {
-          upload._fail(SoundUploadProblem.tooLarge, size: picked.bytes.length);
+          upload._fail(AssetUploadProblem.tooLarge, size: picked.bytes.length);
         } else {
           upload._fail(
-            SoundUploadProblem.uploadFailed,
+            AssetUploadProblem.uploadFailed,
             message: ProblemDetail.fromDioException(error).displayMessage,
           );
         }
         return null;
       } on Object catch (error) {
         if (_disposed) return null;
-        upload._fail(SoundUploadProblem.uploadFailed, message: '$error');
+        upload._fail(AssetUploadProblem.uploadFailed, message: '$error');
         return null;
       }
     }
-    if (!_disposed) upload._fail(SoundUploadProblem.keyTaken);
+    if (!_disposed) upload._fail(AssetUploadProblem.keyTaken);
     return null;
   }
 

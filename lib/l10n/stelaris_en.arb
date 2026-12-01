@@ -901,18 +901,18 @@
       }
     }
   },
-  "sound_upload_waiting": "Waiting",
-  "sound_upload_uploading": "Uploading",
-  "sound_upload_key_taken": "Every key from {key} on is taken",
-  "@sound_upload_key_taken": {
+  "asset_upload_waiting": "Waiting",
+  "asset_upload_uploading": "Uploading",
+  "asset_upload_key_taken": "Every key from {key} on is taken",
+  "@asset_upload_key_taken": {
     "placeholders": {
       "key": {
         "type": "String"
       }
     }
   },
-  "sound_upload_failed": "The upload failed",
-  "sound_upload_dismiss": "Dismiss",
+  "asset_upload_failed": "The upload failed",
+  "asset_upload_dismiss": "Dismiss",
   "sound_file_card_subtitle": "{type} · Volume {volume} · Pitch {pitch} · Weight {weight}",
   "@sound_file_card_subtitle": {
     "placeholders": {

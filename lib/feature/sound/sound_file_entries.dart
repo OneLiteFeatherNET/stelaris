@@ -8,22 +8,21 @@ import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/factory/sound/selected_sound_state.dart';
 import 'package:stelaris/feature/asset/loading/asset_library.dart';
 import 'package:stelaris/feature/asset/picker/picked_asset_file.dart';
+import 'package:stelaris/feature/asset/upload/asset_drop_highlight.dart';
 import 'package:stelaris/feature/asset/upload/asset_file_drop_target.dart';
+import 'package:stelaris/feature/asset/upload/asset_file_types.dart';
 import 'package:stelaris/feature/base/page_header.dart';
 import 'package:stelaris/feature/base/empty_data_widget.dart';
 import 'package:stelaris/feature/base/snackbar/info_bar.dart';
 import 'package:stelaris/feature/model/model_grid.dart';
 import 'package:stelaris/feature/sound/card/sound_file_card.dart';
 import 'package:stelaris/feature/sound/modal/sound_file_modal_helper.dart';
-import 'package:stelaris/feature/sound/picker/sound_drop_highlight.dart';
-import 'package:stelaris/feature/sound/picker/sound_picker.dart'
-    show acceptsSoundType;
 import 'package:stelaris/feature/sound/playback/sound_decoder.dart';
 import 'package:stelaris/feature/sound/playback/sound_file_play_button.dart';
 import 'package:stelaris/feature/sound/playback/sound_playback_controller.dart';
 import 'package:stelaris/feature/sound/playback/sound_player.dart';
 import 'package:stelaris/feature/sound/playback/sound_player_bar.dart';
-import 'package:stelaris/feature/sound/upload/sound_upload_queue.dart';
+import 'package:stelaris/feature/asset/upload/asset_upload_queue.dart';
 import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 
@@ -54,7 +53,7 @@ class SoundFileEntryPage extends StatefulWidget {
   final AssetLibrary? library;
 
   /// Stores a sound uploaded in the picker, the backend when null.
-  final SoundAssetUpload? uploadSound;
+  final AssetFileUpload? uploadSound;
 
   /// Opens the file dialog of the picker, the browser's when null.
   final Future<List<PendingAssetFile>> Function()? pickFiles;
@@ -195,7 +194,7 @@ class _SoundFileEntriesState extends State<SoundFileEntryPage>
                 ),
                 const SizedBox(height: 12),
                 Expanded(
-                  child: SoundDropHighlight(
+                  child: AssetDropHighlight(
                     dragging: dragging,
                     rejected: _dragRejected,
                     label: context.l10n.sound_files_drop,

@@ -10,6 +10,7 @@ import 'package:stelaris/api/state/actions/app_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/feature/asset/loading/asset_library.dart';
 import 'package:stelaris/feature/asset/picker/asset_key.dart';
+import 'package:stelaris/feature/asset/picker/asset_sort.dart';
 import 'package:stelaris/feature/asset/picker/pick_asset_file.dart';
 import 'package:stelaris/feature/asset/picker/picked_asset_file.dart';
 import 'package:stelaris/feature/asset/preview/texture_preview.dart';
@@ -129,12 +130,9 @@ const double _minContentHeight = 300;
 /// version of the selected one. The steps swap the content of the dialog.
 enum _Step { choose, upload, update }
 
-/// How the grid of the picker is ordered.
-enum _Sort { key, newest, oldest, edited }
-
 /// What the grid shows: the search, the order and the Unused filter. A
 /// record, so setting the same values again notifies nobody.
-typedef _GridView = ({String query, _Sort sort, bool onlyUnused});
+typedef _GridView = ({String query, AssetSort sort, bool onlyUnused});
 
 class _TexturePickerState extends State<TexturePicker> {
   late final AssetLibrary _assetLibrary = widget.library ?? AssetLibrary.shared;
@@ -158,7 +156,7 @@ class _TexturePickerState extends State<TexturePicker> {
   /// neither the dialog nor the preview.
   final ValueNotifier<_GridView> _view = ValueNotifier((
     query: '',
-    sort: _Sort.key,
+    sort: AssetSort.key,
     onlyUnused: false,
   ));
 
@@ -213,7 +211,7 @@ class _TexturePickerState extends State<TexturePicker> {
     _onSearchChanged('');
   }
 
-  void _setSort(_Sort sort) => _view.value = (
+  void _setSort(AssetSort sort) => _view.value = (
     query: _view.value.query,
     sort: sort,
     onlyUnused: _view.value.onlyUnused,
@@ -250,39 +248,7 @@ class _TexturePickerState extends State<TexturePicker> {
                 texture.key.toLowerCase().contains(query)) &&
             (!view.onlyUnused || _library.usagesOf(texture)?.isEmpty == true))
           texture,
-    ]..sort(switch (view.sort) {
-      _Sort.key => _byKey,
-      _Sort.newest => _byDate((texture) => texture.creationDate),
-      _Sort.oldest => _byDate(
-        (texture) => texture.creationDate,
-        newestFirst: false,
-      ),
-      _Sort.edited => _byDate((texture) => texture.modificationDate),
-    });
-  }
-
-  /// By the date [dateOf] gives, a texture without one last, the same
-  /// dates by key.
-  static Comparator<AssetModel> _byDate(
-    DateTime? Function(AssetModel texture) dateOf, {
-    bool newestFirst = true,
-  }) => (a, b) {
-    final byDate = switch ((dateOf(a), dateOf(b))) {
-      (final first?, final second?) =>
-        newestFirst ? second.compareTo(first) : first.compareTo(second),
-      (null, null) => 0,
-      (null, _) => 1,
-      (_, null) => -1,
-    };
-    return byDate != 0 ? byDate : _byKey(a, b);
-  };
-
-  /// By key, then name and id, like the textures page.
-  static int _byKey(AssetModel a, AssetModel b) {
-    final byKey = a.key.compareTo(b.key);
-    if (byKey != 0) return byKey;
-    final byName = a.displayName.compareTo(b.displayName);
-    return byName != 0 ? byName : a.id.compareTo(b.id);
+    ]..sort(view.sort.comparator);
   }
 
   /// The selected texture as last loaded, null when it isn't listed.
@@ -557,25 +523,14 @@ class _TexturePickerState extends State<TexturePicker> {
   Widget _buildFilterMenu(BuildContext context, _GridView view) {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
-    Widget sortItem(_Sort sort, String label) {
-      final active = sort == view.sort;
-      return MenuItemButton(
-        key: Key('texture_picker_sort_${sort.name}'),
-        onPressed: () => _setSort(sort),
-        leadingIcon: Icon(
-          active ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-          color: active ? colorScheme.primary : null,
-        ),
-        child: Text(label),
-      );
-    }
-
     return MenuAnchor(
       menuChildren: [
-        sortItem(_Sort.key, l10n.asset_textures_picker_sort_key),
-        sortItem(_Sort.newest, l10n.sort_created_newest_first),
-        sortItem(_Sort.oldest, l10n.sort_created_oldest_first),
-        sortItem(_Sort.edited, l10n.asset_textures_picker_sort_edited),
+        ...assetSortMenuItems(
+          context,
+          current: view.sort,
+          onSelected: _setSort,
+          keyPrefix: 'texture_picker_sort_',
+        ),
         const Divider(height: 1),
         MenuItemButton(
           key: const Key('texture_picker_unused'),
@@ -598,7 +553,7 @@ class _TexturePickerState extends State<TexturePicker> {
         child: IconButton(
           key: const Key('texture_picker_filter'),
           padding: EdgeInsets.zero,
-          isSelected: view.onlyUnused || view.sort != _Sort.key,
+          isSelected: view.onlyUnused || view.sort != AssetSort.key,
           icon: const Icon(Icons.filter_list),
           tooltip: l10n.asset_textures_picker_filter,
           onPressed: () =>
