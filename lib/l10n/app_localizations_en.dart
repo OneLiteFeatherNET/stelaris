@@ -2621,6 +2621,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get asset_picker_choose_files => 'choose files';
 
   @override
+  String asset_picker_already_stored(String file, String name) {
+    return '$file is already in the project as $name';
+  }
+
+  @override
+  String asset_picker_already_stored_many(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files were already in the project',
+      one: 'One file was already in the project',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String asset_textures_picker_drop_hint(String key) {
     return 'Drop .png files anywhere here to store them under $key, or';
   }

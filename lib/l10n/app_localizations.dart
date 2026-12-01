@@ -4666,6 +4666,18 @@ abstract class AppLocalizations {
   /// **'choose files'**
   String get asset_picker_choose_files;
 
+  /// No description provided for @asset_picker_already_stored.
+  ///
+  /// In en, this message translates to:
+  /// **'{file} is already in the project as {name}'**
+  String asset_picker_already_stored(String file, String name);
+
+  /// No description provided for @asset_picker_already_stored_many.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One file was already in the project} other{{count} files were already in the project}}'**
+  String asset_picker_already_stored_many(int count);
+
   /// No description provided for @asset_textures_picker_drop_hint.
   ///
   /// In en, this message translates to:

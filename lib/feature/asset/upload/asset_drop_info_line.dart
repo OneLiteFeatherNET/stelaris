@@ -3,13 +3,18 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/feature/asset/picker/picked_asset_file.dart';
+import 'package:stelaris/util/l10n_ext.dart';
 
-/// How long the info line says that files were skipped.
-const Duration _skippedShown = Duration(seconds: 6);
+/// How long the info line says that files were skipped or already stored.
+const Duration _noticeShown = Duration(seconds: 6);
+
+/// A file whose content the project already had, and the asset holding it.
+typedef AlreadyStoredFile = ({String fileName, String assetName});
 
 /// Sorts dropped or chosen files by their [extension] for an
 /// [AssetDropInfoLine]: [take] keeps the fitting ones, and the line says for
-/// a while how many others were skipped, shaking when none was left.
+/// a while how many others were skipped, shaking when none was left. It
+/// also says which files the project already had, see [alreadyStored].
 class AssetDropInfoController extends ChangeNotifier {
   AssetDropInfoController({required this.extension});
 
@@ -24,6 +29,13 @@ class AssetDropInfoController extends ChangeNotifier {
 
   Timer? _timer;
 
+  List<AlreadyStoredFile> _alreadyStored = const [];
+
+  /// The files of the last while whose content the project already had.
+  List<AlreadyStoredFile> get alreadyStoredFiles => _alreadyStored;
+
+  Timer? _alreadyStoredTimer;
+
   /// Counts the drops that left nothing, so the line shakes once for each.
   final ValueNotifier<int> _shakes = ValueNotifier(0);
 
@@ -37,7 +49,7 @@ class AssetDropInfoController extends ChangeNotifier {
     final skipped = files.length - taken.length;
     if (skipped > 0) {
       _timer?.cancel();
-      _timer = Timer(_skippedShown, () {
+      _timer = Timer(_noticeShown, () {
         _skipped = 0;
         notifyListeners();
       });
@@ -48,9 +60,25 @@ class AssetDropInfoController extends ChangeNotifier {
     return taken;
   }
 
+  /// Says for a while that [fileName] was not stored, as [assetName] already
+  /// holds its content; files reported close together are said together.
+  void alreadyStored(String fileName, String assetName) {
+    _alreadyStoredTimer?.cancel();
+    _alreadyStoredTimer = Timer(_noticeShown, () {
+      _alreadyStored = const [];
+      notifyListeners();
+    });
+    _alreadyStored = [
+      ..._alreadyStored,
+      (fileName: fileName, assetName: assetName),
+    ];
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
+    _alreadyStoredTimer?.cancel();
     _shakes.dispose();
     super.dispose();
   }
@@ -134,16 +162,42 @@ class _AssetDropInfoLineState extends State<AssetDropInfoLine>
   );
 
   Widget _buildLine(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
-    final count = widget.controller.skipped;
-    final skipped = count > 0;
-    final color = skipped
-        ? theme.colorScheme.error
-        : theme.colorScheme.onSurfaceVariant;
+    final controller = widget.controller;
+    final count = controller.skipped;
+    final known = controller.alreadyStoredFiles;
+    // Skipped files are the problem to see first.
+    final notice = count > 0
+        ? _Notice.skipped
+        : known.isNotEmpty
+        ? _Notice.alreadyStored
+        : _Notice.hint;
+    final color = switch (notice) {
+      _Notice.skipped => theme.colorScheme.error,
+      _Notice.alreadyStored => theme.colorScheme.primary,
+      _Notice.hint => theme.colorScheme.onSurfaceVariant,
+    };
+    final text = switch (notice) {
+      _Notice.skipped => widget.skippedMessage(count),
+      _Notice.alreadyStored when known.length == 1 =>
+        l10n.asset_picker_already_stored(
+          known.single.fileName,
+          known.single.assetName,
+        ),
+      _Notice.alreadyStored => l10n.asset_picker_already_stored_many(
+        known.length,
+      ),
+      _Notice.hint => widget.hint,
+    };
     return Row(
       children: [
         Icon(
-          skipped ? Icons.error_outline : Icons.info_outline,
+          switch (notice) {
+            _Notice.skipped => Icons.error_outline,
+            _Notice.alreadyStored => Icons.check_circle_outline,
+            _Notice.hint => Icons.info_outline,
+          },
           size: 16,
           color: color,
         ),
@@ -156,8 +210,8 @@ class _AssetDropInfoLineState extends State<AssetDropInfoLine>
               children: [...previous, ?current],
             ),
             child: Text(
-              skipped ? widget.skippedMessage(count) : widget.hint,
-              key: ValueKey(skipped),
+              text,
+              key: ValueKey(notice),
               style: theme.textTheme.bodySmall?.copyWith(color: color),
             ),
           ),
@@ -176,3 +230,6 @@ class _AssetDropInfoLineState extends State<AssetDropInfoLine>
     );
   }
 }
+
+/// What the info line says.
+enum _Notice { hint, skipped, alreadyStored }

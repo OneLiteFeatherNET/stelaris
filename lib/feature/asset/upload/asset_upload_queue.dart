@@ -1,3 +1,4 @@
+import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/model/problem_detail.dart';
@@ -106,14 +107,17 @@ class AssetUpload extends ChangeNotifier {
 /// asset to [onStored].
 ///
 /// A taken key doesn't stop a file: it is stored under the next free
-/// numbered key, e.g. `ui/click_2`. Notifies when an upload is added or
-/// leaves; each [AssetUpload] notifies about its own progress.
+/// numbered key, e.g. `ui/click_2`. A file whose content is already stored,
+/// found by [findSame] or stored earlier by this queue, is not stored again:
+/// the stored asset goes to [onAlreadyStored]. Notifies when an upload is
+/// added or leaves; each [AssetUpload] notifies about its own progress.
 class AssetUploadQueue extends ChangeNotifier {
   AssetUploadQueue({
     required this.upload,
     required this.onStored,
     required this.extension,
     this.findSame,
+    this.onAlreadyStored,
     this.maxKeyTries = 20,
   });
 
@@ -123,9 +127,18 @@ class AssetUploadQueue extends ChangeNotifier {
   /// The file extension taken, e.g. `.ogg`, in lower case.
   final String extension;
 
-  /// An asset already stored with the content of a read file, handed to
-  /// [onStored] instead of storing the file again; null to store it.
-  final AssetModel? Function(PickedAssetFile file)? findSame;
+  /// The asset already stored with the content of this sha1, in lower case
+  /// hex, or null when there is none.
+  final AssetModel? Function(String sha1)? findSame;
+
+  /// Gets the name of a file whose content was already stored and the asset
+  /// that holds it; [onStored] gets it when null.
+  final void Function(String fileName, AssetModel asset)? onAlreadyStored;
+
+  /// The assets this queue stored by the sha1 of their content, so the same
+  /// file twice in a drop, or again while the list isn't loaded anew, is
+  /// stored once.
+  final Map<String, AssetModel> _storedByHash = {};
 
   /// How many keys are tried, the suggested one and its numbered variants.
   final int maxKeyTries;
@@ -200,11 +213,15 @@ class AssetUploadQueue extends ChangeNotifier {
             .firstOrNull;
         if (next == null) return;
         next._moveTo(AssetUploadStage.uploading);
-        final asset = await _store(next);
+        final stored = await _store(next);
         if (_disposed) return;
-        if (asset != null) {
+        if (stored case (:final asset, :final existing)) {
           _remove(next);
-          onStored(asset);
+          if (existing && onAlreadyStored != null) {
+            onAlreadyStored!(next.name, asset);
+          } else {
+            onStored(asset);
+          }
         } else {
           // Whether the queue is busy may have changed with the failure.
           notifyListeners();
@@ -215,8 +232,11 @@ class AssetUploadQueue extends ChangeNotifier {
     }
   }
 
-  /// Stores the file of [upload] under the first free key, or fails it.
-  Future<AssetModel?> _store(AssetUpload upload) async {
+  /// Stores the file of [upload] under the first free key, or finds the
+  /// asset that already holds its content; null when it fails.
+  Future<({AssetModel asset, bool existing})?> _store(
+    AssetUpload upload,
+  ) async {
     final PickedAssetFile picked;
     try {
       picked = await upload.file.read();
@@ -231,17 +251,22 @@ class AssetUploadQueue extends ChangeNotifier {
       upload._fail(AssetUploadProblem.tooLarge, size: picked.bytes.length);
       return null;
     }
-    if (findSame?.call(picked) case final same?) return same;
+    final hash = sha1.convert(picked.bytes).toString();
+    if (_storedByHash[hash] ?? findSame?.call(hash) case final same?) {
+      return (asset: same, existing: true);
+    }
     for (var attempt = 1; attempt <= maxKeyTries; attempt++) {
       final path = attempt == 1 ? upload.keyPath : '${upload.keyPath}_$attempt';
       try {
-        return await this.upload(
+        final asset = await this.upload(
           key: '${upload._namespace}:$path',
           displayName: suggestAssetName(picked.name),
           fileName: picked.name,
           bytes: picked.bytes,
           onSendProgress: upload._setProgress,
         );
+        _storedByHash[hash] = asset;
+        return (asset: asset, existing: false);
       } on DioException catch (error) {
         if (_disposed) return null;
         final status = error.response?.statusCode;

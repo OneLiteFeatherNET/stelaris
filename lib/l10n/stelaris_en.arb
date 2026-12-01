@@ -1418,6 +1418,25 @@
   "asset_textures_load_failed": "The textures could not be loaded.",
   "asset_textures_upload_title": "Upload a texture",
   "asset_picker_choose_files": "choose files",
+  "asset_picker_already_stored": "{file} is already in the project as {name}",
+  "@asset_picker_already_stored": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "asset_picker_already_stored_many": "{count, plural, =1{One file was already in the project} other{{count} files were already in the project}}",
+  "@asset_picker_already_stored_many": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "asset_textures_picker_drop_hint": "Drop .png files anywhere here to store them under {key}, or",
   "@asset_textures_picker_drop_hint": {
     "placeholders": {

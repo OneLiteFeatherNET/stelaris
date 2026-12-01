@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/api/model/problem_detail.dart';
 import 'package:stelaris/feature/asset/loading/asset_library.dart';
+import 'package:stelaris/feature/asset/picker/asset_card_flash.dart';
 import 'package:stelaris/feature/asset/picker/asset_sort.dart';
 import 'package:stelaris/feature/asset/picker/pick_asset_file.dart';
 import 'package:stelaris/feature/asset/picker/picked_asset_file.dart';
@@ -125,8 +126,17 @@ class _SoundPickerState extends State<SoundPicker> {
     extension: '.ogg',
     upload: widget.upload ?? _uploadSound,
     onStored: _onStored,
+    findSame: _sameSound,
+    onAlreadyStored: _onAlreadyStored,
   );
   final TextEditingController _search = TextEditingController();
+  final ScrollController _grid = ScrollController();
+
+  /// Lets the card of a sound a dropped file already was glow.
+  final AssetFlashController _flash = AssetFlashController();
+
+  /// The sound the grid scrolls to once it is built, null when it stays.
+  String? _revealId;
 
   List<AssetModel> _sounds = const [];
   bool _loading = true;
@@ -166,6 +176,8 @@ class _SoundPickerState extends State<SoundPicker> {
     _search.dispose();
     _selection.dispose();
     _dropInfo.dispose();
+    _flash.dispose();
+    _grid.dispose();
     super.dispose();
   }
 
@@ -237,6 +249,25 @@ class _SoundPickerState extends State<SoundPicker> {
     final files = await (widget.pickFiles ?? _pickOgg)();
     if (!mounted || files.isEmpty) return;
     _enqueue(files);
+  }
+
+  /// The uploaded sound with the content of the sha1 [hash], so the same
+  /// file dropped again is chosen instead of stored twice.
+  AssetModel? _sameSound(String hash) {
+    for (final sound in _sounds) {
+      if (sound.sha1.toLowerCase() == hash) return sound;
+    }
+    return null;
+  }
+
+  /// Chooses the sound that already holds the content of [fileName], says
+  /// so in the info line, scrolls to its card and lets it glow.
+  void _onAlreadyStored(String fileName, AssetModel sound) {
+    if (!mounted) return;
+    _dropInfo.alreadyStored(fileName, sound.displayName);
+    _revealId = sound.id;
+    _onStored(sound);
+    _flash.flash(sound.id);
   }
 
   /// Lists a stored sound and selects it, as it was uploaded to be used.
@@ -489,8 +520,43 @@ class _SoundPickerState extends State<SoundPicker> {
     }
     // The files being uploaded first, where their sounds will appear.
     final items = <Object>[...uploads, ...matching];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        _reveal(items, constraints.maxWidth);
+        return _buildGrid(context, items);
+      },
+    );
+  }
+
+  /// Scrolls the grid once to [_revealId], the row it is in worked out from
+  /// the columns of a grid [width] wide.
+  void _reveal(List<Object> items, double width) {
+    final id = _revealId;
+    if (id == null) return;
+    final index = items.indexWhere(
+      (item) => item is AssetModel && item.id == id,
+    );
+    // E.g. filtered out by the search.
+    if (index < 0) return;
+    _revealId = null;
+    final columns = math.max(1, (width / (_maxCardExtent + _spacing)).ceil());
+    final offset = (index ~/ columns) * (soundPickerCardHeight + _spacing);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_grid.hasClients) return;
+      final position = _grid.position;
+      _grid.animateTo(
+        offset.clamp(position.minScrollExtent, position.maxScrollExtent),
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  Widget _buildGrid(BuildContext context, List<Object> items) {
+    final l10n = context.l10n;
     return GridView.builder(
       key: const Key('sound_picker_grid'),
+      controller: _grid,
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: _maxCardExtent,
         mainAxisExtent: soundPickerCardHeight,
@@ -506,16 +572,20 @@ class _SoundPickerState extends State<SoundPicker> {
           onDismiss: () => _uploads.dismiss(upload),
           unsupportedMessage: l10n.asset_upload_unsupported_sound,
         ),
-        final AssetModel sound => _SelectionBuilder(
+        final AssetModel sound => AssetCardFlash(
           key: ValueKey('sound_${sound.id}'),
-          selection: _selection,
+          flash: _flash,
           id: sound.id,
-          builder: (context, selected) => SoundAssetCard(
-            sound: sound,
-            selected: selected,
-            multiple: _multiple,
-            inEvent: widget.inEventIds.contains(sound.id),
-            onTap: () => _tap(sound),
+          child: _SelectionBuilder(
+            selection: _selection,
+            id: sound.id,
+            builder: (context, selected) => SoundAssetCard(
+              sound: sound,
+              selected: selected,
+              multiple: _multiple,
+              inEvent: widget.inEventIds.contains(sound.id),
+              onTap: () => _tap(sound),
+            ),
           ),
         ),
         _ => const SizedBox.shrink(),
@@ -531,7 +601,6 @@ class _SelectionBuilder extends StatefulWidget {
     required this.selection,
     required this.id,
     required this.builder,
-    super.key,
   });
 
   final ValueListenable<List<String>> selection;
