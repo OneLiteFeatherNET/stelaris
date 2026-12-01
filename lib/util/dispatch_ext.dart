@@ -66,3 +66,13 @@ extension DispatchListLoad on BuildContext {
       );
   }
 }
+
+extension DispatchDelete on BuildContext {
+  /// Dispatches the delete [action] for a delete dialog and tells whether it
+  /// went through; when it didn't, the error snack bar says why.
+  Future<bool> dispatchDelete(ReduxAction<AppState> action) async {
+    final (:ok, :error) = await dispatchAndCatch(action);
+    if (error != null && mounted) showErrorSnackBar(error);
+    return ok;
+  }
+}

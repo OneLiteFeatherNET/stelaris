@@ -39,10 +39,8 @@ class ItemPage extends StatelessWidget {
           ),
           deleteTitle: context.l10n.dialog_item_delete_title,
           deleteWarning: context.l10n.delete_dialog_related_item,
-          mapToDeleteSuccessfully: (value) {
-            context.dispatch(ItemRemoveAction(value));
-            return true;
-          },
+          mapToDeleteSuccessfully: (value) =>
+            context.dispatchDelete(ItemRemoveAction(value)),
           models: vm.itemModels,
           nameSelector: (model) => model.uiName,
           keySelector: (model) => model.key ?? '',

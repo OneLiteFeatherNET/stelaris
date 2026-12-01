@@ -27,10 +27,8 @@ class ExpressionFunctionPage extends StatelessWidget {
           entry: NavigationEntry.function,
           mapToDataModelItem: (value) => _FunctionCardContent(function: value),
           deleteTitle: context.l10n.dialog_expression_function_delete_title,
-          mapToDeleteSuccessfully: (value) {
-            context.dispatch(ExpressionFunctionRemoveAction(value));
-            return true;
-          },
+          mapToDeleteSuccessfully: (value) =>
+            context.dispatchDelete(ExpressionFunctionRemoveAction(value)),
           models: vm.models,
           nameSelector: (model) => model.uiName,
           keySelector: (model) => model.name,

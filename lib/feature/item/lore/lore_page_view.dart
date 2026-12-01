@@ -10,6 +10,7 @@ import 'package:stelaris/feature/item/lore/lore_line_card.dart';
 import 'package:stelaris/feature/item/lore/lore_preview.dart';
 import 'package:stelaris/util/component_context.dart';
 import 'package:stelaris/util/constants.dart';
+import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 
 class LorePageView extends StatefulWidget {
@@ -152,10 +153,8 @@ class _LorePageViewState extends State<LorePageView>
           title: context.l10n.dialog_item_lore_delete_title,
           header: [TextSpan(text: context.l10n.dialog_item_lore_delete_header)],
           value: dto,
-          successfully: (value) {
-            context.dispatch(ItemLoreDeleteAction(value));
-            return true;
-          },
+          successfully: (value) =>
+            context.dispatchDelete(ItemLoreDeleteAction(value)),
         );
       },
     );

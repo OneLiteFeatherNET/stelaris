@@ -39,10 +39,8 @@ class FontPage extends StatelessWidget {
           ),
           deleteTitle: context.l10n.dialog_font_delete_title,
           deleteWarning: context.l10n.delete_dialog_related_font,
-          mapToDeleteSuccessfully: (value) {
-            context.dispatch(FontRemoveAction(value));
-            return true;
-          },
+          mapToDeleteSuccessfully: (value) =>
+            context.dispatchDelete(FontRemoveAction(value)),
           models: vm.models,
           nameSelector: (model) => model.uiName,
           keySelector: (model) => model.key ?? '',

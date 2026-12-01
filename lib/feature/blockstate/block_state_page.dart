@@ -49,10 +49,8 @@ class BlockStatePage extends StatelessWidget {
           ),
           deleteTitle: l10n.blockstate_delete_title,
           deleteWarning: l10n.blockstate_delete_warning,
-          mapToDeleteSuccessfully: (value) {
-            context.dispatch(BlockStateRemoveAction(value));
-            return true;
-          },
+          mapToDeleteSuccessfully: (value) =>
+            context.dispatchDelete(BlockStateRemoveAction(value)),
           models: vm.models,
           nameSelector: (model) => model.uiName,
           keySelector: (model) => blockPath(model.key),

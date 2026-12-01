@@ -53,10 +53,8 @@ class AttributePage extends StatelessWidget {
             projectKey: vm.projectKey,
           ),
           deleteTitle: context.l10n.dialog_attribute_delete_title,
-          mapToDeleteSuccessfully: (value) {
-            context.dispatch(AttributeRemoveAction(value));
-            return true;
-          },
+          mapToDeleteSuccessfully: (value) =>
+            context.dispatchDelete(AttributeRemoveAction(value)),
           models: vm.models,
           nameSelector: (model) => model.uiName,
           keySelector: (model) => model.key ?? '',
