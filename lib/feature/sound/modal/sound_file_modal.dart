@@ -29,6 +29,7 @@ class SoundFileModal extends StatefulWidget {
     required this.onSave,
     this.initialData,
     this.pickSound,
+    this.onBack,
     super.key,
   });
 
@@ -39,6 +40,10 @@ class SoundFileModal extends StatefulWidget {
   /// Chooses the uploaded sound a file plays. Without it a file can only be
   /// named, not linked.
   final SoundAssetPicker? pickSound;
+
+  /// Leads back to where the user came from in the same dialog: the back
+  /// button, Cancel and Escape go there instead of closing it.
+  final VoidCallback? onBack;
 
   @override
   State<SoundFileModal> createState() => _SoundFileModalState();
@@ -125,8 +130,27 @@ class _SoundFileModalState extends State<SoundFileModal> {
       );
     }
 
-    return FormDialog(
+    final onBack = widget.onBack;
+    final dialog = FormDialog(
       title: widget.create ? l10n.sound_create : l10n.sound_edit,
+      leading: onBack == null
+          ? null
+          : IconButton(
+              key: const Key('sound_file_back'),
+              tooltip: l10n.asset_picker_back,
+              onPressed: onBack,
+              icon: const Icon(Icons.arrow_back),
+            ),
+      titleActions: [
+        if (widget.pickSound != null && _type == 'file')
+          IconButton(
+            key: const Key('sound_file_choose_sound'),
+            tooltip: l10n.sound_asset_choose,
+            onPressed: () => setState(() => _picking = true),
+            icon: const Icon(Icons.upload_file),
+          ),
+      ],
+      onCancel: onBack,
       actionIcon: widget.create ? Icons.add : Icons.save_outlined,
       actionLabel: widget.create ? l10n.button_add : l10n.button_save,
       minWidth: 400,
@@ -138,10 +162,6 @@ class _SoundFileModalState extends State<SoundFileModal> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _nameField(context),
-            if (widget.pickSound != null && _type == 'file') ...[
-              const SizedBox(height: 8),
-              _soundRow(context),
-            ],
             const SizedBox(height: 16),
             SegmentedButton<String>(
               segments: [
@@ -207,6 +227,14 @@ class _SoundFileModalState extends State<SoundFileModal> {
         ),
       ),
     );
+    if (onBack == null) return dialog;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) onBack();
+      },
+      child: dialog,
+    );
   }
 
   /// The name of an event is the key of a sound event, so it suggests them;
@@ -223,6 +251,15 @@ class _SoundFileModalState extends State<SoundFileModal> {
       decoration: InputDecoration(
         labelText: l10n.sound_name,
         hintText: l10n.sound_name_hint,
+        // Shows that the name is the key of the linked sound.
+        suffixIcon: _assetId == null || _type != 'file'
+            ? null
+            : IconButton(
+                key: const Key('sound_file_unlink'),
+                tooltip: l10n.sound_asset_unlink,
+                onPressed: () => setState(_unlink),
+                icon: const Icon(Icons.link),
+              ),
       ),
       validator: Validators.required(
         l10n.validation_field_required(l10n.sound_name),
@@ -238,41 +275,6 @@ class _SoundFileModalState extends State<SoundFileModal> {
       onSelected: (_) {},
       fieldBuilder: (context, controller, focusNode, onSubmitted) =>
           field(onSubmitted: onSubmitted),
-    );
-  }
-
-  /// Whether the file plays an uploaded sound, and the button to choose one.
-  Widget _soundRow(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        Icon(
-          _assetId == null ? Icons.link_off : Icons.audio_file_outlined,
-          size: 20,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            _assetId == null ? l10n.sound_asset_none : l10n.sound_asset_linked,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-        if (_assetId != null)
-          IconButton(
-            tooltip: l10n.sound_asset_unlink,
-            onPressed: () => setState(_unlink),
-            icon: const Icon(Icons.link_off),
-          ),
-        TextButton.icon(
-          onPressed: () => setState(() => _picking = true),
-          icon: const Icon(Icons.library_music_outlined),
-          label: Text(l10n.sound_asset_choose),
-        ),
-      ],
     );
   }
 
