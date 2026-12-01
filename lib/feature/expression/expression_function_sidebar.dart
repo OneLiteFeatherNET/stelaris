@@ -187,7 +187,9 @@ class _ExpressionFunctionSidebarState extends State<ExpressionFunctionSidebar> {
         search: search,
         only: _group,
         groupLabel: (group) => group.label(l10n),
-        matches: (entry, search) => entry.name.toLowerCase().contains(search),
+        matches: (entry, search) =>
+            entry.name.toLowerCase().contains(search) ||
+            (entry.description?.toLowerCase().contains(search) ?? false),
       ),
       groupLabel: (group) => group.label(l10n),
       groupTooltip: l10n.expression_functions_group_only,
@@ -214,8 +216,11 @@ class _ExpressionFunctionSidebarState extends State<ExpressionFunctionSidebar> {
 sealed class _Entry {
   const _Entry();
 
-  /// What the search matches.
+  /// What the search matches, with the [description].
   String get name;
+
+  /// What the entry does, which the search matches too; null when none.
+  String? get description;
 
   /// The key of the entry's row, unique in the list.
   Key get key;
@@ -230,6 +235,9 @@ final class _FunctionRow extends _Entry {
   String get name => function.name;
 
   @override
+  String? get description => function.description;
+
+  @override
   Key get key => ValueKey('expression_function_${function.name}');
 }
 
@@ -240,6 +248,10 @@ final class _ConstantRow extends _Entry {
 
   @override
   String get name => constant.name;
+
+  /// Constants come without one.
+  @override
+  String? get description => null;
 
   @override
   Key get key => ValueKey('expression_constant_${constant.name}');
