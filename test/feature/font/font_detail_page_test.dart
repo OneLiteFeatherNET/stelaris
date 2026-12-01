@@ -230,6 +230,11 @@ void main() {
     ) async {
       // A content cached by another test would never load in this one.
       AssetLibrary.shared.clearContents();
+      // A desktop window, as the picker's grid gets hardly any height in
+      // the default one.
+      tester.view.physicalSize = const Size(1400, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       ApiService().assetApi.apiClient.dio.httpClientAdapter =
           FakeHttpClientAdapter((options) {
             if (options.uri.path.contains('pack')) {
