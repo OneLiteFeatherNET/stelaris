@@ -112,6 +112,35 @@ void main() {
     expect(_round, findsNothing);
   });
 
+  testWidgets('the search matches the description of a function', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      catalog: const ExpressionCatalog(
+        functions: [
+          CatalogFunction(
+            name: 'ROUND',
+            category: CatalogFunctionCategory.basic,
+            description: 'Rounds a value to a given precision',
+          ),
+          CatalogFunction(
+            name: 'SIN',
+            category: CatalogFunctionCategory.trigonometric,
+          ),
+        ],
+        constants: [CatalogConstant(name: 'E', value: _e)],
+      ),
+    );
+
+    await tester.enterText(_search, 'precision');
+    await tester.pumpAndSettle();
+
+    expect(_round, findsOneWidget);
+    expect(_sin, findsNothing);
+    expect(_constant, findsNothing);
+  });
+
   testWidgets('a row which moves in the filtered list keeps its element', (
     tester,
   ) async {
