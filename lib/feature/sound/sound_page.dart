@@ -39,10 +39,8 @@ class SoundPage extends StatelessWidget {
           ),
           deleteTitle: context.l10n.dialog_sound_delete_title,
           deleteWarning: context.l10n.delete_dialog_related_sound,
-          mapToDeleteSuccessfully: (value) {
-            context.dispatch(SoundRemoveAction(value));
-            return true;
-          },
+          mapToDeleteSuccessfully: (value) =>
+            context.dispatchDelete(SoundRemoveAction(value)),
           models: vm.models,
           nameSelector: (model) => model.uiName,
           keySelector: (model) => model.key ?? '',

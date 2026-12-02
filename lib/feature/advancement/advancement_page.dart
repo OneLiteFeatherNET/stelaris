@@ -38,10 +38,8 @@ class AdvancementPage extends StatelessWidget {
             projectKey: vm.projectKey,
           ),
           deleteTitle: context.l10n.dialog_advancement_delete_title,
-          mapToDeleteSuccessfully: (value) {
-            context.dispatch(AdvancementRemoveAction(value));
-            return true;
-          },
+          mapToDeleteSuccessfully: (value) =>
+            context.dispatchDelete(AdvancementRemoveAction(value)),
           models: vm.models,
           nameSelector: (model) => model.uiName,
           keySelector: (model) => model.key ?? '',

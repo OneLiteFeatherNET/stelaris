@@ -37,10 +37,20 @@ class _ModelDeleteDialogState<E> extends State<ModelDeleteDialog<E>> {
 
   bool get _canDelete => _controller.text.trim() == widget.name.trim();
 
-  void _delete() {
-    if (!_canDelete) return;
-    if (widget.successfully(widget.value)) {
+  /// Whether the delete runs, which keeps the dialog open meanwhile.
+  bool _deleting = false;
+
+  /// Deletes and closes once it went through; a failed delete leaves the
+  /// dialog open, its caller says why.
+  Future<void> _delete() async {
+    if (!_canDelete || _deleting) return;
+    setState(() => _deleting = true);
+    final deleted = await widget.successfully(widget.value);
+    if (!mounted) return;
+    if (deleted) {
       Navigator.of(context).pop(true);
+    } else {
+      setState(() => _deleting = false);
     }
   }
 
@@ -62,7 +72,8 @@ class _ModelDeleteDialogState<E> extends State<ModelDeleteDialog<E>> {
       actionLabel: context.l10n.tooltip_delete,
       destructive: true,
       maxWidth: 420,
-      onSubmit: _canDelete ? _delete : null,
+      busy: _deleting,
+      onSubmit: _canDelete && !_deleting ? _delete : null,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -1,10 +1,10 @@
-import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 import 'package:stelaris/api/state/actions/item/item_enchantment_actions.dart';
 import 'package:stelaris/feature/dialogs/delete_dialog.dart';
 import 'package:stelaris/feature/item/enchantment/dialog/item_enchantment_update_dialog.dart';
 import 'package:stelaris/util/app_shapes.dart';
+import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:vulpes_data/enchantment.dart';
 
@@ -110,10 +110,8 @@ class EnchantmentItem extends StatelessWidget {
             ),
           ],
           value: dto,
-          successfully: (value) {
-            context.dispatch(ItemEnchantmentDeleteAction(value));
-            return true;
-          },
+          successfully: (value) =>
+            context.dispatchDelete(ItemEnchantmentDeleteAction(value)),
         );
       },
     );

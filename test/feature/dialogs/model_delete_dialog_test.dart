@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/feature/base/chips/info_chip.dart';
@@ -92,6 +94,85 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
       expect(deleteCalls, 1);
+    });
+
+    testWidgets('waits for the delete and stays open when it fails', (
+      tester,
+    ) async {
+      final answer = Completer<bool>();
+      var popped = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                popped =
+                    await showDialog<bool>(
+                      context: context,
+                      builder: (_) => ModelDeleteDialog<String>(
+                        title: 'Delete item',
+                        name: 'Dark Sword',
+                        value: 'value',
+                        successfully: (_) => answer.future,
+                      ),
+                    ) ??
+                    false;
+              },
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await typeName(tester, 'Dark Sword');
+
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+      expect(deleteButton(tester).onPressed, isNull, reason: 'busy meanwhile');
+
+      answer.complete(false);
+      await tester.pumpAndSettle();
+      expect(find.byType(ModelDeleteDialog<String>), findsOneWidget);
+      expect(deleteButton(tester).onPressed, isNotNull);
+      expect(popped, isFalse);
+    });
+
+    testWidgets('closes once the delete went through', (tester) async {
+      bool? result;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                result = await showDialog<bool>(
+                  context: context,
+                  builder: (_) => ModelDeleteDialog<String>(
+                    title: 'Delete item',
+                    name: 'Dark Sword',
+                    value: 'value',
+                    successfully: (_) async => true,
+                  ),
+                );
+              },
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await typeName(tester, 'Dark Sword');
+
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ModelDeleteDialog<String>), findsNothing);
+      expect(result, isTrue);
     });
   });
 }

@@ -5,6 +5,7 @@ import 'package:stelaris/api/state/actions/unsaved_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/feature/dialogs/model_delete_dialog.dart';
+import 'package:stelaris/util/dispatch_ext.dart';
 
 /// Asks to confirm deleting [model] by typing its [name], then deletes it.
 ///
@@ -31,12 +32,14 @@ Future<bool> confirmAndDeleteModel<E>(
       value: model,
       namespacedKey: namespacedKey,
       warning: warning,
-      successfully: (value) {
+      successfully: (value) async {
+        final deleted = await context.dispatchDelete(removeAction(value));
         // Pending edits of a deleted model are moot - drop them so leaving
-        // doesn't ask about them.
-        context.dispatch(DiscardUnsavedChangesAction());
-        context.dispatch(removeAction(value));
-        return true;
+        // doesn't ask about them. A failed delete keeps them.
+        if (deleted && context.mounted) {
+          context.dispatch(DiscardUnsavedChangesAction());
+        }
+        return deleted;
       },
     ),
   );

@@ -33,10 +33,8 @@ class ExpressionPage extends StatelessWidget {
             projectKey: vm.projectKey,
           ),
           deleteTitle: context.l10n.dialog_expression_delete_title,
-          mapToDeleteSuccessfully: (value) {
-            context.dispatch(ExpressionRemoveAction(value));
-            return true;
-          },
+          mapToDeleteSuccessfully: (value) =>
+            context.dispatchDelete(ExpressionRemoveAction(value)),
           models: vm.models,
           nameSelector: (model) => model.uiName,
           keySelector: (model) => '',

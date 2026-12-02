@@ -1,4 +1,3 @@
-import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 import 'package:stelaris/api/state/actions/font/font_string_actions.dart';
@@ -59,11 +58,8 @@ class _CharListViewState extends State<CharListView>
           title: context.l10n.dialog_font_char_delete,
           header: createDeleteText(formatCodePoints(key.line), context),
           value: key,
-          successfully: (value) {
-            Navigator.of(context).pop(true);
-            context.dispatch(FontStringDelete(id, key));
-            return false;
-          },
+          successfully: (value) =>
+              context.dispatchDelete(FontStringDelete(id, key)),
         );
       },
     );

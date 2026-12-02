@@ -385,10 +385,8 @@ class _SoundFileEntriesState extends State<SoundFileEntryPage>
             TextSpan(text: ' ${context.l10n.sound_file_delete_body}'),
         ],
         value: source,
-        successfully: (value) {
-          context.dispatch(SoundFileSourceDeleteAction(value));
-          return true;
-        },
+        successfully: (value) =>
+          context.dispatchDelete(SoundFileSourceDeleteAction(value)),
       ),
     );
   }
