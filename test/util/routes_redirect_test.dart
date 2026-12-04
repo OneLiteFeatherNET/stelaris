@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/state/actions/font/font_actions.dart';
 import 'package:stelaris/api/state/actions/item_actions.dart';
 import 'package:stelaris/api/state/actions/advancement_actions.dart';
+import 'package:stelaris/api/state/actions/attribute_actions.dart';
+import 'package:stelaris/api/state/actions/block_state_actions.dart';
+import 'package:stelaris/api/state/actions/expression/expression_function_actions.dart';
 import 'package:stelaris/api/state/actions/expression/expression_actions.dart';
 import 'package:stelaris/api/state/actions/sound/sound_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
@@ -60,6 +63,28 @@ final _detailCases = [
     redirect: advancementDetailRedirect,
     selectAction: () =>
         SelectedAdvancementAction(const AdvancementModel(uiName: 'Test')),
+  ),
+  _DetailRedirectCase(
+    name: 'attributeDetailRedirect',
+    listPath: '/attributes',
+    redirect: attributeDetailRedirect,
+    selectAction: () =>
+        SelectAttributeAction(const AttributeModel(uiName: 'Test')),
+  ),
+  _DetailRedirectCase(
+    name: 'blockStateDetailRedirect',
+    listPath: '/blockstates',
+    redirect: blockStateDetailRedirect,
+    selectAction: () =>
+        SelectBlockStateAction(const BlockStateModel(uiName: 'Test')),
+  ),
+  _DetailRedirectCase(
+    name: 'expressionFunctionDetailRedirect',
+    listPath: '/expression-function',
+    redirect: expressionFunctionDetailRedirect,
+    selectAction: () => SelectExpressionFunctionAction(
+      const ExpressionFunctionModel(uiName: 'Test'),
+    ),
   ),
 ];
 

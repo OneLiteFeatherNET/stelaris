@@ -129,142 +129,64 @@ String? projectSelectionRedirect(BuildContext context, GoRouterState state) {
   return null;
 }
 
-/// Redirects `/advancements/detail` back to `/advancements` when nothing
-/// is selected — reachable by a direct URL visit or a page reload, since the
-/// detail route relies entirely on the already-dispatched Redux selection
-/// rather than a route parameter.
-String? advancementDetailRedirect(BuildContext context, GoRouterState state) {
+/// The redirect of [entry]'s detail route: back to [entry]'s overview when
+/// [isSelected] finds nothing selected. That is reachable by a direct URL
+/// visit or a page reload, since a detail route relies entirely on the
+/// already-dispatched Redux selection rather than a route parameter.
+String? Function(BuildContext, GoRouterState) detailRedirect(
+  NavigationEntry entry,
+  bool Function(AppState state) isSelected,
+) => (context, state) {
   try {
     final appState = StoreProvider.state<AppState>(context);
-    final isAtAdvancementDetail =
-        state.matchedLocation == '${NavigationEntry.advancements.route}/detail';
+    final isAtDetail = state.matchedLocation == '${entry.route}/detail';
 
-    if (isAtAdvancementDetail && appState.selectedAdvancement == null) {
-      return NavigationEntry.advancements.route;
+    if (isAtDetail && !isSelected(appState)) {
+      return entry.route;
     }
   } on StoreException catch (_) {}
   return null;
-}
+};
 
-/// Redirects `/attributes/detail` back to `/attributes` when nothing is
-/// selected — reachable by a direct URL visit or a page reload, since the
-/// detail route relies entirely on the already-dispatched Redux selection
-/// rather than a route parameter.
-String? attributeDetailRedirect(BuildContext context, GoRouterState state) {
-  try {
-    final appState = StoreProvider.state<AppState>(context);
-    final isAtAttributeDetail =
-        state.matchedLocation == '${NavigationEntry.attributes.route}/detail';
+final advancementDetailRedirect = detailRedirect(
+  NavigationEntry.advancements,
+  (state) => state.selectedAdvancement != null,
+);
 
-    if (isAtAttributeDetail && appState.selectedAttribute == null) {
-      return NavigationEntry.attributes.route;
-    }
-  } on StoreException catch (_) {}
-  return null;
-}
+final attributeDetailRedirect = detailRedirect(
+  NavigationEntry.attributes,
+  (state) => state.selectedAttribute != null,
+);
 
-/// Redirects `/blockstates/detail` back to `/blockstates` when nothing is
-/// selected — reachable by a direct URL visit or a page reload, since the
-/// detail route relies entirely on the already-dispatched Redux selection
-/// rather than a route parameter.
-String? blockStateDetailRedirect(BuildContext context, GoRouterState state) {
-  try {
-    final appState = StoreProvider.state<AppState>(context);
-    final isAtDetail =
-        state.matchedLocation == '${NavigationEntry.blockstates.route}/detail';
+final blockStateDetailRedirect = detailRedirect(
+  NavigationEntry.blockstates,
+  (state) => state.selectedBlockState != null,
+);
 
-    if (isAtDetail && appState.selectedBlockState == null) {
-      return NavigationEntry.blockstates.route;
-    }
-  } on StoreException catch (_) {}
-  return null;
-}
+final fontDetailRedirect = detailRedirect(
+  NavigationEntry.font,
+  (state) => state.selectedFont != null,
+);
 
-/// Redirects `/fonts/detail` back to `/fonts` when nothing is selected —
-/// reachable by a direct URL visit or a page reload, since the detail route
-/// relies entirely on the already-dispatched Redux selection rather than a
-/// route parameter.
-String? fontDetailRedirect(BuildContext context, GoRouterState state) {
-  try {
-    final appState = StoreProvider.state<AppState>(context);
-    final isAtFontDetail =
-        state.matchedLocation == '${NavigationEntry.font.route}/detail';
+final soundDetailRedirect = detailRedirect(
+  NavigationEntry.sound,
+  (state) => state.selectedSoundEvent != null,
+);
 
-    if (isAtFontDetail && appState.selectedFont == null) {
-      return NavigationEntry.font.route;
-    }
-  } on StoreException catch (_) {}
-  return null;
-}
+final expressionDetailRedirect = detailRedirect(
+  NavigationEntry.expression,
+  (state) => state.selectedExpression != null,
+);
 
-/// Redirects `/sound/detail` back to `/sound` when nothing is selected —
-/// reachable by a direct URL visit or a page reload, since the detail route
-/// relies entirely on the already-dispatched Redux selection rather than a
-/// route parameter.
-String? soundDetailRedirect(BuildContext context, GoRouterState state) {
-  try {
-    final appState = StoreProvider.state<AppState>(context);
-    final isAtSoundDetail =
-        state.matchedLocation == '${NavigationEntry.sound.route}/detail';
+final expressionFunctionDetailRedirect = detailRedirect(
+  NavigationEntry.function,
+  (state) => state.selectedExpressionFunction != null,
+);
 
-    if (isAtSoundDetail && appState.selectedSoundEvent == null) {
-      return NavigationEntry.sound.route;
-    }
-  } on StoreException catch (_) {}
-  return null;
-}
-
-/// Redirects `/expression/detail` back to `/expression` when nothing is
-/// selected — reachable by a direct URL visit or a page reload, since the
-/// detail route relies entirely on the already-dispatched Redux selection
-/// rather than a route parameter.
-String? expressionDetailRedirect(BuildContext context, GoRouterState state) {
-  try {
-    final appState = StoreProvider.state<AppState>(context);
-    final isAtExpressionDetail =
-        state.matchedLocation == '${NavigationEntry.expression.route}/detail';
-
-    if (isAtExpressionDetail && appState.selectedExpression == null) {
-      return NavigationEntry.expression.route;
-    }
-  } on StoreException catch (_) {}
-  return null;
-}
-
-/// Redirects `/expression-function/detail` back to `/expression-function` when
-/// nothing is selected, as [expressionDetailRedirect] does for expressions.
-String? expressionFunctionDetailRedirect(
-  BuildContext context,
-  GoRouterState state,
-) {
-  try {
-    final appState = StoreProvider.state<AppState>(context);
-    final isAtFunctionDetail =
-        state.matchedLocation == '${NavigationEntry.function.route}/detail';
-
-    if (isAtFunctionDetail && appState.selectedExpressionFunction == null) {
-      return NavigationEntry.function.route;
-    }
-  } on StoreException catch (_) {}
-  return null;
-}
-
-/// Redirects `/items/detail` back to `/items` when nothing is selected —
-/// reachable by a direct URL visit or a page reload, since the detail route
-/// relies entirely on the already-dispatched Redux selection rather than a
-/// route parameter.
-String? itemDetailRedirect(BuildContext context, GoRouterState state) {
-  try {
-    final appState = StoreProvider.state<AppState>(context);
-    final isAtItemDetail =
-        state.matchedLocation == '${NavigationEntry.items.route}/detail';
-
-    if (isAtItemDetail && appState.selectedItem == null) {
-      return NavigationEntry.items.route;
-    }
-  } on StoreException catch (_) {}
-  return null;
-}
+final itemDetailRedirect = detailRedirect(
+  NavigationEntry.items,
+  (state) => state.selectedItem != null,
+);
 
 /// The transition used when navigating from a model grid page to its
 /// detail route and back: the detail page slides in from the right (and
