@@ -14,6 +14,26 @@ void main() {
     expect(apiClient.dio.options.baseUrl, 'http://backend.test/api');
   });
 
+  group('uri', () {
+    test('puts the path below the path of the base URL', () {
+      final apiClient = ApiClient('http://backend.test/api');
+
+      expect(
+        apiClient.uri('project/p1/item/update').toString(),
+        'http://backend.test/api/project/p1/item/update',
+      );
+    });
+
+    test('adds the query parameters', () {
+      final apiClient = ApiClient('http://backend.test/api');
+
+      expect(
+        apiClient.uri('item', queryParameters: {'page': '0'}).toString(),
+        'http://backend.test/api/item?page=0',
+      );
+    });
+  });
+
   test('lets a request through the interceptor chain', () async {
     final apiClient = ApiClient('http://backend.test/api');
     apiClient.dio.httpClientAdapter = FakeHttpClientAdapter.json({

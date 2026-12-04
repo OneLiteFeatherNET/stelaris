@@ -45,6 +45,16 @@ class ApiClient {
     ),
   );
 
+  /// The URL of [path] on this client's server, below the path of [baseUrl].
+  /// [path] has no leading slash.
+  Uri uri(String path, {Map<String, dynamic>? queryParameters}) {
+    final Uri base = Uri.parse(baseUrl);
+    return base.replace(
+      path: '${base.path}/$path',
+      queryParameters: queryParameters,
+    );
+  }
+
   ApiClient(
     this.baseUrl, {
     this.tokens,

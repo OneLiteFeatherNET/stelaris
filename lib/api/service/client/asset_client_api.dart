@@ -43,9 +43,8 @@ class AssetClientApi {
     int page = 0,
     int size = 50,
   }) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/project/$projectId/$_endpoint/',
+    final uri = apiClient.uri(
+      'project/$projectId/$_endpoint/',
       queryParameters: {
         if (kind != null) 'kind': kind.name,
         'page': page.toString(),
@@ -61,10 +60,7 @@ class AssetClientApi {
 
   /// Fetches the asset [id] of [projectId].
   Future<AssetModel> getById(String projectId, String id) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/project/$projectId/$_endpoint/$id',
-    );
+    final uri = apiClient.uri('project/$projectId/$_endpoint/$id');
     final result = await apiClient.dio.getUri(uri);
     return AssetModel.fromJson(result.data as Map<String, dynamic>);
   }
@@ -82,10 +78,7 @@ class AssetClientApi {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
   }) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/project/$projectId/$_endpoint',
-    );
+    final uri = apiClient.uri('project/$projectId/$_endpoint');
     final form = FormData.fromMap({
       'key': key,
       'displayName': displayName,
@@ -114,10 +107,8 @@ class AssetClientApi {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
   }) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path:
-          '${baseUri.path}/project/${asset.projectId}/$_endpoint/${asset.id}/content',
+    final uri = apiClient.uri(
+      'project/${asset.projectId}/$_endpoint/${asset.id}/content',
     );
     final form = FormData.fromMap({
       'file': MultipartFile.fromBytes(bytes, filename: fileName),
@@ -140,10 +131,8 @@ class AssetClientApi {
     int page = 0,
     int size = 50,
   }) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path:
-          '${baseUri.path}/project/${asset.projectId}/$_endpoint/${asset.id}/revision',
+    final uri = apiClient.uri(
+      'project/${asset.projectId}/$_endpoint/${asset.id}/revision',
       queryParameters: {'page': page.toString(), 'size': size.toString()},
     );
     final result = await apiClient.dio.getUri(uri);
@@ -155,10 +144,8 @@ class AssetClientApi {
 
   /// Downloads the stored bytes of the revision [revisionId] of [asset].
   Future<List<int>> revisionContent(AssetModel asset, String revisionId) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path:
-          '${baseUri.path}/project/${asset.projectId}/$_endpoint/${asset.id}/revision/$revisionId/content',
+    final uri = apiClient.uri(
+      'project/${asset.projectId}/$_endpoint/${asset.id}/revision/$revisionId/content',
     );
     final result = await apiClient.dio.getUri(
       uri,
@@ -174,10 +161,8 @@ class AssetClientApi {
     AssetModel asset,
     String revisionId,
   ) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path:
-          '${baseUri.path}/project/${asset.projectId}/$_endpoint/${asset.id}/revision/$revisionId/restore',
+    final uri = apiClient.uri(
+      'project/${asset.projectId}/$_endpoint/${asset.id}/revision/$revisionId/restore',
     );
     final result = await apiClient.dio.postUri(
       uri,
@@ -188,9 +173,8 @@ class AssetClientApi {
 
   /// Stores [comment] as the internal notes of [asset], `null` clears them.
   Future<AssetModel> updateComment(AssetModel asset, String? comment) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/project/${asset.projectId}/$_endpoint/${asset.id}',
+    final uri = apiClient.uri(
+      'project/${asset.projectId}/$_endpoint/${asset.id}',
     );
     final result = await apiClient.dio.patchUri(
       uri,
@@ -202,20 +186,14 @@ class AssetClientApi {
   /// Removes the asset [assetId] of [projectId] with its stored bytes and
   /// returns it.
   Future<AssetModel> delete(String projectId, String assetId) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/project/$projectId/$_endpoint/delete/$assetId',
-    );
+    final uri = apiClient.uri('project/$projectId/$_endpoint/delete/$assetId');
     final result = await apiClient.dio.deleteUri(uri);
     return AssetModel.fromJson(result.data as Map<String, dynamic>);
   }
 
   /// Downloads the stored bytes of the asset [assetId].
   Future<List<int>> content(String projectId, String assetId) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/project/$projectId/$_endpoint/$assetId/content',
-    );
+    final uri = apiClient.uri('project/$projectId/$_endpoint/$assetId/content');
     final result = await apiClient.dio.getUri(
       uri,
       options: Options(responseType: ResponseType.bytes),

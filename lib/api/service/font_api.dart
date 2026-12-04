@@ -20,9 +20,8 @@ class FontAPI extends BaseApi<FontModel> {
     int page = 1,
     int size = 10,
   }) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$endpoint/chars/$id',
+    final uri = apiClient.uri(
+      '$endpoint/chars/$id',
       queryParameters: {
         'page': (page - 1).toString(), // many backends use 0-based
         'size': size.toString(),
@@ -42,8 +41,7 @@ class FontAPI extends BaseApi<FontModel> {
   /// [dto] is the character set to be added.
   /// Returns a [FontStringDTO] containing the added character set.
   Future<FontStringDTO> addFontEntry(String id, FontStringDTO dto) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(path: '${baseUri.path}/$endpoint/chars/$id');
+    final uri = apiClient.uri('$endpoint/chars/$id');
     final result = await apiClient.dio.putUri(uri, data: dto.toJson());
     return FontStringDTO.fromJson(result.data);
   }
@@ -53,8 +51,7 @@ class FontAPI extends BaseApi<FontModel> {
   /// [dto] is the updated character set.
   /// Returns a [FontStringDTO] containing the updated character set.
   Future<FontStringDTO> updateFontEntry(String id, FontStringDTO dto) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(path: '${baseUri.path}/$endpoint/chars/$id');
+    final uri = apiClient.uri('$endpoint/chars/$id');
     final result = await apiClient.dio.postUri(uri, data: dto.toJson());
     return FontStringDTO.fromJson(result.data);
   }
@@ -64,10 +61,7 @@ class FontAPI extends BaseApi<FontModel> {
   /// [dto] is the character set to be deleted.
   /// Returns a [FontStringDTO] containing the deleted character set.
   Future<FontStringDTO> deleteFontEntry(String id, FontStringDTO dto) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$endpoint/chars/$id/${dto.id}',
-    );
+    final uri = apiClient.uri('$endpoint/chars/$id/${dto.id}');
     final result = await apiClient.dio.deleteUri(uri, data: dto.toJson());
     return FontStringDTO.fromJson(result.data);
   }

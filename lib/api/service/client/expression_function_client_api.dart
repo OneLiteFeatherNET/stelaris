@@ -31,10 +31,7 @@ class ExpressionFunctionClientApi extends BaseApi<ExpressionFunctionModel> {
     String projectId,
     ExpressionFunctionModel function,
   ) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/project/$projectId/$endpoint/evaluate',
-    );
+    final uri = apiClient.uri('project/$projectId/$endpoint/evaluate');
     try {
       final result = await apiClient.dio.postUri(
         uri,
@@ -58,10 +55,7 @@ class ExpressionFunctionClientApi extends BaseApi<ExpressionFunctionModel> {
   /// Loads the Java interface generated from the project's interface
   /// functions. The request goes to `project/{projectId}/expression-function/interface`.
   Future<ExpressionFunctionInterface> interface(String projectId) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/project/$projectId/$endpoint/interface',
-    );
+    final uri = apiClient.uri('project/$projectId/$endpoint/interface');
     final result = await apiClient.dio.getUri<Map<String, dynamic>>(uri);
     return ExpressionFunctionInterface.fromJson(result.data!);
   }

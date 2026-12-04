@@ -70,9 +70,6 @@ class PackMetaClientApi {
   };
 
   Uri _uri(String projectId, String suffix) {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    return baseUri.replace(
-      path: '${baseUri.path}/project/$projectId/$_endpoint$suffix',
-    );
+    return apiClient.uri('project/$projectId/$_endpoint$suffix');
   }
 }

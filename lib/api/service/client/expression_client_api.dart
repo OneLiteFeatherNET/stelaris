@@ -20,10 +20,7 @@ class ExpressionClientApi extends BaseApi<ExpressionModel> {
   /// the backend supports, and the functions the project defines. The request
   /// goes to `project/{projectId}/expression-catalog`.
   Future<ExpressionCatalog> catalog(String projectId) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/project/$projectId/expression-catalog',
-    );
+    final uri = apiClient.uri('project/$projectId/expression-catalog');
     final result = await apiClient.dio.getUri<Map<String, dynamic>>(uri);
     return ExpressionCatalog.fromJson(result.data!);
   }
@@ -42,10 +39,7 @@ class ExpressionClientApi extends BaseApi<ExpressionModel> {
     String expression,
     List<ExpressionVariable> variables,
   ) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/project/$projectId/$endpoint/evaluate',
-    );
+    final uri = apiClient.uri('project/$projectId/$endpoint/evaluate');
     try {
       final result = await apiClient.dio.postUri(
         uri,
@@ -80,10 +74,7 @@ class ExpressionClientApi extends BaseApi<ExpressionModel> {
     String expression,
     List<String> variables,
   ) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/project/$projectId/$endpoint/validate',
-    );
+    final uri = apiClient.uri('project/$projectId/$endpoint/validate');
     final result = await apiClient.dio.postUri<Map<String, dynamic>>(
       uri,
       data: {'expression': expression, 'variables': variables},

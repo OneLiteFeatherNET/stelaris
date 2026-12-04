@@ -19,9 +19,8 @@ class ItemAPI extends BaseApi<ItemModel> {
     int page = 1,
     int size = 10,
   }) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$endpoint/$id/enchantments',
+    final uri = apiClient.uri(
+      '$endpoint/$id/enchantments',
       queryParameters: {
         'page': (page - 1).toString(), // many backends use 0-based
         'size': size.toString(),
@@ -44,10 +43,7 @@ class ItemAPI extends BaseApi<ItemModel> {
     String id,
     ItemEnchantmentDto dto,
   ) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$endpoint/$id/enchantment',
-    );
+    final uri = apiClient.uri('$endpoint/$id/enchantment');
     final result = await apiClient.dio.putUri(uri, data: dto.toJson());
     return ItemEnchantmentDto.fromJson(result.data!);
   }
@@ -60,10 +56,7 @@ class ItemAPI extends BaseApi<ItemModel> {
     String id,
     ItemEnchantmentDto dto,
   ) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$endpoint/$id/enchantment',
-    );
+    final uri = apiClient.uri('$endpoint/$id/enchantment');
     final result = await apiClient.dio.postUri(uri, data: dto.toJson());
     return ItemEnchantmentDto.fromJson(result.data!);
   }
@@ -76,10 +69,7 @@ class ItemAPI extends BaseApi<ItemModel> {
     String id,
     ItemEnchantmentDto dto,
   ) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$endpoint/enchantment/$id/${dto.id}',
-    );
+    final uri = apiClient.uri('$endpoint/enchantment/$id/${dto.id}');
     final result = await apiClient.dio.deleteUri(uri, data: dto.toJson());
     return ItemEnchantmentDto.fromJson(result.data!);
   }
@@ -94,9 +84,8 @@ class ItemAPI extends BaseApi<ItemModel> {
     int page = 1,
     int size = 10,
   }) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$endpoint/$id/lore',
+    final uri = apiClient.uri(
+      '$endpoint/$id/lore',
       queryParameters: {
         'page': (page - 1).toString(), // many backends use 0-based
         'size': size.toString(),
@@ -116,8 +105,7 @@ class ItemAPI extends BaseApi<ItemModel> {
   /// [dto] the [ItemLoreDto]
   /// Returns a [ItemLoreDto] containing the created lore
   Future<ItemLoreDto> addLore(String id, ItemLoreDto dto) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(path: '${baseUri.path}/$endpoint/$id/lore');
+    final uri = apiClient.uri('$endpoint/$id/lore');
     final result = await apiClient.dio.putUri(uri, data: dto.toJson());
     return ItemLoreDto.fromJson(result.data!);
   }
@@ -127,8 +115,7 @@ class ItemAPI extends BaseApi<ItemModel> {
   /// [dto] the [ItemLoreDto]
   /// Returns a [ItemLoreDto] containing the updated lore
   Future<ItemLoreDto> updateLore(String id, ItemLoreDto dto) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(path: '${baseUri.path}/$endpoint/$id/lore');
+    final uri = apiClient.uri('$endpoint/$id/lore');
     final result = await apiClient.dio.postUri(uri, data: dto.toJson());
     return ItemLoreDto.fromJson(result.data!);
   }
@@ -138,10 +125,7 @@ class ItemAPI extends BaseApi<ItemModel> {
   /// [dto] the [ItemLoreDto]
   /// Returns a [ItemLoreDto] containing the deleted lore
   Future<ItemLoreDto> deleteLore(String id, ItemLoreDto dto) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$endpoint/$id/lore/${dto.id}',
-    );
+    final uri = apiClient.uri('$endpoint/$id/lore/${dto.id}');
     final result = await apiClient.dio.deleteUri(uri);
     return ItemLoreDto.fromJson(result.data!);
   }
@@ -155,10 +139,7 @@ class ItemAPI extends BaseApi<ItemModel> {
     required String entryId,
     required int newIndex,
   }) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$endpoint/$id/lore/reorder',
-    );
+    final uri = apiClient.uri('$endpoint/$id/lore/reorder');
     await apiClient.dio.patchUri(
       uri,
       data: {
@@ -178,9 +159,8 @@ class ItemAPI extends BaseApi<ItemModel> {
     int page = 1,
     int size = 100,
   }) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$endpoint/$id/components',
+    final uri = apiClient.uri(
+      '$endpoint/$id/components',
       queryParameters: {'page': (page - 1).toString(), 'size': size.toString()},
     );
     final result = await apiClient.dio.getUri(uri);
@@ -194,10 +174,7 @@ class ItemAPI extends BaseApi<ItemModel> {
   /// [dto] the [ItemComponentDto] without an id
   /// Returns the created [ItemComponentDto]
   Future<ItemComponentDto> addComponent(String id, ItemComponentDto dto) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$endpoint/$id/component',
-    );
+    final uri = apiClient.uri('$endpoint/$id/component');
     final result = await apiClient.dio.putUri(uri, data: dto.toJson());
     return ItemComponentDto.fromJson(result.data!);
   }
@@ -210,10 +187,7 @@ class ItemAPI extends BaseApi<ItemModel> {
     String id,
     ItemComponentDto dto,
   ) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$endpoint/$id/component',
-    );
+    final uri = apiClient.uri('$endpoint/$id/component');
     final result = await apiClient.dio.postUri(uri, data: dto.toJson());
     return ItemComponentDto.fromJson(result.data!);
   }
@@ -226,10 +200,7 @@ class ItemAPI extends BaseApi<ItemModel> {
     String id,
     ItemComponentDto dto,
   ) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$endpoint/$id/component/${dto.id}',
-    );
+    final uri = apiClient.uri('$endpoint/$id/component/${dto.id}');
     final result = await apiClient.dio.deleteUri(uri);
     return ItemComponentDto.fromJson(result.data!);
   }
