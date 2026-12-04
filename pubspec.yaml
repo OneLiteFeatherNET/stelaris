@@ -7,7 +7,7 @@ version: 1.12.0 # x-release-please-version
 
 environment:
   sdk: ">=3.14.0 <4.0.0"
-  flutter: "^3.50.0"
+  flutter: "^3.50.1"
 
 dependencies:
   flutter:
