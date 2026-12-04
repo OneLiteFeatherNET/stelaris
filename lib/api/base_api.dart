@@ -38,16 +38,10 @@ class BaseApi<T extends DataModel> implements ClientAPI<T> {
     return suffix != null ? '$base/$suffix' : base;
   }
 
-  String? _extractProjectId(T model) {
-    try {
-      final dynamic m = model;
-      final dynamic pid = m.projectId;
-      if (pid is String && pid.isNotEmpty) {
-        return pid;
-      }
-    } catch (_) {}
-    return null;
-  }
+  /// The project [model] belongs to, or null for a model that is no
+  /// [ProjectContent], such as a project itself.
+  String? _extractProjectId(T model) =>
+      model is ProjectContent ? model.projectId : null;
 
   @override
   Future<T> get() async {
