@@ -31,13 +31,14 @@ bundled=()
 separate=()
 # Largest files first, so the round robin below spreads them evenly. wc
 # prints the size before each path, and a total line where it counts several.
+# The C locale keeps that line `total`, which other locales translate.
 while IFS= read -r file; do
   if grep -qE '^@(TestOn|OnPlatform|Skip|Timeout)\b' "$file"; then
     separate+=("$file")
   else
     bundled+=("$file")
   fi
-done < <(find test -name '*_test.dart' -not -path "$out/*" -exec wc -c {} + |
+done < <(LC_ALL=C find test -name '*_test.dart' -not -path "$out/*" -exec wc -c {} + |
   grep -v ' total$' | sort -rn | sed -E 's/^ *[0-9]+ //')
 
 # The list comes from a process substitution, whose failure set -e does not
