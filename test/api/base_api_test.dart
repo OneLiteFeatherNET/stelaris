@@ -6,10 +6,14 @@ import 'package:stelaris_models/stelaris_models.dart';
 import '../support/recording_http_client_adapter.dart';
 import '../test_model.dart';
 
-class ProjectScopedTestModel with DataModel {
+class ProjectScopedTestModel with DataModel, ProjectContent {
   final int internalId;
   final String name;
+  @override
   final String? projectId;
+
+  @override
+  String? get comment => null;
 
   ProjectScopedTestModel({
     required this.internalId,

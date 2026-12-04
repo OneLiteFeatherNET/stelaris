@@ -38,53 +38,41 @@ class BaseApi<T extends DataModel> implements ClientAPI<T> {
     return suffix != null ? '$base/$suffix' : base;
   }
 
-  String? _extractProjectId(T model) {
-    try {
-      final dynamic m = model;
-      final dynamic pid = m.projectId;
-      if (pid is String && pid.isNotEmpty) {
-        return pid;
-      }
-    } catch (_) {}
-    return null;
-  }
+  /// The project [model] belongs to, or null for a model that is no
+  /// [ProjectContent], such as a project itself.
+  String? _extractProjectId(T model) =>
+      model is ProjectContent ? model.projectId : null;
 
   @override
   Future<T> get() async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(path: '${baseUri.path}/$endpoint');
+    final uri = apiClient.uri(endpoint);
     final result = await apiClient.dio.getUri(uri);
     return fromJson(result.data!);
   }
 
   @override
   Future<T> add(T model) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
     final projectId = _extractProjectId(model);
     final path = _buildPath(projectId: projectId);
-    final uri = baseUri.replace(path: '${baseUri.path}/$path');
+    final uri = apiClient.uri(path);
     final result = await apiClient.dio.postUri(uri, data: toJson(model));
     return fromJson(result.data!);
   }
 
   @override
   Future<T> update(T model) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
     final projectId = _extractProjectId(model);
     final path = _buildPath(projectId: projectId, suffix: 'update');
-    final uri = baseUri.replace(path: '${baseUri.path}/$path');
+    final uri = apiClient.uri(path);
     final result = await apiClient.dio.postUri(uri, data: toJson(model));
     return fromJson(result.data!);
   }
 
   @override
   Future<T> remove(T model) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
     final projectId = _extractProjectId(model);
     final path = _buildPath(projectId: projectId, suffix: 'delete/${model.id}');
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$path',
-    );
+    final uri = apiClient.uri(path);
     final result = await apiClient.dio.deleteUri(uri);
     return fromJson(result.data!);
   }
@@ -97,10 +85,9 @@ class BaseApi<T extends DataModel> implements ClientAPI<T> {
     required String targetKey,
     Set<String> relations = const {},
   }) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
     final projectId = _extractProjectId(model);
     final path = _buildPath(projectId: projectId, suffix: '${model.id}/copy');
-    final uri = baseUri.replace(path: '${baseUri.path}/$path');
+    final uri = apiClient.uri(path);
     final result = await apiClient.dio.postUri(
       uri,
       data: {
@@ -119,10 +106,9 @@ class BaseApi<T extends DataModel> implements ClientAPI<T> {
     int size = 10,
     String? projectId,
   }) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
     final path = _buildPath(projectId: projectId);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$path',
+    final uri = apiClient.uri(
+      path,
       queryParameters: {
         'page': (page - 1).toString(), // many backends use 0-based
         'size': size.toString(),

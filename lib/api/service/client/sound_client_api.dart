@@ -35,9 +35,8 @@ class SoundClientApi extends BaseApi<SoundEventModel> {
     int page = 1,
     int items = 20,
   ]) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$endpoint/$id/sources',
+    final uri = apiClient.uri(
+      '$endpoint/$id/sources',
       // Many backends expect zero-based page index; convert if needed.
       queryParameters: {
         'page': (page - 1).toString(),
@@ -61,10 +60,7 @@ class SoundClientApi extends BaseApi<SoundEventModel> {
     String modelId,
     SoundFileSource fileToLink,
   ) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$endpoint/$modelId/sources',
-    );
+    final uri = apiClient.uri('$endpoint/$modelId/sources');
     final result = await apiClient.dio.postUri(uri, data: fileToLink.toJson());
     return SoundFileSource.fromJson(result.data);
   }
@@ -73,10 +69,7 @@ class SoundClientApi extends BaseApi<SoundEventModel> {
     String modelId,
     SoundFileSource file,
   ) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$endpoint/$modelId/sources/update',
-    );
+    final uri = apiClient.uri('$endpoint/$modelId/sources/update');
     final result = await apiClient.dio.postUri(uri, data: file.toJson());
     return SoundFileSource.fromJson(result.data);
   }
@@ -93,10 +86,7 @@ class SoundClientApi extends BaseApi<SoundEventModel> {
     String modelId,
     SoundFileSource file,
   ) async {
-    final baseUri = Uri.parse(apiClient.baseUrl);
-    final uri = baseUri.replace(
-      path: '${baseUri.path}/$endpoint/$modelId/sources/delete/${file.id}',
-    );
+    final uri = apiClient.uri('$endpoint/$modelId/sources/delete/${file.id}');
     final result = await apiClient.dio.deleteUri(uri);
     return SoundFileSource.fromJson(result.data);
   }
