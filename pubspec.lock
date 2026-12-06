@@ -1070,8 +1070,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "feat/block-state-model"
-      resolved-ref: "935bc8236626d9f72bb8f5ef1a4e30c4ee1a8924"
+      ref: main
+      resolved-ref: a8e0a2851879e952101002d62321933d14d36609
       url: "https://github.com/OneLiteFeatherNET/stelaris-model.git"
     source: git
     version: "0.0.1"
