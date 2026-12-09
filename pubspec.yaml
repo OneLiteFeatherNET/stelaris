@@ -15,7 +15,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   url_launcher: ^6.3.3
-  go_router: ^18.1.5
+  go_router: ^18.2.0
   freezed_annotation: ^3.1.0
   dio: ^5.11.1
   localstorage: ^6.0.0
@@ -33,7 +33,7 @@ dependencies:
     git:
       url: https://github.com/OneLiteFeatherNET/stelaris-model.git
       ref: main
-  material_ui: ^1.12.0
+  material_ui: ^1.13.0
   oidc: ^5.0.2
   oidc_default_store: ^2.0.0
   flutter_math_fork: ^0.7.4
