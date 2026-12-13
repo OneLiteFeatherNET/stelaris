@@ -79,6 +79,9 @@ class _FontScaleCardState extends State<_FontScaleCard> {
                   max: _maxScale,
                   divisions: 6,
                   label: _percent(l10n, _value),
+                  // Without it a screen reader reads the thumb position on
+                  // the track, e.g. "33%" for the normal size.
+                  semanticFormatterCallback: (value) => _percent(l10n, value),
                   onChanged: (value) => setState(() => _value = value),
                   onChangeEnd: (value) =>
                       context.dispatch(UpdateFontScaleAction(value)),
