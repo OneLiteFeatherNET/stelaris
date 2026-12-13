@@ -4207,6 +4207,30 @@ abstract class AppLocalizations {
   /// **'Translates the name, e.g. attribute.name.max_health'**
   String get attribute_hint_translation_key;
 
+  /// No description provided for @validation_attribute_minimum_above_default.
+  ///
+  /// In en, this message translates to:
+  /// **'At most the default value ({value})'**
+  String validation_attribute_minimum_above_default(String value);
+
+  /// No description provided for @validation_attribute_default_below_minimum.
+  ///
+  /// In en, this message translates to:
+  /// **'At least the minimum value ({value})'**
+  String validation_attribute_default_below_minimum(String value);
+
+  /// No description provided for @validation_attribute_default_above_maximum.
+  ///
+  /// In en, this message translates to:
+  /// **'At most the maximum value ({value})'**
+  String validation_attribute_default_above_maximum(String value);
+
+  /// No description provided for @validation_attribute_maximum_below_default.
+  ///
+  /// In en, this message translates to:
+  /// **'At least the default value ({value})'**
+  String validation_attribute_maximum_below_default(String value);
+
   /// No description provided for @asset_preview_reset_view.
   ///
   /// In en, this message translates to:
