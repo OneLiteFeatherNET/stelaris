@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// An outlined card of the settings dialog, in the shape and padding of an
-/// edit card.
+/// An outlined card of the settings dialog, in the shape of an edit card.
+/// Its padding is the same on both sides, so a wide control ends as far from
+/// the right edge as the icon starts from the left one.
 ///
 /// It has an [icon] in the line of the [title] and an optional [subtitle]
 /// below the title. The control is operated in place: a small one is the
@@ -36,7 +37,7 @@ class SettingsCard extends StatelessWidget {
     final onTap = this.onTap;
 
     final content = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
           Expanded(
