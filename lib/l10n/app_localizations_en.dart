@@ -560,6 +560,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Project key cannot be changed after creation';
 
   @override
+  String get dialog_project_display_name_hint => 'e.g. My Awesome Project';
+
+  @override
+  String get dialog_project_key_hint => 'e.g. my_project';
+
+  @override
   String get dialog_project_tab_project => 'Project';
 
   @override
@@ -2948,6 +2954,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navigation_group_build => 'Build';
+
+  @override
+  String get navigation_attributes => 'Attributes';
+
+  @override
+  String get navigation_items => 'Items';
+
+  @override
+  String get navigation_advancements => 'Advancements';
+
+  @override
+  String get navigation_fonts => 'Fonts';
+
+  @override
+  String get navigation_sound => 'Sound';
+
+  @override
+  String get navigation_blockstates => 'Blockstates';
+
+  @override
+  String get navigation_expressions => 'Expressions';
+
+  @override
+  String get navigation_functions => 'Functions';
+
+  @override
+  String get navigation_models => 'Models';
+
+  @override
+  String get navigation_textures => 'Textures';
+
+  @override
+  String get navigation_generator => 'Generator';
 
   @override
   String get expression_preview_title => 'Preview';

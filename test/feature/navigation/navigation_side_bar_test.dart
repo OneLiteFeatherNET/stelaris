@@ -9,6 +9,10 @@ import 'package:stelaris/feature/navigation/navigation_side_bar.dart';
 import 'package:stelaris/feature/settings/settings_dialog.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/l10n/app_localizations_delegates.dart';
+import 'package:stelaris/l10n/app_localizations_en.dart';
+
+/// The English labels, as the app shows them in the tests.
+final _en = AppLocalizationsEn();
 
 /// The route of the expression detail page, nested below its section.
 const _expressionDetailRoute = '/expression/detail';
@@ -25,7 +29,7 @@ GoRouter createTestRouter() {
               body: Row(
                 children: [
                   const NavigationSideBar(),
-                  Expanded(child: Text(entry.display)),
+                  Expanded(child: Text(entry.label(_en))),
                 ],
               ),
             );
@@ -79,10 +83,10 @@ void main() {
   // The labels of the rail's destinations: the sections, the asset pages,
   // the runtime entries, then the build pages.
   final railDisplays = [
-    for (final entry in sectionEntries) entry.display,
-    for (final entry in AssetNavigationEntry.values) entry.display,
-    for (final entry in runtimeNavigationEntries) entry.display,
-    for (final entry in BuildNavigationEntry.values) entry.display,
+    for (final entry in sectionEntries) entry.label(_en),
+    for (final entry in AssetNavigationEntry.values) entry.label(_en),
+    for (final entry in runtimeNavigationEntries) entry.label(_en),
+    for (final entry in BuildNavigationEntry.values) entry.label(_en),
   ];
 
   testWidgets('stays on the matching entry when on a nested detail route '
@@ -102,7 +106,7 @@ void main() {
               body: Row(
                 children: [
                   const NavigationSideBar(),
-                  Expanded(child: Text(entry.display)),
+                  Expanded(child: Text(entry.label(_en))),
                 ],
               ),
             ),

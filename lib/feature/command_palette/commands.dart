@@ -76,7 +76,7 @@ StelarisCommand _goTo(NavigationEntry entry) {
   return StelarisCommand(
     id: 'nav.${entry.name}',
     modes: _navigation,
-    title: (l10n) => l10n.command_go_to(entry.display),
+    title: (l10n) => l10n.command_go_to(entry.label(l10n)),
     keywords: (l10n) => _split(l10n.command_go_to_keywords),
     group: CommandGroup.navigation,
     icon: entry.data,

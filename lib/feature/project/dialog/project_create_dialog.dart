@@ -61,7 +61,7 @@ class _CreateProjectDialogState extends State<CreateProjectDialog> {
               autovalidateMode: AutovalidateMode.onUserInteraction,
               decoration: InputDecoration(
                 labelText: '${context.l10n.dialog_project_display_name} *',
-                hintText: 'e.g. My Awesome Project',
+                hintText: context.l10n.dialog_project_display_name_hint,
                 prefixIcon: const Icon(Icons.title),
               ),
               validator: Validators.required(
@@ -77,7 +77,7 @@ class _CreateProjectDialogState extends State<CreateProjectDialog> {
               inputFormatters: const [lowerCaseFormatter],
               decoration: InputDecoration(
                 labelText: '${context.l10n.dialog_project_key} *',
-                hintText: 'e.g. my_project',
+                hintText: context.l10n.dialog_project_key_hint,
                 prefixIcon: const Icon(Icons.vpn_key_outlined),
               ),
               validator: Validators.adventureNamespace(context.l10n),

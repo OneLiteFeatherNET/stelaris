@@ -1106,6 +1106,18 @@ abstract class AppLocalizations {
   /// **'Project key cannot be changed after creation'**
   String get dialog_project_key_readonly_hint;
 
+  /// No description provided for @dialog_project_display_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. My Awesome Project'**
+  String get dialog_project_display_name_hint;
+
+  /// No description provided for @dialog_project_key_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. my_project'**
+  String get dialog_project_key_hint;
+
   /// No description provided for @dialog_project_tab_project.
   ///
   /// In en, this message translates to:
@@ -5130,6 +5142,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Build'**
   String get navigation_group_build;
+
+  /// No description provided for @navigation_attributes.
+  ///
+  /// In en, this message translates to:
+  /// **'Attributes'**
+  String get navigation_attributes;
+
+  /// No description provided for @navigation_items.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get navigation_items;
+
+  /// No description provided for @navigation_advancements.
+  ///
+  /// In en, this message translates to:
+  /// **'Advancements'**
+  String get navigation_advancements;
+
+  /// No description provided for @navigation_fonts.
+  ///
+  /// In en, this message translates to:
+  /// **'Fonts'**
+  String get navigation_fonts;
+
+  /// No description provided for @navigation_sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get navigation_sound;
+
+  /// No description provided for @navigation_blockstates.
+  ///
+  /// In en, this message translates to:
+  /// **'Blockstates'**
+  String get navigation_blockstates;
+
+  /// No description provided for @navigation_expressions.
+  ///
+  /// In en, this message translates to:
+  /// **'Expressions'**
+  String get navigation_expressions;
+
+  /// No description provided for @navigation_functions.
+  ///
+  /// In en, this message translates to:
+  /// **'Functions'**
+  String get navigation_functions;
+
+  /// No description provided for @navigation_models.
+  ///
+  /// In en, this message translates to:
+  /// **'Models'**
+  String get navigation_models;
+
+  /// No description provided for @navigation_textures.
+  ///
+  /// In en, this message translates to:
+  /// **'Textures'**
+  String get navigation_textures;
+
+  /// No description provided for @navigation_generator.
+  ///
+  /// In en, this message translates to:
+  /// **'Generator'**
+  String get navigation_generator;
 
   /// No description provided for @expression_preview_title.
   ///

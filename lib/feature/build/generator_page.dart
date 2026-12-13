@@ -79,7 +79,7 @@ class GeneratorPage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: PageHeader(
-              title: BuildNavigationEntry.generator.display,
+              title: BuildNavigationEntry.generator.label(context.l10n),
               actions: [
                 PageHeaderAction(
                   icon: const Icon(Icons.info_outline),
