@@ -77,7 +77,6 @@ const String defaultFunctionBody = '0';
 // Text
 // Button
 Icon addModelIcon = const Icon(Icons.add);
-Icon deleteIcon = const Icon(Icons.delete_forever, color: Colors.red);
 Icon saveIcon = const Icon(Icons.save);
 
 // Boxes

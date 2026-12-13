@@ -53,7 +53,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Welcome to Stelaris'), findsOneWidget);
-      expect(find.text('Select Project'), findsOneWidget);
+      expect(find.text('Select project'), findsOneWidget);
       expect(find.text('No projects found'), findsOneWidget);
       expect(find.byIcon(Icons.add), findsOneWidget);
     });
@@ -102,13 +102,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Welcome to Stelaris'), findsOneWidget);
-      expect(find.text('Select Project'), findsOneWidget);
+      expect(find.text('Select project'), findsOneWidget);
       expect(find.text('Test Project A'), findsOneWidget);
       expect(find.text('Test Project B'), findsOneWidget);
       expect(find.text('First project description'), findsOneWidget);
       expect(find.text('Second project description'), findsOneWidget);
       expect(find.text('Labor'), findsOneWidget);
-      expect(find.text('Open Project'), findsOneWidget);
+      expect(find.text('Open project'), findsOneWidget);
       expect(find.text('Create new project'), findsOneWidget);
       expect(find.byIcon(Icons.add), findsOneWidget);
       expect(find.byIcon(Icons.edit_outlined), findsNWidgets(2));
@@ -549,7 +549,7 @@ void main() {
       expect(find.text('Server not reachable'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
       expect(find.text('No projects found'), findsNothing);
-      expect(find.text('Select Project'), findsNothing);
+      expect(find.text('Select project'), findsNothing);
     });
 
     testWidgets('try again loads the projects once the backend is back', (

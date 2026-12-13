@@ -359,7 +359,7 @@ abstract class AppLocalizations {
   /// No description provided for @dialog_item_enchantment_level_edit.
   ///
   /// In en, this message translates to:
-  /// **'Update Level'**
+  /// **'Update level'**
   String get dialog_item_enchantment_level_edit;
 
   /// No description provided for @dialog_item_enchantment_delete_title.
@@ -965,7 +965,7 @@ abstract class AppLocalizations {
   /// No description provided for @project_selection_title.
   ///
   /// In en, this message translates to:
-  /// **'Select Project'**
+  /// **'Select project'**
   String get project_selection_title;
 
   /// No description provided for @project_selection_empty_title.
@@ -983,7 +983,7 @@ abstract class AppLocalizations {
   /// No description provided for @project_selection_open_button.
   ///
   /// In en, this message translates to:
-  /// **'Open Project'**
+  /// **'Open project'**
   String get project_selection_open_button;
 
   /// No description provided for @project_selection_unavailable_title.
@@ -1025,7 +1025,7 @@ abstract class AppLocalizations {
   /// No description provided for @dialog_project_display_name.
   ///
   /// In en, this message translates to:
-  /// **'Display Name'**
+  /// **'Display name'**
   String get dialog_project_display_name;
 
   /// No description provided for @dialog_project_key.
@@ -1067,7 +1067,7 @@ abstract class AppLocalizations {
   /// No description provided for @project_choice_title.
   ///
   /// In en, this message translates to:
-  /// **'Active Project'**
+  /// **'Active project'**
   String get project_choice_title;
 
   /// No description provided for @dialog_project_switch_title.
@@ -3155,7 +3155,7 @@ abstract class AppLocalizations {
   /// No description provided for @sound_attenuation_distance.
   ///
   /// In en, this message translates to:
-  /// **'Attenuation Distance'**
+  /// **'Attenuation distance'**
   String get sound_attenuation_distance;
 
   /// No description provided for @sound_section_volume_pitch.
@@ -3197,13 +3197,13 @@ abstract class AppLocalizations {
   /// No description provided for @sound_create.
   ///
   /// In en, this message translates to:
-  /// **'Create Sound'**
+  /// **'Create sound'**
   String get sound_create;
 
   /// No description provided for @sound_edit.
   ///
   /// In en, this message translates to:
-  /// **'Edit Sound'**
+  /// **'Edit sound'**
   String get sound_edit;
 
   /// No description provided for @sound_type_file.

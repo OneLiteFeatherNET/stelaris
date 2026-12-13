@@ -362,7 +362,7 @@ void main() {
       await openAdd(tester);
       await tester.tap(find.byKey(const Key('sound_picker_manual')));
       await tester.pumpAndSettle();
-      expect(find.text('Create Sound'), findsOneWidget);
+      expect(find.text('Create sound'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('sound_file_back')));
       await tester.pumpAndSettle();

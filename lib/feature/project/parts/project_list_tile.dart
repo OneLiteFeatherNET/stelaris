@@ -29,7 +29,7 @@ class ProjectListTile extends StatelessWidget {
 
     // A tinted background alone is easy to miss, and a pack icon hides the
     // filled folder that marks the selection otherwise. The bar on the left
-    // makes it clear which project Open Project opens. Unselected tiles keep
+    // makes it clear which project Open project opens. Unselected tiles keep
     // a transparent bar, so their content doesn't shift on selection.
     return Material(
       color: isSelected
