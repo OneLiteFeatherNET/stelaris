@@ -76,6 +76,7 @@ Future<(Store<AppState>, _AnsweringAdapter)> _pump(
     ..physicalSize = const Size(1400, 1600)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
   final adapter = _AnsweringAdapter(answer);
   ApiService().expressionApi.apiClient.dio.httpClientAdapter = adapter;
   final store = Store<AppState>(
