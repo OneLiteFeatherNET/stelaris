@@ -168,6 +168,45 @@ void main() {
     });
   });
 
+  group('Validators.decimalBetween', () {
+    test('a number within the bounds returns null', () {
+      final validator = Validators.decimalBetween(l10n, min: -1, max: 2.5);
+      expect(validator('-1'), isNull);
+      expect(validator('0.5'), isNull);
+      expect(validator(' 2.5 '), isNull);
+    });
+
+    test('a bound left out is not checked', () {
+      expect(Validators.decimalBetween(l10n, min: 1)('1000'), isNull);
+      expect(Validators.decimalBetween(l10n, max: 1)('-1000'), isNull);
+    });
+
+    test('anything but a number is rejected', () {
+      final validator = Validators.decimalBetween(l10n, min: 0, max: 1);
+      expect(validator('abc'), l10n.validation_number_invalid);
+      expect(validator(''), l10n.validation_number_invalid);
+      expect(validator(null), l10n.validation_number_invalid);
+    });
+
+    test('without messages, the general bound errors are given', () {
+      final validator = Validators.decimalBetween(l10n, min: 1, max: 2.5);
+      expect(validator('0'), 'The minimum is 1');
+      expect(validator('3'), 'The maximum is 2.5');
+    });
+
+    test('given messages word the errors and get the formatted bound', () {
+      final validator = Validators.decimalBetween(
+        l10n,
+        min: 1,
+        max: 2.5,
+        minMessage: (min) => 'below $min',
+        maxMessage: (max) => 'above $max',
+      );
+      expect(validator('0'), 'below 1');
+      expect(validator('3'), 'above 2.5');
+    });
+  });
+
   group('Validators.positive', () {
     final validator = Validators.positive(l10n);
 
