@@ -1106,6 +1106,18 @@ abstract class AppLocalizations {
   /// **'Project key cannot be changed after creation'**
   String get dialog_project_key_readonly_hint;
 
+  /// No description provided for @dialog_project_display_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. My Awesome Project'**
+  String get dialog_project_display_name_hint;
+
+  /// No description provided for @dialog_project_key_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. my_project'**
+  String get dialog_project_key_hint;
+
   /// No description provided for @dialog_project_tab_project.
   ///
   /// In en, this message translates to:

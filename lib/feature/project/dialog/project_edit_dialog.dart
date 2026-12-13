@@ -173,7 +173,7 @@ class _EditProjectDialogState extends State<EditProjectDialog>
           autovalidateMode: AutovalidateMode.onUserInteraction,
           decoration: InputDecoration(
             labelText: '${context.l10n.dialog_project_display_name} *',
-            hintText: 'e.g. My Awesome Project',
+            hintText: context.l10n.dialog_project_display_name_hint,
             prefixIcon: const Icon(Icons.title),
           ),
           validator: Validators.required(

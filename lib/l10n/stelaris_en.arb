@@ -249,6 +249,8 @@
   "dialog_project_edit_title": "Edit project",
   "dialog_project_edit_button": "Save",
   "dialog_project_key_readonly_hint": "Project key cannot be changed after creation",
+  "dialog_project_display_name_hint": "e.g. My Awesome Project",
+  "dialog_project_key_hint": "e.g. my_project",
   "dialog_project_tab_project": "Project",
   "dialog_project_tab_pack_meta": "Pack",
   "pack_meta_description": "Description",

@@ -560,6 +560,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Project key cannot be changed after creation';
 
   @override
+  String get dialog_project_display_name_hint => 'e.g. My Awesome Project';
+
+  @override
+  String get dialog_project_key_hint => 'e.g. my_project';
+
+  @override
   String get dialog_project_tab_project => 'Project';
 
   @override
