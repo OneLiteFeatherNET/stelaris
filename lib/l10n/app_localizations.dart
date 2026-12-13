@@ -4420,7 +4420,7 @@ abstract class AppLocalizations {
   /// No description provided for @asset_upload_progress.
   ///
   /// In en, this message translates to:
-  /// **'Uploading … {percent} %'**
+  /// **'Uploading … {percent}%'**
   String asset_upload_progress(int percent);
 
   /// No description provided for @asset_upload_starting.
