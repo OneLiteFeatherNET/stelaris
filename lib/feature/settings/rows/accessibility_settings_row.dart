@@ -121,6 +121,6 @@ class _FontScaleCardState extends State<_FontScaleCard> {
 const double _minScale = 0.8;
 const double _maxScale = 1.4;
 
-/// The font [scale] as a percentage, e.g. "100 %".
+/// The font [scale] as a percentage, e.g. "100%".
 String _percent(AppLocalizations l10n, double scale) =>
     l10n.settings_font_scale_value((scale * 100).round());

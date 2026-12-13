@@ -443,7 +443,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settings_font_scale_value(int percent) {
-    return '$percent %';
+    return '$percent%';
   }
 
   @override

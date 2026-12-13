@@ -93,7 +93,7 @@ void main() {
     testWidgets('shows the stored font size as a percentage', (tester) async {
       await pumpRow(tester, _Recorder(), fontScale: 1.2);
 
-      expect(find.text('120 %'), findsOneWidget);
+      expect(find.text('120%'), findsOneWidget);
     });
 
     testWidgets('the percentage follows the thumb while dragging', (
@@ -104,8 +104,8 @@ void main() {
       final gesture = await dragToMax(tester);
 
       // The value beside the track and the label above the thumb.
-      expect(find.text('140 %'), findsWidgets);
-      expect(find.text('100 %'), findsNothing);
+      expect(find.text('140%'), findsWidgets);
+      expect(find.text('100%'), findsNothing);
       await gesture.up();
     });
 

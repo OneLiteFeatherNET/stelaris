@@ -893,7 +893,7 @@ abstract class AppLocalizations {
   /// The font size of the app, as a percentage of the normal size
   ///
   /// In en, this message translates to:
-  /// **'{percent} %'**
+  /// **'{percent}%'**
   String settings_font_scale_value(int percent);
 
   /// No description provided for @settings_accessibility_title.

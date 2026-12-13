@@ -190,7 +190,7 @@
   "settings_item_font_title": "Font size",
   "settings_item_font_subtitle": "Adjust the text size throughout the app",
   "settings_font_preview": "The quick brown fox jumps over the lazy dog.",
-  "settings_font_scale_value": "{percent} %",
+  "settings_font_scale_value": "{percent}%",
   "@settings_font_scale_value": {
     "description": "The font size of the app, as a percentage of the normal size",
     "placeholders": {
