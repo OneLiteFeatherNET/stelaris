@@ -85,7 +85,11 @@ class AttributeGeneralPage extends StatelessWidget {
                   l10n.card_attribute_minimum_value,
                   l10n.attribute_hint_minimum,
                   selected.minimumValue,
-                  Validators.decimalBetween(l10n, max: selected.defaultValue),
+                  Validators.decimalBetween(
+                    l10n,
+                    max: selected.defaultValue,
+                    maxMessage: l10n.validation_attribute_minimum_above_default,
+                  ),
                   (minimum) => selected.copyWith(minimumValue: minimum),
                 ),
                 value(
@@ -96,6 +100,8 @@ class AttributeGeneralPage extends StatelessWidget {
                     l10n,
                     min: selected.minimumValue,
                     max: selected.maximumValue,
+                    minMessage: l10n.validation_attribute_default_below_minimum,
+                    maxMessage: l10n.validation_attribute_default_above_maximum,
                   ),
                   (defaultValue) =>
                       selected.copyWith(defaultValue: defaultValue),
@@ -108,7 +114,12 @@ class AttributeGeneralPage extends StatelessWidget {
                   // rejects anything else
                   Validators.compose([
                     Validators.positive(l10n),
-                    Validators.decimalBetween(l10n, min: selected.defaultValue),
+                    Validators.decimalBetween(
+                      l10n,
+                      min: selected.defaultValue,
+                      minMessage:
+                          l10n.validation_attribute_maximum_below_default,
+                    ),
                   ]),
                   (maximum) => selected.copyWith(maximumValue: maximum),
                 ),

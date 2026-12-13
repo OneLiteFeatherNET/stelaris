@@ -2355,6 +2355,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Translates the name, e.g. attribute.name.max_health';
 
   @override
+  String validation_attribute_minimum_above_default(String value) {
+    return 'At most the default value ($value)';
+  }
+
+  @override
+  String validation_attribute_default_below_minimum(String value) {
+    return 'At least the minimum value ($value)';
+  }
+
+  @override
+  String validation_attribute_default_above_maximum(String value) {
+    return 'At most the maximum value ($value)';
+  }
+
+  @override
+  String validation_attribute_maximum_below_default(String value) {
+    return 'At least the default value ($value)';
+  }
+
+  @override
   String get asset_preview_reset_view => 'Reset view';
 
   @override

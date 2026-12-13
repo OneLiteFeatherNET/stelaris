@@ -228,10 +228,15 @@ class Validators {
   /// Validates that a string is a number of at least [min] and at most
   /// [max], decimal and negative ones included. A bound left out is not
   /// checked.
+  ///
+  /// [minMessage] and [maxMessage] word the error for a bound taken from
+  /// another field, so it names that field; they get the formatted bound.
   static FormValidator<String> decimalBetween(
     AppLocalizations l10n, {
     double? min,
     double? max,
+    String Function(String min)? minMessage,
+    String Function(String max)? maxMessage,
   }) {
     return (value) {
       final number = double.tryParse(value?.trim() ?? '');
@@ -239,10 +244,14 @@ class Validators {
         return l10n.validation_number_invalid;
       }
       if (min != null && number < min) {
-        return l10n.validation_decimal_minimum(formatDecimal(min));
+        return (minMessage ?? l10n.validation_decimal_minimum)(
+          formatDecimal(min),
+        );
       }
       if (max != null && number > max) {
-        return l10n.validation_decimal_maximum(formatDecimal(max));
+        return (maxMessage ?? l10n.validation_decimal_maximum)(
+          formatDecimal(max),
+        );
       }
       return null;
     };

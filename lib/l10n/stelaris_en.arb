@@ -1236,6 +1236,38 @@
   "attribute_hint_default": "The base value, between the minimum and the maximum",
   "attribute_hint_maximum": "The highest value, greater than 0 and at least the default value",
   "attribute_hint_translation_key": "Translates the name, e.g. attribute.name.max_health",
+  "validation_attribute_minimum_above_default": "At most the default value ({value})",
+  "@validation_attribute_minimum_above_default": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "validation_attribute_default_below_minimum": "At least the minimum value ({value})",
+  "@validation_attribute_default_below_minimum": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "validation_attribute_default_above_maximum": "At most the maximum value ({value})",
+  "@validation_attribute_default_above_maximum": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "validation_attribute_maximum_below_default": "At least the default value ({value})",
+  "@validation_attribute_maximum_below_default": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "asset_preview_reset_view": "Reset view",
   "asset_preview_auto_rotate": "Auto-rotate",
   "asset_preview_reduced_detail": "Reduced detail",

@@ -126,10 +126,10 @@ void main() {
     });
 
     for (final (label, input, error) in [
-      ('Minimum value', '11', 'The maximum is 10'),
-      ('Default value', '0', 'The minimum is 1'),
-      ('Default value', '21', 'The maximum is 20'),
-      ('Maximum value', '5', 'The minimum is 10'),
+      ('Minimum value', '11', 'At most the default value (10)'),
+      ('Default value', '0', 'At least the minimum value (1)'),
+      ('Default value', '21', 'At most the maximum value (20)'),
+      ('Maximum value', '5', 'At least the default value (10)'),
       ('Maximum value', '0', 'Enter a number greater than 0'),
       ('Maximum value', '-', 'Please enter a valid number'),
     ]) {
