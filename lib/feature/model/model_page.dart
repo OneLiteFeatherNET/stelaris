@@ -178,7 +178,9 @@ class _ModelPageState<E extends DataModel> extends State<ModelPage<E>> {
         children: [
           const SizedBox(height: 12),
           PageHeader(
-            title: '${widget.entry.display} (${widget.models.length})',
+            title:
+                '${widget.entry.label(context.l10n)} '
+                '(${widget.models.length})',
             actions: [
               PageHeaderAction(
                 icon: const Icon(Icons.refresh),

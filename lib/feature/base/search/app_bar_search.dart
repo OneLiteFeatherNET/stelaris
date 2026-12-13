@@ -269,9 +269,9 @@ class _AppBarSearchState extends State<AppBarSearch> {
       StelarisCommand(
         id: _filterId,
         title: (l10n) => onDetail
-            ? l10n.command_palette_show_matching(entry.display, text)
-            : l10n.command_palette_filter_list(entry.display, text),
-        section: (_) => entry.display,
+            ? l10n.command_palette_show_matching(entry.label(l10n), text)
+            : l10n.command_palette_filter_list(entry.label(l10n), text),
+        section: entry.label,
         group: CommandGroup.navigation,
         icon: Icons.filter_list,
         run: (_) async {
@@ -524,7 +524,7 @@ class _AppBarSearchState extends State<AppBarSearch> {
       ),
       hintText:
           palette?.hint(l10n) ??
-          l10n.command_palette_hint_section(entry.display),
+          l10n.command_palette_hint_section(entry.label(l10n)),
       onTap: _openDropdown,
       // In compact mode the leading button collapses the field (the query
       // keeps filtering the list), so the trailing X can always mean clear.

@@ -140,28 +140,28 @@ class NavigationSideBar extends StatelessWidget {
     return [
       for (final navigationValue in sectionEntries)
         _destination(
-          display: navigationValue.display,
+          display: navigationValue.label(context.l10n),
           icon: navigationValue.data,
           selectedIcon: navigationValue.selected,
         ),
       _groupHeading(context, context.l10n.navigation_group_assets),
       for (final assetValue in AssetNavigationEntry.values)
         _destination(
-          display: assetValue.display,
+          display: assetValue.label(context.l10n),
           icon: assetValue.data,
           selectedIcon: assetValue.selected,
         ),
       _groupHeading(context, context.l10n.navigation_group_runtime),
       for (final runtimeValue in runtimeNavigationEntries)
         _destination(
-          display: runtimeValue.display,
+          display: runtimeValue.label(context.l10n),
           icon: runtimeValue.data,
           selectedIcon: runtimeValue.selected,
         ),
       _groupHeading(context, context.l10n.navigation_group_build),
       for (final buildValue in BuildNavigationEntry.values)
         _destination(
-          display: buildValue.display,
+          display: buildValue.label(context.l10n),
           icon: buildValue.data,
           selectedIcon: buildValue.selected,
         ),
