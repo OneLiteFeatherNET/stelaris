@@ -222,7 +222,10 @@ class _TexturesBodyState extends State<_TexturesBody> {
     } on DioException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        InfoBarFactory().createError(ProblemDetail.fromDioException(error)),
+        InfoBarFactory().createError(
+          Theme.of(context),
+          ProblemDetail.fromDioException(error),
+        ),
       );
       return;
     }
@@ -338,7 +341,7 @@ class _TexturesBodyState extends State<_TexturesBody> {
     if (!mounted) return;
     // A failed reload keeps the list it would have replaced.
     ScaffoldMessenger.of(context)
-        .showSnackBar(InfoBarFactory().createError(problem));
+        .showSnackBar(InfoBarFactory().createError(Theme.of(context), problem));
   }
 
   /// Whether the search or the Unused filter hides textures.

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/model/theme/theme_settings.dart';
 import 'package:stelaris/util/app_shapes.dart';
+import 'package:stelaris/util/status_colors.dart';
 
 /// Factory class for building Material 3 themes and scaling typographies.
 abstract final class AppTheme {
@@ -27,6 +28,7 @@ abstract final class AppTheme {
       textTheme: scaleTextTheme(_baseLightText, settings.fontScale),
       dialogTheme: _dialogTheme,
       inputDecorationTheme: _inputDecorationTheme,
+      extensions: [StatusColors.from(colorScheme)],
     );
   }
 
@@ -43,6 +45,7 @@ abstract final class AppTheme {
       textTheme: scaleTextTheme(_baseDarkText, settings.fontScale),
       dialogTheme: _dialogTheme,
       inputDecorationTheme: _inputDecorationTheme,
+      extensions: [StatusColors.from(colorScheme)],
     );
   }
 

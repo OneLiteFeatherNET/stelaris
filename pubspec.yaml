@@ -37,6 +37,8 @@ dependencies:
   oidc: ^5.0.2
   oidc_default_store: ^2.0.0
   flutter_math_fork: ^0.7.4
+  # Pinned by Flutter; used to harmonize the status colors with the seed.
+  material_color_utilities: any
 
 dev_dependencies:
   flutter_test:

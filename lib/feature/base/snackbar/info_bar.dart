@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/model/problem_detail.dart';
 import 'package:stelaris/util/l10n_ext.dart';
+import 'package:stelaris/util/status_colors.dart';
 
 const double snackBarWidth = 550;
 
@@ -30,29 +31,51 @@ class InfoBarFactory {
   SnackBar createInfo(String text, [double width = snackBarWidth]) =>
       create(text, width);
 
-  /// Creates a success [SnackBar] with green background and a check icon.
+  /// Creates a success [SnackBar] in the success color of [theme], with a
+  /// check icon.
   SnackBar createSuccess(
+    ThemeData theme,
     String text, {
     double width = snackBarWidth,
     Duration duration = const Duration(seconds: 3),
+    SnackBarAction? action,
+  }) {
+    final colors = StatusColors.of(theme);
+    return _status(
+      icon: Icons.check_circle_outline,
+      text: text,
+      background: colors.success,
+      foreground: colors.onSuccess,
+      width: width,
+      duration: duration,
+      action: action,
+    );
+  }
+
+  /// A floating [SnackBar] with [icon] and [text] in [foreground] on
+  /// [background], and [action] as its button when given.
+  static SnackBar _status({
+    required IconData icon,
+    required String text,
+    required Color background,
+    required Color foreground,
+    required double width,
+    required Duration duration,
     SnackBarAction? action,
   }) {
     return SnackBar(
       content: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
+          Icon(icon, color: foreground, size: 20),
           const SizedBox(width: 10),
           Flexible(
-            child: Text(
-              text,
-              style: const TextStyle(color: Colors.white),
-            ),
+            child: Text(text, style: TextStyle(color: foreground)),
           ),
         ],
       ),
-      backgroundColor: Colors.green.shade700,
-      action: action == null ? null : _onColored(action),
+      backgroundColor: background,
+      action: action == null ? null : _onColored(action, foreground),
       // A button would otherwise keep the bar up until it is dismissed.
       persist: false,
       duration: duration,
@@ -61,23 +84,29 @@ class InfoBarFactory {
     );
   }
 
-  /// [action] in white unless it brings its own color: the theme's action
-  /// color is a light tint that doesn't stand out on the green or red.
-  static SnackBarAction _onColored(SnackBarAction action) => SnackBarAction(
-    key: action.key,
-    label: action.label,
-    onPressed: action.onPressed,
-    textColor: action.textColor ?? Colors.white,
-    disabledTextColor: action.disabledTextColor,
-    backgroundColor: action.backgroundColor,
-    disabledBackgroundColor: action.disabledBackgroundColor,
-  );
+  /// [action] in [foreground] unless it brings its own color: the theme's
+  /// action color is a light tint that doesn't stand out on the bar.
+  static SnackBarAction _onColored(SnackBarAction action, Color foreground) =>
+      SnackBarAction(
+        key: action.key,
+        label: action.label,
+        onPressed: action.onPressed,
+        textColor: action.textColor ?? foreground,
+        disabledTextColor: action.disabledTextColor,
+        backgroundColor: action.backgroundColor,
+        disabledBackgroundColor: action.disabledBackgroundColor,
+      );
 
   /// Creates a [SnackBar] displaying the given [ProblemDetail].
   ///
-  /// Uses amber/warning styling for validation errors and client input issues (400, 409),
-  /// and red/error styling for server and connection failures (5xx, timeouts).
-  SnackBar createError(ProblemDetail problem, [double width = snackBarWidth]) {
+  /// Uses the warning color of [theme] for validation errors and client input
+  /// issues (400, 409), and its error color for server and connection
+  /// failures (5xx, timeouts).
+  SnackBar createError(
+    ThemeData theme,
+    ProblemDetail problem, [
+    double width = snackBarWidth,
+  ]) {
     final message = problem.displayMessage;
     final hasValidationErrors = problem.errors.isNotEmpty;
 
@@ -95,75 +124,54 @@ class InfoBarFactory {
     }
 
     if (problem.isValidationError) {
-      return createWarning(textToDisplay, width: width);
+      return createWarning(theme, textToDisplay, width: width);
     }
-    return createErrorText(textToDisplay, width: width);
+    return createErrorText(theme, textToDisplay, width: width);
   }
 
-  /// Creates a warning [SnackBar] with amber background and a warning icon.
+  /// Creates a warning [SnackBar] in the warning color of [theme], with a
+  /// warning icon.
   SnackBar createWarning(
+    ThemeData theme,
     String text, {
     double width = snackBarWidth,
     Duration duration = const Duration(seconds: 4),
   }) {
-    return SnackBar(
-      content: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Text(
-              text,
-              style: const TextStyle(color: Colors.white),
-            ),
-          ),
-        ],
-      ),
-      backgroundColor: Colors.amber.shade900,
-      duration: duration,
+    final colors = StatusColors.of(theme);
+    return _status(
+      icon: Icons.warning_amber_rounded,
+      text: text,
+      background: colors.warning,
+      foreground: colors.onWarning,
       width: width,
-      behavior: SnackBarBehavior.floating,
+      duration: duration,
     );
   }
 
-  /// Creates an error [SnackBar] with red background and an error icon, and
-  /// [action] as its button when given, e.g. to try again.
+  /// Creates an error [SnackBar] in the error color of [theme], with an
+  /// error icon, and [action] as its button when given, e.g. to try again.
   SnackBar createErrorText(
+    ThemeData theme,
     String text, {
     double width = snackBarWidth,
     Duration duration = const Duration(seconds: 4),
     SnackBarAction? action,
   }) {
-    return SnackBar(
-      content: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.error_outline, color: Colors.white, size: 20),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Text(
-              text,
-              style: const TextStyle(color: Colors.white),
-            ),
-          ),
-        ],
-      ),
-      backgroundColor: Colors.red.shade800,
-      action: action == null ? null : _onColored(action),
-      // A button would otherwise keep the bar up until it is dismissed.
-      persist: false,
-      duration: duration,
+    return _status(
+      icon: Icons.error_outline,
+      text: text,
+      background: theme.colorScheme.error,
+      foreground: theme.colorScheme.onError,
       width: width,
-      behavior: SnackBarBehavior.floating,
+      duration: duration,
+      action: action,
     );
   }
-
 }
 
 /// Convenience extensions on [BuildContext] for showing feedback snackbars.
 extension ScaffoldMessengerContextExtension on BuildContext {
-  /// Shows a floating success [SnackBar] with green background and check
+  /// Shows a floating success [SnackBar] in the success color with a check
   /// icon, and [action] as its button when given.
   void showSuccessSnackBar(
     String text, {
@@ -173,6 +181,7 @@ extension ScaffoldMessengerContextExtension on BuildContext {
     ScaffoldMessenger.of(this)
       ..hideCurrentSnackBar()
       ..showSnackBar(InfoBarFactory().createSuccess(
+          Theme.of(this),
           text,
           action: action,
           duration: duration,
@@ -203,6 +212,6 @@ extension ScaffoldMessengerContextExtension on BuildContext {
 
     ScaffoldMessenger.of(this)
       ..hideCurrentSnackBar()
-      ..showSnackBar(InfoBarFactory().createError(problem));
+      ..showSnackBar(InfoBarFactory().createError(Theme.of(this), problem));
   }
 }

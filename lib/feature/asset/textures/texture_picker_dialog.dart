@@ -362,7 +362,7 @@ class _TexturePickerState extends State<TexturePicker> {
   void _showReloadFailure(ProblemDetail problem) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(InfoBarFactory().createError(problem));
+        .showSnackBar(InfoBarFactory().createError(Theme.of(context), problem));
   }
 
   /// The uploaded textures; an extracted one belongs to its model.

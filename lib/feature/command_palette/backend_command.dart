@@ -26,6 +26,7 @@ Future<void> runBackendCommand(
   BackendOutcome Function(AppState before, AppState after)? outcome,
 }) async {
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+  final ThemeData theme = Theme.of(context);
   // The store, not the context, has to carry the state across the await: the
   // context may be gone by then. There is no public way to reach it.
   final Store<AppState> store =
@@ -45,8 +46,8 @@ Future<void> runBackendCommand(
 
   final InfoBarFactory bars = InfoBarFactory();
   messenger.showSnackBar(switch (result) {
-    BackendOutcome.success => bars.createSuccess(success),
+    BackendOutcome.success => bars.createSuccess(theme, success),
     BackendOutcome.neutral => bars.createInfo(neutral ?? success),
-    BackendOutcome.failure => bars.createErrorText(failure),
+    BackendOutcome.failure => bars.createErrorText(theme, failure),
   });
 }

@@ -42,6 +42,7 @@ extension DispatchListLoad on BuildContext {
     ReduxAction<AppState> Function() action,
   ) async {
     final messenger = ScaffoldMessenger.of(this);
+    final theme = Theme.of(this);
     final l10n = this.l10n;
     final status = await dispatchAndWait(action());
     if (!status.isCompletedFailed) return;
@@ -53,6 +54,7 @@ extension DispatchListLoad on BuildContext {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         InfoBarFactory().createErrorText(
+          theme,
           reason == null || reason.isEmpty
               ? l10n.model_page_load_failed
               : l10n.model_page_reload_failed(reason),

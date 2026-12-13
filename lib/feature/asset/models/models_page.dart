@@ -231,7 +231,7 @@ class _ModelsBodyState extends State<_ModelsBody> {
     if (!mounted) return;
     // A failed reload keeps the list it would have replaced.
     ScaffoldMessenger.of(context)
-        .showSnackBar(InfoBarFactory().createError(problem));
+        .showSnackBar(InfoBarFactory().createError(Theme.of(context), problem));
   }
 
   Future<void> _load() {
@@ -314,7 +314,10 @@ class _ModelsBodyState extends State<_ModelsBody> {
     } on DioException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        InfoBarFactory().createError(ProblemDetail.fromDioException(error)),
+        InfoBarFactory().createError(
+          Theme.of(context),
+          ProblemDetail.fromDioException(error),
+        ),
       );
       await _load();
       return;
