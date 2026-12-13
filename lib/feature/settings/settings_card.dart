@@ -7,8 +7,10 @@ import 'package:material_ui/material_ui.dart';
 /// It has an [icon] in the line of the [title] and an optional [subtitle]
 /// below the title. The control is operated in place: a small one is the
 /// [trailing] widget, centered at the right end, a wide one the [child] below
-/// the subtitle, on the line of the title. Giving [onTap] makes the whole
-/// card a button, e.g. for a link.
+/// the subtitle, on the line of the title. A [child] that fills the width,
+/// such as a segmented button, sets [indentChild] to false: it then starts
+/// below the icon, so it sits in the middle of the card. Giving [onTap] makes
+/// the whole card a button, e.g. for a link.
 class SettingsCard extends StatelessWidget {
   const SettingsCard({
     required this.icon,
@@ -16,6 +18,7 @@ class SettingsCard extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.child,
+    this.indentChild = true,
     this.onTap,
     super.key,
   });
@@ -25,6 +28,10 @@ class SettingsCard extends StatelessWidget {
   final String? subtitle;
   final Widget? trailing;
   final Widget? child;
+
+  /// Whether the [child] starts on the line of the title, or below the icon.
+  final bool indentChild;
+
   final VoidCallback? onTap;
 
   @override
@@ -69,7 +76,9 @@ class SettingsCard extends StatelessWidget {
                 if (child != null) ...[
                   const SizedBox(height: 12),
                   Padding(
-                    padding: const EdgeInsetsDirectional.only(start: _indent),
+                    padding: EdgeInsetsDirectional.only(
+                      start: indentChild ? _indent : 0,
+                    ),
                     child: child,
                   ),
                 ],

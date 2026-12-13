@@ -53,6 +53,7 @@ class ThemeSettingsRow extends StatelessWidget {
               icon: Icons.brightness_6_outlined,
               title: l10n.settings_theme_mode_title,
               subtitle: l10n.settings_theme_mode_subtitle,
+              indentChild: false,
               child: SegmentedButton<ThemeMode>(
                 showSelectedIcon: false,
                 expandedInsets: EdgeInsets.zero,
