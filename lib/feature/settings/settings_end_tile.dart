@@ -14,25 +14,36 @@ class SettingsEndTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.bodyMedium;
-    // Split around the heart, so it works wherever a language puts it.
-    final [before, after] = context.l10n
-        .settings_end_tile_footer('${clock.now().year}', '\u0000')
-        .split('\u0000');
+    // Split around the heart, so it works wherever a language puts it. A
+    // translation without the heart shows the text alone.
+    const marker = '\u0000';
+    final footer = context.l10n.settings_end_tile_footer(
+      '${clock.now().year}',
+      marker,
+    );
+    final heartAt = footer.indexOf(marker);
     return Center(
       child: Text.rich(
         TextSpan(
           children: [
-            TextSpan(text: before),
-            WidgetSpan(
-              alignment: PlaceholderAlignment.middle,
-              child: Icon(
-                StelarisIcons.heart,
-                key: const Key('settings_end_tile_heart'),
-                size: style?.fontSize,
-                color: Colors.red,
+            if (heartAt < 0)
+              TextSpan(text: footer)
+            else ...[
+              TextSpan(text: footer.substring(0, heartAt)),
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Icon(
+                  StelarisIcons.heart,
+                  key: const Key('settings_end_tile_heart'),
+                  size: style?.fontSize,
+                  color: Colors.red,
+                ),
               ),
-            ),
-            TextSpan(text: after),
+              // A second heart in a translation is dropped.
+              TextSpan(
+                text: footer.substring(heartAt + 1).replaceAll(marker, ''),
+              ),
+            ],
           ],
         ),
         style: style,
