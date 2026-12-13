@@ -358,7 +358,7 @@ void main() {
 
       expect(controller.uploading, isTrue);
       expect(controller.progress, 1);
-      expect(find.text('Uploading … 100 %'), findsOneWidget);
+      expect(find.text('Uploading … 100%'), findsOneWidget);
 
       await tester.tap(find.text('Cancel upload'));
       final stored = await tester.runAsync(() => upload);

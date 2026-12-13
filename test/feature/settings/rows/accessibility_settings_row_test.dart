@@ -1,4 +1,5 @@
 import 'package:async_redux/async_redux.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/model/theme/theme_settings.dart';
@@ -107,6 +108,24 @@ void main() {
       expect(find.text('140%'), findsWidgets);
       expect(find.text('100%'), findsNothing);
       await gesture.up();
+    });
+
+    testWidgets('announces the font size, not the thumb position', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpRow(tester, _Recorder());
+
+      final slider = find.semantics
+          .byFlag(SemanticsFlag.isSlider)
+          .evaluate()
+          .single
+          .getSemanticsData();
+
+      expect(slider.value, '100%');
+      expect(slider.increasedValue, '110%');
+      expect(slider.decreasedValue, '90%');
+      semantics.dispose();
     });
 
     testWidgets('scales the sample while dragging', (tester) async {

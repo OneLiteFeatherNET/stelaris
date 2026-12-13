@@ -34,6 +34,7 @@ Future<Store<AppState>> _pump(
     ..physicalSize = const Size(1400, 1600)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
   final store = Store<AppState>(
     initialState: AppState(
       selectedProject: _project,

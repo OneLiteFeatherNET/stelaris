@@ -1344,7 +1344,7 @@
       }
     }
   },
-  "asset_upload_progress": "Uploading … {percent} %",
+  "asset_upload_progress": "Uploading … {percent}%",
   "@asset_upload_progress": {
     "placeholders": {
       "percent": {

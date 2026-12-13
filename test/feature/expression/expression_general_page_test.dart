@@ -61,6 +61,7 @@ Future<Store<AppState>> _pump(
     ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
   final store = Store<AppState>(
     initialState: AppState(
       selectedExpression: expression ?? _expression(),

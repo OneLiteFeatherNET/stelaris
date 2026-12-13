@@ -2486,7 +2486,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String asset_upload_progress(int percent) {
-    return 'Uploading … $percent %';
+    return 'Uploading … $percent%';
   }
 
   @override
