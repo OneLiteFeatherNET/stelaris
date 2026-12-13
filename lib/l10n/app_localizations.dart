@@ -875,7 +875,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_item_font_title.
   ///
   /// In en, this message translates to:
-  /// **'Font Size'**
+  /// **'Font size'**
   String get settings_item_font_title;
 
   /// No description provided for @settings_item_font_subtitle.
@@ -911,7 +911,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_misc_version_header.
   ///
   /// In en, this message translates to:
-  /// **'App Version'**
+  /// **'App version'**
   String get settings_misc_version_header;
 
   /// No description provided for @settings_misc_version_body.

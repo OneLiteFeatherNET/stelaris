@@ -86,7 +86,7 @@ void main() {
       await pumpRow(tester, _Recorder());
 
       expect(find.text('Accessibility'), findsOneWidget);
-      expect(find.text('Font Size'), findsOneWidget);
+      expect(find.text('Font size'), findsOneWidget);
       expect(sample(), findsOneWidget);
     });
 

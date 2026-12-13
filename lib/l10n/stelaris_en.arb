@@ -187,7 +187,7 @@
   "settings_color_red": "Red",
   "settings_color_pink": "Pink",
 
-  "settings_item_font_title": "Font Size",
+  "settings_item_font_title": "Font size",
   "settings_item_font_subtitle": "Adjust the text size throughout the app",
   "settings_font_preview": "The quick brown fox jumps over the lazy dog.",
 
@@ -195,7 +195,7 @@
 
   "settings_misc_license_header": "Third-party software licenses",
   "settings_misc_license_body": "This application uses the following open-source libraries.",
-  "settings_misc_version_header": "App Version",
+  "settings_misc_version_header": "App version",
   "settings_misc_version_body": "Currently installed version of Stelaris",
   "settings_about_issues_title": "Issues",
   "settings_about_issues_body": "Report a bug or suggest a feature",

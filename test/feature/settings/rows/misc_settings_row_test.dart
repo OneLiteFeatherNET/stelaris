@@ -61,7 +61,7 @@ void main() {
     ) async {
       await pumpRow(tester);
 
-      expect(find.text('App Version'), findsOneWidget);
+      expect(find.text('App version'), findsOneWidget);
       expect(
         find.text('Currently installed version of Stelaris'),
         findsOneWidget,
