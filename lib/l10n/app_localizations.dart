@@ -890,6 +890,12 @@ abstract class AppLocalizations {
   /// **'The quick brown fox jumps over the lazy dog.'**
   String get settings_font_preview;
 
+  /// The font size of the app, as a percentage of the normal size
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} %'**
+  String settings_font_scale_value(int percent);
+
   /// No description provided for @settings_accessibility_title.
   ///
   /// In en, this message translates to:

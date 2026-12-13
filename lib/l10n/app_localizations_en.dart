@@ -442,6 +442,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The quick brown fox jumps over the lazy dog.';
 
   @override
+  String settings_font_scale_value(int percent) {
+    return '$percent %';
+  }
+
+  @override
   String get settings_accessibility_title => 'Accessibility';
 
   @override
