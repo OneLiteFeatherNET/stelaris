@@ -153,7 +153,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dialog_item_enchantment => 'Enchantment';
 
   @override
-  String get dialog_item_enchantment_level_edit => 'Update Level';
+  String get dialog_item_enchantment_level_edit => 'Update level';
 
   @override
   String get dialog_item_enchantment_delete_title => 'Delete enchantment';
@@ -484,7 +484,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcome_to_stelaris => 'Welcome to Stelaris';
 
   @override
-  String get project_selection_title => 'Select Project';
+  String get project_selection_title => 'Select project';
 
   @override
   String get project_selection_empty_title => 'No projects found';
@@ -494,7 +494,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Get started by creating your first project.';
 
   @override
-  String get project_selection_open_button => 'Open Project';
+  String get project_selection_open_button => 'Open project';
 
   @override
   String get project_selection_unavailable_title => 'Server not reachable';
@@ -516,7 +516,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dialog_project_create_title => 'Create new project';
 
   @override
-  String get dialog_project_display_name => 'Display Name';
+  String get dialog_project_display_name => 'Display name';
 
   @override
   String get dialog_project_key => 'Key / Namespace';
@@ -537,7 +537,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dialog_project_create_button => 'Create';
 
   @override
-  String get project_choice_title => 'Active Project';
+  String get project_choice_title => 'Active project';
 
   @override
   String get dialog_project_switch_title => 'Switch project?';
@@ -1709,7 +1709,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sound_weight => 'Weight';
 
   @override
-  String get sound_attenuation_distance => 'Attenuation Distance';
+  String get sound_attenuation_distance => 'Attenuation distance';
 
   @override
   String get sound_section_volume_pitch => 'Volume & Pitch';
@@ -1730,10 +1730,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sound_preload => 'Preload';
 
   @override
-  String get sound_create => 'Create Sound';
+  String get sound_create => 'Create sound';
 
   @override
-  String get sound_edit => 'Edit Sound';
+  String get sound_edit => 'Edit sound';
 
   @override
   String get sound_type_file => 'File';
