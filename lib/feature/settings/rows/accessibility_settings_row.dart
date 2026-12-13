@@ -5,6 +5,7 @@ import 'package:stelaris/api/state/actions/theme_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/feature/settings/settings_card.dart';
 import 'package:stelaris/feature/settings/settings_section.dart';
+import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 
 /// The Accessibility section: the font size.
@@ -66,18 +67,43 @@ class _FontScaleCardState extends State<_FontScaleCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Slider(
-            // Starts the track on the line of the title, like the other
-            // controls of a card.
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            value: _value,
-            min: 0.8,
-            max: 1.4,
-            divisions: 6,
-            label: '${(_value * 100).round()}%',
-            onChanged: (value) => setState(() => _value = value),
-            onChangeEnd: (value) =>
-                context.dispatch(UpdateFontScaleAction(value)),
+          Row(
+            children: [
+              Expanded(
+                child: Slider(
+                  // Starts the track on the line of the title, like the
+                  // other controls of a card.
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  value: _value,
+                  min: _minScale,
+                  max: _maxScale,
+                  divisions: 6,
+                  label: _percent(l10n, _value),
+                  onChanged: (value) => setState(() => _value = value),
+                  onChangeEnd: (value) =>
+                      context.dispatch(UpdateFontScaleAction(value)),
+                ),
+              ),
+              const SizedBox(width: 12),
+              // Sized by the widest value, so the track keeps its length
+              // while the thumb moves.
+              Stack(
+                alignment: AlignmentDirectional.centerEnd,
+                children: [
+                  Visibility.maintain(
+                    visible: false,
+                    child: Text(
+                      _percent(l10n, _maxScale),
+                      style: theme.textTheme.labelLarge,
+                    ),
+                  ),
+                  Text(
+                    _percent(l10n, _value),
+                    style: theme.textTheme.labelLarge,
+                  ),
+                ],
+              ),
+            ],
           ),
           // The text theme already carries the stored scale, so the sample
           // only scales by the difference.
@@ -91,3 +117,10 @@ class _FontScaleCardState extends State<_FontScaleCard> {
     );
   }
 }
+
+const double _minScale = 0.8;
+const double _maxScale = 1.4;
+
+/// The font [scale] as a percentage, e.g. "100%".
+String _percent(AppLocalizations l10n, double scale) =>
+    l10n.settings_font_scale_value((scale * 100).round());

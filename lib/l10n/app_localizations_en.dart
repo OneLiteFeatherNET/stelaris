@@ -431,7 +431,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_color_pink => 'Pink';
 
   @override
-  String get settings_item_font_title => 'Font Size';
+  String get settings_item_font_title => 'Font size';
 
   @override
   String get settings_item_font_subtitle =>
@@ -440,6 +440,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_font_preview =>
       'The quick brown fox jumps over the lazy dog.';
+
+  @override
+  String settings_font_scale_value(int percent) {
+    return '$percent%';
+  }
 
   @override
   String get settings_accessibility_title => 'Accessibility';
@@ -452,7 +457,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This application uses the following open-source libraries.';
 
   @override
-  String get settings_misc_version_header => 'App Version';
+  String get settings_misc_version_header => 'App version';
 
   @override
   String get settings_misc_version_body =>

@@ -875,7 +875,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_item_font_title.
   ///
   /// In en, this message translates to:
-  /// **'Font Size'**
+  /// **'Font size'**
   String get settings_item_font_title;
 
   /// No description provided for @settings_item_font_subtitle.
@@ -889,6 +889,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The quick brown fox jumps over the lazy dog.'**
   String get settings_font_preview;
+
+  /// The font size of the app, as a percentage of the normal size
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String settings_font_scale_value(int percent);
 
   /// No description provided for @settings_accessibility_title.
   ///
@@ -911,7 +917,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_misc_version_header.
   ///
   /// In en, this message translates to:
-  /// **'App Version'**
+  /// **'App version'**
   String get settings_misc_version_header;
 
   /// No description provided for @settings_misc_version_body.

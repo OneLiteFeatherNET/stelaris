@@ -53,6 +53,23 @@ void main() {
       expect(find.text('Dark'), findsOneWidget);
     });
 
+    testWidgets('the mode switch sits in the middle of its card', (
+      tester,
+    ) async {
+      await pumpRow(tester);
+
+      final segments = find.byType(SegmentedButton<ThemeMode>);
+      final card = tester.getRect(
+        find.ancestor(of: segments, matching: find.byType(Card)),
+      );
+      final switchRect = tester.getRect(segments);
+
+      expect(
+        switchRect.left - card.left,
+        moreOrLessEquals(card.right - switchRect.right),
+      );
+    });
+
     testWidgets('marks system for the default settings', (tester) async {
       await pumpRow(tester);
 
@@ -141,6 +158,18 @@ void main() {
 
     testWidgets('disables reset at the defaults', (tester) async {
       await pumpRow(tester);
+
+      expect(tester.widget<TextButton>(resetButton()).onPressed, isNull);
+    });
+
+    testWidgets('disables reset for a stored accent color, which shows '
+        'nowhere', (tester) async {
+      await pumpRow(
+        tester,
+        settings: ThemeSettings.defaultSettings().copyWith(
+          accentColor: Colors.orange,
+        ),
+      );
 
       expect(tester.widget<TextButton>(resetButton()).onPressed, isNull);
     });
