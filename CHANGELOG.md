@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.13.1](https://github.com/OneLiteFeatherNET/stelaris/compare/v1.13.0...v1.13.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **attribute:** name the other field when a value crosses its bound ([#381](https://github.com/OneLiteFeatherNET/stelaris/issues/381)) ([d3b2d76](https://github.com/OneLiteFeatherNET/stelaris/commit/d3b2d7647cebeeb3a09c2f01d39b650e9abd4de2))
+* **l10n:** take the navigation names and project hints from the localizations ([#386](https://github.com/OneLiteFeatherNET/stelaris/issues/386)) ([a608cf2](https://github.com/OneLiteFeatherNET/stelaris/commit/a608cf289aaf68a7d85f9d41e12f10790562b3c3))
+* **settings:** polish the layout of the settings dialog ([#383](https://github.com/OneLiteFeatherNET/stelaris/issues/383)) ([14c4a42](https://github.com/OneLiteFeatherNET/stelaris/commit/14c4a42f32d8d254d2be77a7a0a925ae417f670e))
+* **settings:** screen reader font size, footer without heart and percentage spacing ([#384](https://github.com/OneLiteFeatherNET/stelaris/issues/384)) ([2e5b40d](https://github.com/OneLiteFeatherNET/stelaris/commit/2e5b40d194f4b564dd117f68a9830555502e6f0d))
+* **snackbar:** take the success, warning and error colors from the theme ([#387](https://github.com/OneLiteFeatherNET/stelaris/issues/387)) ([a53ee9f](https://github.com/OneLiteFeatherNET/stelaris/commit/a53ee9f70fed2b1e4ad4dfbd8263f22f82b73b24))
+* **ui:** write the remaining labels in sentence case and keep the card delete icon neutral ([#385](https://github.com/OneLiteFeatherNET/stelaris/issues/385)) ([c1e130d](https://github.com/OneLiteFeatherNET/stelaris/commit/c1e130d27416bf055c4f8ffbcb83a59834fde171))
+
 ## [1.13.0](https://github.com/OneLiteFeatherNET/stelaris/compare/v1.12.0...v1.13.0) (2026-12-04)
 
 
