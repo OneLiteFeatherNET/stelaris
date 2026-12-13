@@ -2,6 +2,7 @@ import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
+import 'package:stelaris/feature/base/button/delete_icon_button.dart';
 import 'package:stelaris/feature/base/page_header.dart';
 import 'package:stelaris/feature/base/snackbar/info_bar.dart';
 import 'package:stelaris/feature/base/unsaved/unsaved_changes_guard.dart';
@@ -154,7 +155,7 @@ class ModelDetailActions<E extends DataModel> extends StatelessWidget {
         if (removeAction case final removeAction?) ...[
           const SizedBox(width: 8),
           PageHeaderAction(
-            icon: deleteIcon,
+            icon: const DeleteIcon(),
             label: l10n.button_delete,
             onPressed: () => _openDelete(context, removeAction),
           ),
