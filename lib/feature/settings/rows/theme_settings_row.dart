@@ -34,12 +34,13 @@ class ThemeSettingsRow extends StatelessWidget {
         final l10n = context.l10n;
         final defaults = ThemeSettings.defaultSettings();
         // Compared by value, a stored color is a plain Color where a swatch
-        // is a MaterialColor.
+        // is a MaterialColor. The accent color is left out: nothing shows
+        // it, so it would enable reset at visibly default settings. Reset
+        // still restores it.
         final isDefault =
             settings.themeMode == defaults.themeMode &&
             settings.primaryColor.toARGB32() ==
-                defaults.primaryColor.toARGB32() &&
-            settings.accentColor.toARGB32() == defaults.accentColor.toARGB32();
+                defaults.primaryColor.toARGB32();
 
         return SettingsSection(
           title: l10n.settings_section_appearance,

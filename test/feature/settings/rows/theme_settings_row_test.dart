@@ -162,6 +162,18 @@ void main() {
       expect(tester.widget<TextButton>(resetButton()).onPressed, isNull);
     });
 
+    testWidgets('disables reset for a stored accent color, which shows '
+        'nowhere', (tester) async {
+      await pumpRow(
+        tester,
+        settings: ThemeSettings.defaultSettings().copyWith(
+          accentColor: Colors.orange,
+        ),
+      );
+
+      expect(tester.widget<TextButton>(resetButton()).onPressed, isNull);
+    });
+
     testWidgets('restores the defaults when reset is tapped', (tester) async {
       final store = await pumpRow(
         tester,
