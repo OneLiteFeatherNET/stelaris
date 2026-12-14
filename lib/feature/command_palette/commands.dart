@@ -284,3 +284,4 @@ final StelarisCommand _reloadBranches = StelarisCommand(
     );
   },
 );
+

@@ -13,34 +13,19 @@ import 'package:stelaris/util/share/base_href.dart';
 /// deployment below a sub path (`https://host/ui/`) keeps its prefix, and
 /// nothing of the current address - its query, or credentials in it - leaks
 /// into the link.
-Uri shareLink(Uri baseHref, String location) {
-  final String basePath = baseHref.path.endsWith('/')
-      ? baseHref.path
-      : '${baseHref.path}/';
-  final Uri route = Uri.parse(location);
-  final String relative = route.path.startsWith('/')
-      ? route.path.substring(1)
-      : route.path;
-  return Uri(
-    scheme: baseHref.scheme,
-    host: baseHref.host,
-    port: baseHref.hasPort ? baseHref.port : null,
-    path: '$basePath$relative',
-    query: route.hasQuery ? route.query : null,
-  );
-}
+Uri shareLink(Uri baseHref, String location) =>
+    resolveInApp(baseHref, location).replace(userInfo: '');
 
 /// Copies the link to the page open now, on [tab] when given, and says so.
 Future<void> copyPageLink(BuildContext context, {DetailTab? tab}) async {
-  final String path = GoRouter.of(context).state.uri.path;
-  final String location = tab == null
-      ? path
-      : Uri(
-          path: path,
-          queryParameters: {detailTabParameter: tab.id},
-        ).toString();
+  final Uri location = Uri(
+    path: GoRouter.of(context).state.uri.path,
+    queryParameters: tab == null ? null : {detailTabParameter: tab.id},
+  );
   await Clipboard.setData(
-    ClipboardData(text: shareLink(appBaseHref(), location).toString()),
+    ClipboardData(
+      text: shareLink(appBaseHref(), location.toString()).toString(),
+    ),
   );
   if (!context.mounted) return;
   context.showSuccessSnackBar(context.l10n.snackbar_link_copied);
