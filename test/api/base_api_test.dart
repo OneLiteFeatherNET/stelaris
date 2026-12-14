@@ -6,7 +6,8 @@ import 'package:stelaris_models/stelaris_models.dart';
 import '../support/recording_http_client_adapter.dart';
 import '../test_model.dart';
 
-class ProjectScopedTestModel with DataModel, ProjectContent {
+class ProjectScopedTestModel
+    with DataModel, ProjectContent<ProjectScopedTestModel> {
   final int internalId;
   final String name;
   @override
@@ -29,6 +30,18 @@ class ProjectScopedTestModel with DataModel, ProjectContent {
 
   @override
   DateTime? get modificationDate => null;
+
+  @override
+  ProjectScopedTestModel withProjectId(String projectId) =>
+      ProjectScopedTestModel(
+        internalId: internalId,
+        name: name,
+        projectId: projectId,
+      );
+
+  /// Keeps no notes, so there is nothing to write.
+  @override
+  ProjectScopedTestModel withComment(String? comment) => this;
 
   factory ProjectScopedTestModel.fromJson(dynamic json) {
     if (json is! Map<String, dynamic>) {
