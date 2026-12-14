@@ -12,7 +12,6 @@ import 'package:stelaris/feature/model/model_page.dart';
 import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/feature/model/model_copy.dart';
-import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris/api/state/actions/model_actions.dart';
 import 'package:stelaris/api/state/actions/paginated_loading.dart';
 import 'package:stelaris/api/state/model_kinds.dart';
@@ -64,8 +63,7 @@ class AdvancementPage extends StatelessWidget {
             vm.projectKey,
           ),
           onModelTap: (model) {
-            context.dispatch(SelectModelAction(advancementKind, model));
-            context.goToPage(detailLocation(NavigationEntry.advancements.route));
+            context.openModelDetail(advancementKind, model);
           },
           onRefresh: () => context.dispatchListLoad(
             () => RefreshListAction(advancementKind),

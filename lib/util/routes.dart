@@ -24,6 +24,10 @@ import 'package:stelaris/feature/item/item_page.dart' deferred as item_page;
 import 'package:stelaris/feature/advancement/advancement_page.dart'
     deferred as advancement_page;
 import 'package:stelaris/feature/sound/sound_page.dart' deferred as sound_page;
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
+import 'package:stelaris/feature/model/detail_tabs.dart';
+import 'package:stelaris/feature/model/model_gate.dart';
 import 'package:stelaris/feature/asset/models/models_page.dart'
     deferred as models_page;
 import 'package:stelaris/feature/asset/textures/textures_page.dart'
@@ -140,70 +144,6 @@ String? projectSelectionRedirect(BuildContext context, GoRouterState state) {
   return null;
 }
 
-/// The redirect of [entry]'s detail route: back to [entry]'s overview of the
-/// same project when [isSelected] finds nothing selected. That is reachable
-/// by a direct URL visit or a page reload, since a detail route relies
-/// entirely on the already-dispatched Redux selection rather than a route
-/// parameter.
-String? Function(BuildContext, GoRouterState) detailRedirect(
-  NavigationEntry entry,
-  bool Function(AppState state) isSelected,
-) => (context, state) {
-  try {
-    final appState = StoreProvider.state<AppState>(context);
-    final isAtDetail =
-        pagePath(state.matchedLocation) == '${entry.route}/detail';
-
-    if (isAtDetail && !isSelected(appState)) {
-      return projectLocation(
-        entry.route,
-        state.pathParameters[projectIdParameter],
-      );
-    }
-  } on StoreException catch (_) {}
-  return null;
-};
-
-final advancementDetailRedirect = detailRedirect(
-  NavigationEntry.advancements,
-  (state) => state.selectedAdvancement != null,
-);
-
-final attributeDetailRedirect = detailRedirect(
-  NavigationEntry.attributes,
-  (state) => state.selectedAttribute != null,
-);
-
-final blockStateDetailRedirect = detailRedirect(
-  NavigationEntry.blockstates,
-  (state) => state.selectedBlockState != null,
-);
-
-final fontDetailRedirect = detailRedirect(
-  NavigationEntry.font,
-  (state) => state.selectedFont != null,
-);
-
-final soundDetailRedirect = detailRedirect(
-  NavigationEntry.sound,
-  (state) => state.selectedSoundEvent != null,
-);
-
-final expressionDetailRedirect = detailRedirect(
-  NavigationEntry.expression,
-  (state) => state.selectedExpression != null,
-);
-
-final expressionFunctionDetailRedirect = detailRedirect(
-  NavigationEntry.function,
-  (state) => state.selectedExpressionFunction != null,
-);
-
-final itemDetailRedirect = detailRedirect(
-  NavigationEntry.items,
-  (state) => state.selectedItem != null,
-);
-
 /// The transition used when navigating from a model grid page to its
 /// detail route and back: the detail page slides in from the right (and
 /// back out on pop) with a matching fade, while the grid underneath stays
@@ -246,11 +186,11 @@ CustomTransitionPage<void> _fadePage(GoRouterState state, Widget child) {
   );
 }
 
-/// The detail page below a list: shown only while [redirect] finds its model
-/// selected, it asks before unsaved edits are left behind and slides in over
-/// the list.
+/// The detail page below a list, of a model of [kind] its location names by
+/// id: shown once that model is selected (see [ModelGate]), it asks before
+/// unsaved edits are left behind and slides in over the list.
 typedef DetailPage = ({
-  GoRouterRedirect redirect,
+  ModelKind kind,
   LibraryLoader loader,
   DeferredWidgetBuilder builder,
 });
@@ -273,13 +213,20 @@ GoRoute _pageRoute(
     routes: [
       if (detail != null)
         GoRoute(
-          path: 'detail',
-          redirect: detail.redirect,
+          path: ':$modelIdParameter',
           onExit: detailExitGuard,
           pageBuilder: (context, state) => CustomTransitionPage<void>(
-            child: DeferredWidget(
-              loader: detail.loader,
-              builder: detail.builder,
+            child: ModelGate(
+              kind: detail.kind,
+              id: state.pathParameters[modelIdParameter]!,
+              listLocation: projectLocation(
+                destination.route,
+                state.pathParameters[projectIdParameter],
+              ),
+              child: DeferredWidget(
+                loader: detail.loader,
+                builder: detail.builder,
+              ),
             ),
             key: state.pageKey,
             transitionsBuilder: buildDetailSlideTransition,
@@ -347,7 +294,7 @@ final GoRouter router = GoRouter(
           loader: attribute_page.loadLibrary,
           builder: (_, _) => attribute_page.AttributePage(),
           detail: (
-            redirect: attributeDetailRedirect,
+            kind: attributeKind,
             loader: attribute_detail_page.loadLibrary,
             builder: () => attribute_detail_page.AttributeDetailPage(),
           ),
@@ -357,7 +304,7 @@ final GoRouter router = GoRouter(
           loader: item_page.loadLibrary,
           builder: (_, _) => item_page.ItemPage(),
           detail: (
-            redirect: itemDetailRedirect,
+            kind: itemKind,
             loader: item_detail_page.loadLibrary,
             builder: () => item_detail_page.ItemDetailPage(),
           ),
@@ -367,7 +314,7 @@ final GoRouter router = GoRouter(
           loader: advancement_page.loadLibrary,
           builder: (_, _) => advancement_page.AdvancementPage(),
           detail: (
-            redirect: advancementDetailRedirect,
+            kind: advancementKind,
             loader: advancement_detail_page.loadLibrary,
             builder: () => advancement_detail_page.AdvancementDetailPage(),
           ),
@@ -377,7 +324,7 @@ final GoRouter router = GoRouter(
           loader: font_page.loadLibrary,
           builder: (_, _) => font_page.FontPage(),
           detail: (
-            redirect: fontDetailRedirect,
+            kind: fontKind,
             loader: font_detail_page.loadLibrary,
             builder: () => font_detail_page.FontDetailPage(),
           ),
@@ -387,7 +334,7 @@ final GoRouter router = GoRouter(
           loader: sound_page.loadLibrary,
           builder: (_, _) => sound_page.SoundPage(),
           detail: (
-            redirect: soundDetailRedirect,
+            kind: soundKind,
             loader: sound_detail_page.loadLibrary,
             builder: () => sound_detail_page.SoundDetailPage(),
           ),
@@ -397,7 +344,7 @@ final GoRouter router = GoRouter(
           loader: block_state_page.loadLibrary,
           builder: (_, _) => block_state_page.BlockStatePage(),
           detail: (
-            redirect: blockStateDetailRedirect,
+            kind: blockStateKind,
             loader: block_state_detail_page.loadLibrary,
             builder: () => block_state_detail_page.BlockStateDetailPage(),
           ),
@@ -426,7 +373,7 @@ final GoRouter router = GoRouter(
           loader: expression_page.loadLibrary,
           builder: (_, _) => expression_page.ExpressionPage(),
           detail: (
-            redirect: expressionDetailRedirect,
+            kind: expressionKind,
             loader: expression_detail_page.loadLibrary,
             builder: () => expression_detail_page.ExpressionDetailPage(),
           ),
@@ -441,7 +388,7 @@ final GoRouter router = GoRouter(
           loader: expression_function_page.loadLibrary,
           builder: (_, _) => expression_function_page.ExpressionFunctionPage(),
           detail: (
-            redirect: expressionFunctionDetailRedirect,
+            kind: expressionFunctionKind,
             loader: expression_function_detail_page.loadLibrary,
             builder: () =>
                 expression_function_detail_page.ExpressionFunctionDetailPage(),

@@ -143,7 +143,7 @@ class AuthSession implements TokenSource {
   /// not when somebody has signed in - the page is gone by then.
   ///
   /// [returnTo] is the app route to come back to, as go_router writes it
-  /// (`/items/detail`). Absent, the app's entry point. Resolving it here rather
+  /// (`/items/<id>`). Absent, the app's entry point. Resolving it here rather
   /// than at the call site keeps the sub path arithmetic in one place.
   Future<void> signIn({String? returnTo}) async {
     final OidcUserManager? manager = _manager;

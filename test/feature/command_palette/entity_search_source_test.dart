@@ -57,7 +57,10 @@ Future<(Store<AppState>, GoRouter)> _pump(
         path: '$projectRoutePattern/items',
         builder: (_, _) => const Text('Item List'),
         routes: [
-          GoRoute(path: 'detail', builder: (_, _) => const Text('Item Detail')),
+          GoRoute(
+            path: ':modelId',
+            builder: (_, _) => const Text('Item Detail'),
+          ),
         ],
       ),
     ],
@@ -97,7 +100,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(store.state.selectedItem?.uiName, 'Obsidian Blade');
-    expect(pagePath(router.state.matchedLocation), '/items/detail');
+    expect(pagePath(router.state.matchedLocation), '/items/x9');
   });
 
   testWidgets('a hit that is already listed is listed once', (tester) async {

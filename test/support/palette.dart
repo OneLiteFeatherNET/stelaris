@@ -32,7 +32,7 @@ List<RouteBase> palettePages({String prefix = ''}) => [
     path: '$prefix/items',
     builder: (_, _) => const Text('items page'),
     routes: [
-      GoRoute(path: 'detail', builder: (_, _) => const Text('item detail')),
+      GoRoute(path: ':modelId', builder: (_, _) => const Text('item detail')),
     ],
   ),
   GoRoute(
@@ -40,7 +40,7 @@ List<RouteBase> palettePages({String prefix = ''}) => [
     builder: (_, _) => const Text('attributes page'),
     routes: [
       GoRoute(
-        path: 'detail',
+        path: ':modelId',
         builder: (_, _) => const Text('attribute detail'),
       ),
     ],

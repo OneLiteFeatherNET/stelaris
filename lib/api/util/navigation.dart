@@ -160,7 +160,7 @@ const Set<NavigationEntry> runtimeEntries = {
 };
 
 /// The one of [destinations] that [location] belongs to - its own route or
-/// one nested below it (e.g. `/items/detail`) - or null when none is.
+/// one nested below it (e.g. `/items/<id>`) - or null when none is.
 T? destinationForLocation<T extends SidebarDestination>(
   Iterable<T> destinations,
   String location,

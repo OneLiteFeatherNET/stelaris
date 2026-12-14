@@ -10,7 +10,6 @@ import 'package:stelaris/feature/model/model_notes.dart';
 import 'package:stelaris/feature/model/model_page.dart';
 import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
-import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 import 'package:stelaris/api/state/actions/model_actions.dart';
 import 'package:stelaris/api/state/actions/paginated_loading.dart';
@@ -54,8 +53,7 @@ class ExpressionPage extends StatelessWidget {
             vm.projectKey,
           ),
           onModelTap: (model) {
-            context.dispatch(SelectModelAction(expressionKind, model));
-            context.goToPage(detailLocation(NavigationEntry.expression.route));
+            context.openModelDetail(expressionKind, model);
           },
           onRefresh: () =>
               context.dispatchListLoad(() => RefreshListAction(expressionKind)),

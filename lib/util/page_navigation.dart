@@ -24,7 +24,7 @@ String? projectIdOf(String location) =>
     _belowProject.firstMatch(location)?.group(1);
 
 /// [location] the way the pages tell each other apart: by their own route,
-/// such as `/items/detail`, whatever project they belong to.
+/// such as `/items/<id>`, whatever project they belong to.
 ///
 /// Every page reads its location through here and [PageNavigation], so they
 /// need not know that their URL starts with the project.
@@ -36,7 +36,7 @@ String pagePath(String location) {
   return match.group(2) ?? '/';
 }
 
-/// Where the page at [path] - a route such as `/items/detail`, with its query
+/// Where the page at [path] - a route such as `/items/<id>`, with its query
 /// if it has one - lives for the project with [projectId]. Without a project
 /// it is [path] as it is, which the router's guard sends on to the project
 /// list.
