@@ -141,7 +141,7 @@ final StelarisCommand _copyLink = StelarisCommand(
 
 /// "Delete this item…" on an item's detail page: the page's own delete, with
 /// the same confirmation and the way back to the list.
-StelarisCommand _deleteThis<E extends DataModel>(
+StelarisCommand _deleteThis<E extends ProjectContent<E>>(
   DeleteSpec<E> spec,
   String Function(AppLocalizations l10n) title,
 ) {
