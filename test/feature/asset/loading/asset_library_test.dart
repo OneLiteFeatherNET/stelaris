@@ -475,4 +475,35 @@ void main() {
       );
     });
   });
+
+  group('contentOf', () {
+    final texture = AssetModel.fromJson(
+      _asset(id: 't-ruby', key: 'vulpes:item/ruby', kind: 'TEXTURE'),
+    );
+    _FakeBackend backendWithTexture() =>
+        _FakeBackend(assets: const [], contents: {'t-ruby': _bytesOfTexture});
+
+    test('keeps a content while the same project is read', () async {
+      final backend = backendWithTexture();
+      final library = _library(backend);
+
+      await library.contentOf(_projectId, texture);
+      await library.contentOf(_projectId, texture);
+
+      expect(backend.requestsTo('/content'), 1);
+    });
+
+    test('drops the contents once another project is read', () async {
+      final backend = backendWithTexture();
+      final library = _library(backend);
+
+      await library.contentOf(_projectId, texture);
+      await library.contentOf('p-2', texture);
+      await library.contentOf(_projectId, texture);
+
+      // The cache holds one project at a time, so opening one project after
+      // another does not keep the contents of every one of them.
+      expect(backend.requestsTo('/content'), 3);
+    });
+  });
 }
