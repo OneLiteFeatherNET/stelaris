@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:async_redux/async_redux.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
