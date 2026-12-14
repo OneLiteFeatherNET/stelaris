@@ -1,167 +1,83 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:stelaris/api/api_service.dart';
-import 'package:stelaris_models/stelaris_models.dart';
-import 'package:stelaris/api/state/app_state.dart';
-import 'package:stelaris/api/state/actions/unsaved_actions.dart';
-import 'package:stelaris/api/util/navigation.dart';
-import 'package:stelaris/api/state/actions/copy_model_action.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
 import 'package:stelaris/api/state/actions/paginated_loading.dart';
+import 'package:stelaris/api/state/app_state.dart';
+import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/util/copy_model_result.dart';
+import 'package:stelaris_models/stelaris_models.dart';
 
-class SelectedItemAction extends ReduxAction<AppState> {
-  final ItemModel model;
-
-  SelectedItemAction(this.model);
-
-  @override
-  AppState reduce() {
-    return state
-        .copyWith(selectedItem: model, selectedItemComponents: const [])
-        .clearUnsavedChanges(NavigationEntry.items);
-  }
-}
-
-class RemoveSelectItemAction extends ReduxAction<AppState> {
-  RemoveSelectItemAction();
-
-  @override
-  AppState? reduce() {
-    if (state.selectedItem == null) return null;
-    return state
-        .copyWith(selectedItem: null, selectedItemComponents: const [])
-        .clearUnsavedChanges(NavigationEntry.items);
-  }
-}
-
-class UpdateItemAction extends ReduxAction<AppState> {
-  final ItemModel newEntry;
-
-  UpdateItemAction(this.newEntry);
-
-  @override
-  Future<AppState?> reduce() async {
-    return state.copyWith(
-      selectedItem: newEntry,
-      unsavedChanges: NavigationEntry.items,
-    );
-  }
-}
-
-final _modelList = ModelList<ItemModel>(
+final _items = ModelKind<ItemModel>(
   of: (state) => state.items,
   withList: (state, list) => state.copyWith(items: list),
   api: () => ApiService().itemApi,
+  selectedOf: (state) => state.selectedItem,
+  withSelected: (state, model) => state.copyWith(selectedItem: model),
+  entry: NavigationEntry.items,
+  resetSelectionState: (state) =>
+      state.copyWith(selectedItemComponents: const []),
+  keepLoaded: (saved, local) =>
+      saved.copyWith(lore: local.lore, enchantments: local.enchantments),
 );
+
+/// Selects [model] for its detail page and drops the item section's
+/// pending edits.
+class SelectedItemAction extends SelectModelAction<ItemModel> {
+  SelectedItemAction(ItemModel model) : super(_items, model);
+}
+
+/// Clears the selection when the detail page is left.
+class RemoveSelectItemAction extends RemoveSelectModelAction<ItemModel> {
+  RemoveSelectItemAction() : super(_items);
+}
+
+/// Stages [newEntry] as the selection. The header's save sends it to the
+/// backend through [ItemDatabaseUpdate].
+class UpdateItemAction extends UpdateModelAction<ItemModel> {
+  UpdateItemAction(ItemModel newEntry) : super(_items, newEntry);
+}
 
 /// Refetches the first page of the items and replaces what was loaded.
 class RefreshItemAction extends RefreshListAction<ItemModel> {
-  RefreshItemAction() : super(_modelList);
+  RefreshItemAction() : super(_items);
 }
 
 /// Loads the first page of the items when none is loaded.
 class InitItemAction extends InitListAction<ItemModel> {
-  InitItemAction() : super(_modelList);
+  InitItemAction() : super(_items);
 }
 
 /// Appends the next page of the items. While it loads,
 /// `isWaiting(LoadMoreItemsAction)` is true.
 class LoadMoreItemsAction extends LoadMoreListAction<ItemModel> {
-  LoadMoreItemsAction() : super(_modelList);
+  LoadMoreItemsAction() : super(_items);
 }
 
-class ItemAddAction extends ReduxAction<AppState> with NonReentrant {
-  final ItemModel _model;
-
-  ItemAddAction(this._model);
-
-  @override
-  Future<AppState?> reduce() async {
-    final toAdd = _model.projectId == null && state.selectedProject != null
-        ? _model.copyWith(projectId: state.selectedProject!.id)
-        : _model;
-    final ItemModel added = await ApiService().itemApi.add(toAdd);
-    return state.copyWith(
-      items: state.items.adding(added),
-      selectedItem: added,
-    );
-  }
+/// Creates [model] in the backend and selects it.
+class ItemAddAction extends AddModelAction<ItemModel> {
+  ItemAddAction(ItemModel model) : super(_items, model);
 }
 
-/// Copies [source] as described by [result]. The copy joins the list only
-/// when it landed in the open project; the selection is left alone.
-class ItemCopyAction extends ReduxAction<AppState>
-    with NonReentrant, CopyModelAction {
-  final ItemModel source;
-  @override
-  final CopyModelResult result;
-
-  ItemCopyAction(this.source, this.result);
-
-  @override
-  Future<AppState?> reduce() async {
-    final ItemModel copied = await ApiService().itemApi.copy(
-      source.copyWith(projectId: sourceProjectId(source.projectId)),
-      targetProjectId: result.targetProjectId,
-      targetName: result.name,
-      targetKey: result.key,
-      relations: result.relations,
-    );
-    if (!copiesIntoOpenProject) return null;
-    return state.copyWith(
-      items: state.items.adding(
-        copied.copyWith(projectId: result.targetProjectId),
-      ),
-    );
-  }
+/// Copies [source] as described by [result].
+class ItemCopyAction extends CopyModelsAction<ItemModel> {
+  ItemCopyAction(ItemModel source, CopyModelResult result)
+    : super(_items, source, result);
 }
 
-class ItemRemoveAction extends ReduxAction<AppState> {
-  final ItemModel model;
-
-  ItemRemoveAction(this.model);
-
-  @override
-  Future<AppState?> reduce() async {
-    final ItemModel removedEntry = await ApiService().itemApi.remove(model);
-    // The selection stays: when deleting from the detail page, that page is
-    // still mounted during its exit transition and reads it. The page's
-    // onDispose clears it.
-    return state.copyWith(
-      items: state.items.removingWhere(
-        (element) => element.id == removedEntry.id,
-      ),
-    );
-  }
+/// Deletes [model] in the backend and drops it from the list.
+class ItemRemoveAction extends RemoveModelAction<ItemModel> {
+  ItemRemoveAction(ItemModel model) : super(_items, model);
 }
 
-class ItemDatabaseUpdate extends ReduxAction<AppState> with Throttle {
-  ItemDatabaseUpdate();
+/// Saves the selection in the backend.
+class ItemDatabaseUpdate extends ModelDatabaseUpdate<ItemModel> {
+  ItemDatabaseUpdate() : super(_items);
+}
 
-  @override
-  Future<AppState?> reduce() async {
-    if (state.selectedItem == null) return null;
-    final ItemModel selected = state.selectedItem!;
-    final ItemModel response = await ApiService().itemApi.update(selected);
-    // The update response only carries the form fields — the backend never
-    // returns relationships, they have their own endpoints. The list gets
-    // the response as is (like a fresh list fetch); the selection keeps the
-    // loaded relationships, read after the await so changes made meanwhile
-    // aren't lost.
-    final current = state.selectedItem ?? selected;
-    final dbModel = response.copyWith(
-      lore: current.lore,
-      enchantments: current.enchantments,
-    );
-    return state
-        .copyWith(
-          items: state.items.replacingWhere(
-            (item) => item.id == response.id,
-            response,
-          ),
-          selectedItem: dbModel,
-        )
-        .clearUnsavedChanges(NavigationEntry.items);
-  }
+/// Saves new [notes] for [model] straight from the overview.
+class ItemNotesUpdateAction extends ModelNotesUpdateAction<ItemModel> {
+  ItemNotesUpdateAction(ItemModel model, String? notes)
+    : super(_items, model, notes);
 }
 
 /// Saves [group] as the selected item's enchantment group right away, like
@@ -194,35 +110,6 @@ class ItemGroupUpdateAction extends ReduxAction<AppState> with NonReentrant {
               enchantments: ItemModel.defaultEnchantments,
             )
           : current,
-    );
-  }
-}
-
-/// Saves new [notes] for [model] straight from the overview, without going
-/// through the selection and its unsaved-changes flow. The list entry is
-/// replaced with the server's response. A selection of the same model only
-/// gets the new notes — its other fields may hold unsaved edits, and a
-/// later Save must not send the old notes back.
-class ItemNotesUpdateAction extends ReduxAction<AppState> with NonReentrant {
-  final ItemModel model;
-  final String? notes;
-
-  ItemNotesUpdateAction(this.model, this.notes);
-
-  @override
-  Future<AppState?> reduce() async {
-    final ItemModel response = await ApiService().itemApi.update(
-      model.copyWith(comment: notes),
-    );
-    final selected = state.selectedItem;
-    return state.copyWith(
-      items: state.items.replacingWhere(
-        (item) => item.id == response.id,
-        response,
-      ),
-      selectedItem: selected?.id == response.id
-          ? selected!.copyWith(comment: response.comment)
-          : selected,
     );
   }
 }
