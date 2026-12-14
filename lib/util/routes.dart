@@ -91,7 +91,9 @@ String? authRedirect(BuildContext context, GoRouterState state) {
   return Uri(
     path: signInRoute,
     queryParameters: <String, String>{
-      signInFromParameter: state.matchedLocation,
+      // The whole location, query included: a shared link's ?tab= has to
+      // survive signing in as well.
+      signInFromParameter: state.uri.toString(),
     },
   ).toString();
 }
