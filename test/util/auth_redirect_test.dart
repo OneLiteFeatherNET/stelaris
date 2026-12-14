@@ -97,6 +97,15 @@ void main() {
       expect(find.text('sign in from /items/detail'), findsOneWidget);
     });
 
+    testWidgets('a deep link keeps its query on the way to sign in', (
+      tester,
+    ) async {
+      await pumpAt(tester, '/items/detail?tab=lore');
+      await tester.pumpAndSettle();
+
+      expect(find.text('sign in from /items/detail?tab=lore'), findsOneWidget);
+    });
+
     testWidgets('the sign-in route itself is not redirected', (tester) async {
       await pumpAt(tester, signInRoute);
       await tester.pumpAndSettle();
