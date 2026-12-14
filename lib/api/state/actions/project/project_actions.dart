@@ -87,6 +87,34 @@ class SelectProjectAction extends ReduxAction<AppState> {
   }
 }
 
+/// Selects the project with [projectId], as a route below that project needs
+/// before it can show anything of it.
+///
+/// Does nothing when it is selected already, takes it from the known
+/// projects when it is there, and only fetches it otherwise.
+///
+/// A fetch can end after something else selected the project - a route
+/// below it can ask for it twice at once - and selecting it again would drop
+/// what was opened in it meanwhile, so the check is repeated after it.
+class EnsureProjectSelectedAction extends ReduxAction<AppState> {
+  final String projectId;
+
+  EnsureProjectSelectedAction(this.projectId);
+
+  bool get _isSelected => state.selectedProject?.id == projectId;
+
+  @override
+  Future<AppState?> reduce() async {
+    if (_isSelected) return null;
+    final Project project =
+        state.projects.where((p) => p.id == projectId).firstOrNull ??
+        await ApiService().projectApi.getById(projectId);
+    if (_isSelected) return null;
+    dispatch(SelectProjectAction(project));
+    return null;
+  }
+}
+
 /// Action to fetch projects from the backend API.
 class InitProjectAction extends ReduxAction<AppState> {
   final int page;
