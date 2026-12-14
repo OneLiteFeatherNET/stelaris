@@ -9,6 +9,8 @@ import 'package:stelaris/feature/blockstate/block_state_rules.dart';
 import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// Opens the dialog that creates a blockstate. Resolves to whether one was
 /// created.
@@ -83,7 +85,8 @@ class _BlockStateCreateDialogState extends State<BlockStateCreateDialog> {
     // A second tap while it adds is dropped: the action is NonReentrant.
     if (!_complete || block == null) return;
     final (:ok, :error) = await context.dispatchAndCatch(
-      BlockStateAddAction(
+      AddModelAction(
+        blockStateKind,
         BlockStateModel(
           uiName: _name.text.trim(),
           key: block.key,
@@ -132,7 +135,7 @@ class _BlockStateCreateDialogState extends State<BlockStateCreateDialog> {
     return FormDialog(
       title: l10n.blockstate_create_title,
       actionLabel: l10n.button_add,
-      busy: context.isWaiting(BlockStateAddAction),
+      busy: context.isWaiting(AddModelAction<BlockStateModel>),
       onSubmit: _complete ? _create : null,
       content: Column(
         mainAxisSize: MainAxisSize.min,

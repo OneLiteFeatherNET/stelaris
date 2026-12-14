@@ -1,71 +1,8 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:stelaris/api/api_service.dart';
-import 'package:stelaris/api/state/actions/model_actions.dart';
-import 'package:stelaris/api/state/model_kinds.dart';
 import 'package:stelaris/api/state/actions/paginated_loading.dart';
 import 'package:stelaris/api/state/app_state.dart';
-import 'package:stelaris/util/copy_model_result.dart';
 import 'package:stelaris_models/stelaris_models.dart';
-
-/// Selects [model] for its detail page and drops the item section's
-/// pending edits.
-class SelectedItemAction extends SelectModelAction<ItemModel> {
-  SelectedItemAction(ItemModel model) : super(itemKind, model);
-}
-
-/// Clears the selection when the detail page is left.
-class RemoveSelectItemAction extends RemoveSelectModelAction<ItemModel> {
-  RemoveSelectItemAction() : super(itemKind);
-}
-
-/// Stages [newEntry] as the selection. The header's save sends it to the
-/// backend through [ItemDatabaseUpdate].
-class UpdateItemAction extends UpdateModelAction<ItemModel> {
-  UpdateItemAction(ItemModel newEntry) : super(itemKind, newEntry);
-}
-
-/// Refetches the first page of the items and replaces what was loaded.
-class RefreshItemAction extends RefreshListAction<ItemModel> {
-  RefreshItemAction() : super(itemKind);
-}
-
-/// Loads the first page of the items when none is loaded.
-class InitItemAction extends InitListAction<ItemModel> {
-  InitItemAction() : super(itemKind);
-}
-
-/// Appends the next page of the items. While it loads,
-/// `isWaiting(LoadMoreItemsAction)` is true.
-class LoadMoreItemsAction extends LoadMoreListAction<ItemModel> {
-  LoadMoreItemsAction() : super(itemKind);
-}
-
-/// Creates [model] in the backend and selects it.
-class ItemAddAction extends AddModelAction<ItemModel> {
-  ItemAddAction(ItemModel model) : super(itemKind, model);
-}
-
-/// Copies [source] as described by [result].
-class ItemCopyAction extends CopyModelsAction<ItemModel> {
-  ItemCopyAction(ItemModel source, CopyModelResult result)
-    : super(itemKind, source, result);
-}
-
-/// Deletes [model] in the backend and drops it from the list.
-class ItemRemoveAction extends RemoveModelAction<ItemModel> {
-  ItemRemoveAction(ItemModel model) : super(itemKind, model);
-}
-
-/// Saves the selection in the backend.
-class ItemDatabaseUpdate extends ModelDatabaseUpdate<ItemModel> {
-  ItemDatabaseUpdate() : super(itemKind);
-}
-
-/// Saves new [notes] for [model] straight from the overview.
-class ItemNotesUpdateAction extends ModelNotesUpdateAction<ItemModel> {
-  ItemNotesUpdateAction(ItemModel model, String? notes)
-    : super(itemKind, model, notes);
-}
 
 /// Saves [group] as the selected item's enchantment group right away, like
 /// the enchantments it decides. A new group resets the enchantments to an

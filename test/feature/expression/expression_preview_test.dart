@@ -7,13 +7,14 @@ import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/api_service.dart';
-import 'package:stelaris/api/state/actions/expression/expression_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/feature/expression/expression_preview.dart';
 import 'package:stelaris/feature/expression/expression_preview_panel.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/l10n/app_localizations_delegates.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 import '../../support/fake_http_client_adapter.dart';
 import '../../support/pump_until.dart';
@@ -153,7 +154,10 @@ void main() {
 
     await tester.runAsync(
       () async => store.dispatch(
-        UpdateExpressionAction(_double.copyWith(expression: 'a * 4')),
+        UpdateModelAction(
+          expressionKind,
+          _double.copyWith(expression: 'a * 4'),
+        ),
       ),
     );
     await tester.pump();
@@ -261,7 +265,10 @@ void main() {
       for (final formula in ['a * 3', 'a * 4']) {
         await tester.runAsync(
           () async => store.dispatch(
-            UpdateExpressionAction(_double.copyWith(expression: formula)),
+            UpdateModelAction(
+              expressionKind,
+              _double.copyWith(expression: formula),
+            ),
           ),
         );
         await tester.pump();
@@ -386,7 +393,8 @@ void main() {
 
     await tester.runAsync(
       () async => store.dispatch(
-        UpdateExpressionAction(
+        UpdateModelAction(
+          expressionKind,
           _double.copyWith(
             variables: const [ExpressionVariable(name: 'a', testValue: '7')],
           ),
@@ -413,7 +421,8 @@ void main() {
 
     await tester.runAsync(
       () async => store.dispatch(
-        UpdateExpressionAction(
+        UpdateModelAction(
+          expressionKind,
           _double.copyWith(
             expression: 'b * 2',
             variables: const [ExpressionVariable(name: 'b', testValue: '3')],

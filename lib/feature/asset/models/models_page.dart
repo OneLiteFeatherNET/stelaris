@@ -5,7 +5,6 @@ import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/api/model/problem_detail.dart';
-import 'package:stelaris/api/state/actions/item_actions.dart';
 import 'package:stelaris/api/state/actions/search_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/feature/asset/asset_kind_label.dart';
@@ -34,6 +33,8 @@ import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris/util/relative_time.dart';
 import 'package:stelaris/util/bytes.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// Shows the models of the selected project as a grid of cards with how many
 /// of their textures are missing, and the selected model's detail in place
@@ -258,7 +259,7 @@ class _ModelsBodyState extends State<_ModelsBody> {
       });
 
   void _openItem(ItemModel item) {
-    context.dispatch(SelectedItemAction(item));
+    context.dispatch(SelectModelAction(itemKind, item));
     context.goToPage(detailLocation(NavigationEntry.items.route));
   }
 

@@ -1,13 +1,11 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:stelaris/api/state/actions/font/font_actions.dart';
-import 'package:stelaris/api/state/actions/item_actions.dart';
-import 'package:stelaris/api/state/actions/advancement_actions.dart';
-import 'package:stelaris/api/state/actions/sound/sound_actions.dart';
 import 'package:stelaris/api/state/actions/unsaved_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 void main() {
   const item = ItemModel(id: 'item-1', uiName: 'Ruby Sword');
@@ -19,43 +17,43 @@ void main() {
   test(
     'selecting is clean, each form update action marks its own section',
     () async {
-      await store.dispatchAndWait(SelectedItemAction(item));
+      await store.dispatchAndWait(SelectModelAction(itemKind, item));
       expect(store.state.unsavedChanges, isNull);
 
       await store.dispatchAndWait(
-        UpdateItemAction(item.copyWith(uiName: 'Emerald Sword')),
+        UpdateModelAction(itemKind, item.copyWith(uiName: 'Emerald Sword')),
       );
       expect(store.state.unsavedChanges, NavigationEntry.items);
 
       await store.dispatchAndWait(
-        UpdateAdvancementAction(const AdvancementModel(uiName: 'n')),
+        UpdateModelAction(advancementKind, const AdvancementModel(uiName: 'n')),
       );
       expect(store.state.unsavedChanges, NavigationEntry.advancements);
 
       await store.dispatchAndWait(
-        UpdateFontAction(const FontModel(uiName: 'f')),
+        UpdateModelAction(fontKind, const FontModel(uiName: 'f')),
       );
       expect(store.state.unsavedChanges, NavigationEntry.font);
 
       await store.dispatchAndWait(
-        UpdateSoundAction(SoundEventModel(uiName: 's')),
+        UpdateModelAction(soundKind, SoundEventModel(uiName: 's')),
       );
       expect(store.state.unsavedChanges, NavigationEntry.sound);
     },
   );
 
   test('removing the selection clears its own section only', () async {
-    await store.dispatchAndWait(SelectedItemAction(item));
-    await store.dispatchAndWait(UpdateItemAction(item));
-    await store.dispatchAndWait(RemoveSelectedFont());
+    await store.dispatchAndWait(SelectModelAction(itemKind, item));
+    await store.dispatchAndWait(UpdateModelAction(itemKind, item));
+    await store.dispatchAndWait(RemoveSelectModelAction(fontKind));
     expect(store.state.unsavedChanges, NavigationEntry.items);
 
-    await store.dispatchAndWait(RemoveSelectItemAction());
+    await store.dispatchAndWait(RemoveSelectModelAction(itemKind));
     expect(store.state.unsavedChanges, isNull);
   });
 
   test('DiscardUnsavedChangesAction clears the flag', () async {
-    await store.dispatchAndWait(UpdateItemAction(item));
+    await store.dispatchAndWait(UpdateModelAction(itemKind, item));
     await store.dispatchAndWait(DiscardUnsavedChangesAction());
     expect(store.state.unsavedChanges, isNull);
   });

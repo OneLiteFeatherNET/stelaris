@@ -1,10 +1,12 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stelaris/api/api_service.dart';
-import 'package:stelaris/api/state/actions/expression/expression_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/actions/paginated_loading.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 import '../../../support/fake_http_client_adapter.dart';
 
@@ -42,7 +44,7 @@ void _respond(Object json) {
 
 void main() {
   test(
-    'InitExpressionAction loads the first page of the open project',
+    'InitListAction<ExpressionModel> loads the first page of the open project',
     () async {
       final store = Store<AppState>(
         initialState: const AppState(selectedProject: project),
@@ -57,44 +59,41 @@ void main() {
         ),
       );
 
-      await store.dispatchAndWait(InitExpressionAction());
+      await store.dispatchAndWait(InitListAction(expressionKind));
 
       expect(store.state.expressions.items.map((e) => e.id), ['e1']);
-      expect(store.isWaiting(LoadMoreExpressionsAction), isFalse);
+      expect(store.isWaiting(LoadMoreListAction<ExpressionModel>), isFalse);
     },
   );
 
-  test(
-    'LoadMoreExpressionsAction loads the next page after the loaded ones',
-    () async {
-      final store = Store<AppState>(
-        initialState: AppState(
-          selectedProject: project,
-          expressions: _list(
-            [const ExpressionModel(uiName: 'Damage', id: 'e1')],
-            totalPages: 2,
-            pageSize: 1,
-          ),
-        ),
-      );
-      _respond(
-        _page(
-          [
-            {'id': 'e2', 'uiName': 'Healing'},
-          ],
-          currentPage: 2,
+  test('LoadMoreListAction<ExpressionModel> loads the next page after the loaded ones', () async {
+    final store = Store<AppState>(
+      initialState: AppState(
+        selectedProject: project,
+        expressions: _list(
+          [const ExpressionModel(uiName: 'Damage', id: 'e1')],
           totalPages: 2,
+          pageSize: 1,
         ),
-      );
+      ),
+    );
+    _respond(
+      _page(
+        [
+          {'id': 'e2', 'uiName': 'Healing'},
+        ],
+        currentPage: 2,
+        totalPages: 2,
+      ),
+    );
 
-      await store.dispatchAndWait(LoadMoreExpressionsAction());
+    await store.dispatchAndWait(LoadMoreListAction(expressionKind));
 
-      expect(store.state.expressions.items.map((e) => e.id), ['e1', 'e2']);
-      expect(store.isWaiting(LoadMoreExpressionsAction), isFalse);
-    },
-  );
+    expect(store.state.expressions.items.map((e) => e.id), ['e1', 'e2']);
+    expect(store.isWaiting(LoadMoreListAction<ExpressionModel>), isFalse);
+  });
 
-  test('ExpressionAddAction adds the new expression to the open project and selects it', () async {
+  test('AddModelAction<ExpressionModel> adds the new expression to the open project and selects it', () async {
     final store = Store<AppState>(
       initialState: const AppState(selectedProject: project),
     );
@@ -110,7 +109,8 @@ void main() {
         });
 
     await store.dispatchAndWait(
-      ExpressionAddAction(
+      AddModelAction(
+        expressionKind,
         const ExpressionModel(uiName: 'Damage', expression: ''),
       ),
     );
@@ -120,41 +120,34 @@ void main() {
     expect(store.state.selectedExpression?.id, 'e3');
   });
 
-  test(
-    'ExpressionDatabaseUpdate saves the selection and replaces its list entry',
-    () async {
-      const listed = ExpressionModel(
-        uiName: 'Damage',
-        id: 'e1',
-        expression: '1',
-      );
-      final store = Store<AppState>(
-        initialState: AppState(
-          expressions: _list([listed]),
-          selectedExpression: listed.copyWith(expression: 'base * 2'),
-          unsavedChanges: NavigationEntry.expression,
-        ),
-      );
-      _respond({
-        'id': 'e1',
-        'uiName': 'Damage',
-        'expression': 'base * 2',
-        'variables': [
-          {'name': 'base', 'type': 'NUMBER', 'testValue': '4'},
-        ],
-      });
+  test('ModelDatabaseUpdate<ExpressionModel> saves the selection and replaces its list entry', () async {
+    const listed = ExpressionModel(uiName: 'Damage', id: 'e1', expression: '1');
+    final store = Store<AppState>(
+      initialState: AppState(
+        expressions: _list([listed]),
+        selectedExpression: listed.copyWith(expression: 'base * 2'),
+        unsavedChanges: NavigationEntry.expression,
+      ),
+    );
+    _respond({
+      'id': 'e1',
+      'uiName': 'Damage',
+      'expression': 'base * 2',
+      'variables': [
+        {'name': 'base', 'type': 'NUMBER', 'testValue': '4'},
+      ],
+    });
 
-      await store.dispatchAndWait(ExpressionDatabaseUpdate());
+    await store.dispatchAndWait(ModelDatabaseUpdate(expressionKind));
 
-      final saved = store.state.expressions.items.single;
-      expect(saved.expression, 'base * 2');
-      expect(saved.variables.single.name, 'base');
-      expect(store.state.selectedExpression, saved);
-      expect(store.state.unsavedChanges, isNull);
-    },
-  );
+    final saved = store.state.expressions.items.single;
+    expect(saved.expression, 'base * 2');
+    expect(saved.variables.single.name, 'base');
+    expect(store.state.selectedExpression, saved);
+    expect(store.state.unsavedChanges, isNull);
+  });
 
-  test('ExpressionRemoveAction removes the entry and keeps the selection for the exit transition', () async {
+  test('RemoveModelAction<ExpressionModel> removes the entry and keeps the selection for the exit transition', () async {
     const existing = ExpressionModel(uiName: 'Damage', id: 'e1');
     final store = Store<AppState>(
       initialState: AppState(
@@ -167,13 +160,13 @@ void main() {
     );
     _respond({'id': 'e1', 'uiName': 'Damage'});
 
-    await store.dispatchAndWait(ExpressionRemoveAction(existing));
+    await store.dispatchAndWait(RemoveModelAction(expressionKind, existing));
 
     expect(store.state.expressions.items.map((e) => e.id), ['e2']);
     expect(store.state.selectedExpression, existing);
   });
 
-  test('ExpressionNotesUpdateAction saves the notes and only patches them into a selection of the same expression', () async {
+  test('ModelNotesUpdateAction<ExpressionModel> saves the notes and only patches them into a selection of the same expression', () async {
     const listed = ExpressionModel(uiName: 'Damage', id: 'e1');
     // The selection carries an unsaved rename that must survive.
     final store = Store<AppState>(
@@ -185,7 +178,7 @@ void main() {
     _respond({'id': 'e1', 'uiName': 'Damage', 'comment': 'Boss room'});
 
     await store.dispatchAndWait(
-      ExpressionNotesUpdateAction(listed, 'Boss room'),
+      ModelNotesUpdateAction(expressionKind, listed, 'Boss room'),
     );
 
     expect(store.state.expressions.items.single.comment, 'Boss room');

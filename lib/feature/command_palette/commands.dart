@@ -1,15 +1,7 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:stelaris/api/state/actions/attribute_actions.dart';
-import 'package:stelaris/api/state/actions/block_state_actions.dart';
 import 'package:stelaris/api/state/actions/build/build_actions.dart';
-import 'package:stelaris/api/state/actions/font/font_actions.dart';
-import 'package:stelaris/api/state/actions/item_actions.dart';
-import 'package:stelaris/api/state/actions/advancement_actions.dart';
-import 'package:stelaris/api/state/actions/expression/expression_actions.dart';
-import 'package:stelaris/api/state/actions/expression/expression_function_actions.dart';
-import 'package:stelaris/api/state/actions/sound/sound_actions.dart';
 import 'package:stelaris/api/state/actions/theme_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
@@ -25,6 +17,8 @@ import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris/util/stelaris_icons.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/paginated_loading.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// The commands the palette offers.
 ///
@@ -218,14 +212,14 @@ final StelarisCommand _openBuild = StelarisCommand(
 /// The action each list page's refresh button dispatches.
 ReduxAction<AppState> refreshActionFor(NavigationEntry entry) {
   return switch (entry) {
-    NavigationEntry.attributes => RefreshAttributeAction(),
-    NavigationEntry.items => RefreshItemAction(),
-    NavigationEntry.advancements => RefreshAdvancementAction(),
-    NavigationEntry.font => RefreshFontAction(),
-    NavigationEntry.sound => RefreshSoundAction(),
-    NavigationEntry.expression => RefreshExpressionAction(),
-    NavigationEntry.function => RefreshExpressionFunctionAction(),
-    NavigationEntry.blockstates => RefreshBlockStateAction(),
+    NavigationEntry.attributes => RefreshListAction(attributeKind),
+    NavigationEntry.items => RefreshListAction(itemKind),
+    NavigationEntry.advancements => RefreshListAction(advancementKind),
+    NavigationEntry.font => RefreshListAction(fontKind),
+    NavigationEntry.sound => RefreshListAction(soundKind),
+    NavigationEntry.expression => RefreshListAction(expressionKind),
+    NavigationEntry.function => RefreshListAction(expressionFunctionKind),
+    NavigationEntry.blockstates => RefreshListAction(blockStateKind),
   };
 }
 

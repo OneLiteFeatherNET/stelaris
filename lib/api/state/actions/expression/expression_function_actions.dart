@@ -11,39 +11,6 @@ import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
-/// Selects [model] for its detail page. Its unsaved flag and the rejection of
-/// an earlier save go with the previous selection.
-class SelectExpressionFunctionAction
-    extends SelectModelAction<ExpressionFunctionModel> {
-  SelectExpressionFunctionAction(ExpressionFunctionModel model)
-    : super(expressionFunctionKind, model);
-}
-
-/// Clears the selection when the detail page is left.
-class RemoveSelectedExpressionFunction
-    extends RemoveSelectModelAction<ExpressionFunctionModel> {
-  RemoveSelectedExpressionFunction() : super(expressionFunctionKind);
-}
-
-/// Refetches the first page of the functions and replaces what was loaded.
-class RefreshExpressionFunctionAction
-    extends RefreshListAction<ExpressionFunctionModel> {
-  RefreshExpressionFunctionAction() : super(expressionFunctionKind);
-}
-
-/// Loads the first page of the functions when none is loaded.
-class InitExpressionFunctionAction
-    extends InitListAction<ExpressionFunctionModel> {
-  InitExpressionFunctionAction() : super(expressionFunctionKind);
-}
-
-/// Appends the next page of the functions. While it loads,
-/// `isWaiting(LoadMoreExpressionFunctionsAction)` is true.
-class LoadMoreExpressionFunctionsAction
-    extends LoadMoreListAction<ExpressionFunctionModel> {
-  LoadMoreExpressionFunctionsAction() : super(expressionFunctionKind);
-}
-
 /// Deletes [model] in the backend and drops it from the list. The catalog
 /// loses the function, so it is loaded again.
 class ExpressionFunctionRemoveAction
@@ -83,15 +50,6 @@ class UpdateExpressionFunctionAction
 
   @override
   AppState reduce() => super.reduce().copyWith(expressionFunctionProblem: null);
-}
-
-/// Saves new [notes] for [model] straight from the overview.
-class ExpressionFunctionNotesUpdateAction
-    extends ModelNotesUpdateAction<ExpressionFunctionModel> {
-  ExpressionFunctionNotesUpdateAction(
-    ExpressionFunctionModel model,
-    String? notes,
-  ) : super(expressionFunctionKind, model, notes);
 }
 
 /// Saves the selected function. A rejection (HTTP 400) is kept in the state,

@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/api_service.dart';
-import 'package:stelaris/api/state/actions/item_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/feature/base/page_header.dart';
@@ -12,6 +11,8 @@ import 'package:stelaris/feature/model/model_detail_actions.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/l10n/app_localizations_delegates.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 import '../../support/held_http_client_adapter.dart';
 
@@ -124,7 +125,7 @@ void main() {
     );
 
     // As the unsaved changes dialog does, not through the button.
-    store.dispatch(ItemDatabaseUpdate());
+    store.dispatch(ModelDatabaseUpdate(itemKind));
     // A connector hears of the store through a stream, a frame later.
     await tester.pump();
     await tester.pump();
@@ -152,7 +153,9 @@ void main() {
     await pump(tester, const AppState(selectedItem: item));
     expect(notesBadge(tester).isLabelVisible, isFalse);
 
-    store.dispatch(UpdateItemAction(item.copyWith(comment: 'Boss drop')));
+    store.dispatch(
+      UpdateModelAction(itemKind, item.copyWith(comment: 'Boss drop')),
+    );
     await tester.pumpAndSettle();
     expect(notesBadge(tester).isLabelVisible, isTrue);
   });

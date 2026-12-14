@@ -1,6 +1,5 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:stelaris/api/state/actions/sound/sound_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/factory/sound/selected_sound_state.dart';
 import 'package:stelaris/feature/base/edit_card/edit_card_grid.dart';
@@ -14,6 +13,8 @@ import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 import 'package:vulpes_data/sound.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// The sound event's General tab: its key, subtitle, source and minimum
 /// value, each a card that opens a dialog.
@@ -24,7 +25,7 @@ class SoundGeneralPage extends StatelessWidget {
   /// save sends it to the backend.
   static void _stage(BuildContext context, SoundEventModel sound) {
     context
-      ..dispatch(UpdateSoundAction(sound))
+      ..dispatch(UpdateModelAction(soundKind, sound))
       ..dispatch(MarkUnsavedChangesAction(NavigationEntry.sound));
   }
 

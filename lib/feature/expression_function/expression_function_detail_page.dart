@@ -1,7 +1,6 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/state/actions/expression/expression_actions.dart';
-import 'package:stelaris/api/state/actions/expression/expression_function_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/feature/expression/expression_preview_scope.dart';
@@ -15,6 +14,8 @@ import 'package:stelaris/feature/model/model_detail_shell.dart';
 import 'package:stelaris/feature/model/model_detail_tab_bar.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// The detail view reached by tapping a function in [ExpressionFunctionPage].
 ///
@@ -55,8 +56,10 @@ class _ExpressionFunctionDetailPageState
       // The catalog feeds the formula editor on the General tab, and holds
       // the project's functions the formulas may call.
       onInit: (store) => store.dispatch(LoadExpressionCatalogAction()),
-      onDispose: (store) =>
-          store.dispatch(RemoveSelectedExpressionFunction(), notify: false),
+      onDispose: (store) => store.dispatch(
+        RemoveSelectModelAction(expressionFunctionKind),
+        notify: false,
+      ),
       onInitialBuild: (context, store, vm) => startPreviewValues(vm.id),
       onDidChange: (context, store, vm) =>
           syncPreviewValues(vm.id, vm.parameterNames),

@@ -2,12 +2,15 @@ import 'package:async_redux/async_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/api/service/client/sound_client_api.dart';
-import 'package:stelaris/api/state/actions/sound/sound_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/list_actions.dart';
+
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/actions/paginated_loading.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 void main() {
   listActionTests<SoundEventModel>(
@@ -15,18 +18,19 @@ void main() {
         SoundEventModel(uiName: id, id: id, projectId: projectId),
     listOf: (state) => state.soundEvents,
     withList: (state, list) => state.copyWith(soundEvents: list),
-    isLoadingMore: (store) => store.isWaiting(LoadMoreSoundEventsAction),
+    isLoadingMore: (store) =>
+        store.isWaiting(LoadMoreListAction<SoundEventModel>),
     selectedOf: (state) => state.selectedSoundEvent,
     withSelected: (state, model) => state.copyWith(selectedSoundEvent: model),
-    init: InitSoundAction.new,
-    loadMore: LoadMoreSoundEventsAction.new,
-    refresh: RefreshSoundAction.new,
-    add: SoundAddAction.new,
-    remove: SoundRemoveAction.new,
-    copy: SoundCopyAction.new,
+    init: () => InitListAction(soundKind),
+    loadMore: () => LoadMoreListAction(soundKind),
+    refresh: () => RefreshListAction(soundKind),
+    add: (model) => AddModelAction(soundKind, model),
+    remove: (model) => RemoveModelAction(soundKind, model),
+    copy: (source, result) => CopyModelsAction(soundKind, source, result),
   );
 
-  group('RemoveSelectedSoundEvent', () {
+  group('RemoveSelectModelAction<SoundEventModel>', () {
     test(
       'clears the selected sound event even when no font is selected',
       () {
@@ -37,7 +41,7 @@ void main() {
           ),
         );
 
-        store.dispatchSync(RemoveSelectedSoundEvent());
+        store.dispatchSync(RemoveSelectModelAction(soundKind));
 
         expect(store.state.selectedSoundEvent, isNull);
       },
@@ -51,7 +55,7 @@ void main() {
         ),
       );
 
-      final status = store.dispatchSync(RemoveSelectedSoundEvent());
+      final status = store.dispatchSync(RemoveSelectModelAction(soundKind));
 
       expect(status.isCompletedOk, isTrue);
       expect(store.state.selectedSoundEvent, isNull);
@@ -61,7 +65,7 @@ void main() {
 
   // The backend's update response never carries the files (they have their
   // own endpoints) — saving the form must not wipe them locally.
-  group('SoundDatabaseUpdate relationships', () {
+  group('ModelDatabaseUpdate<SoundEventModel> relationships', () {
     test('keeps the loaded files in the selection, the list gets the saved '
         'state only', () async {
       const files = PaginatedResult<SoundFileSource>(
@@ -99,7 +103,7 @@ void main() {
       (ApiService().soundApi as SoundClientApi).apiClient.dio.httpClientAdapter =
           FakeHttpClientAdapter.json({'id': 'e1', 'uiName': 'Footsteps'});
 
-      await store.dispatchAndWait(SoundDatabaseUpdate());
+      await store.dispatchAndWait(ModelDatabaseUpdate(soundKind));
 
       expect(store.state.selectedSoundEvent!.uiName, 'Footsteps');
       expect(store.state.selectedSoundEvent!.files, files);
@@ -112,7 +116,7 @@ void main() {
     });
   });
 
-  group('SoundNotesUpdateAction', () {
+  group('ModelNotesUpdateAction<SoundEventModel>', () {
     test('replaces the list entry and only patches the notes into a '
         'selection of the same sound event', () async {
       final listed = SoundEventModel(id: 'sound-1', uiName: 'Footsteps');
@@ -140,7 +144,9 @@ void main() {
         'comment': 'Boss room',
       });
 
-      await store.dispatchAndWait(SoundNotesUpdateAction(listed, 'Boss room'));
+      await store.dispatchAndWait(
+        ModelNotesUpdateAction(soundKind, listed, 'Boss room'),
+      );
 
       expect(store.state.soundEvents.items.single.comment, 'Boss room');
       expect(store.state.selectedSoundEvent!.comment, 'Boss room');
@@ -176,7 +182,9 @@ void main() {
         'comment': 'Boss room',
       });
 
-      await store.dispatchAndWait(SoundNotesUpdateAction(listed, 'Boss room'));
+      await store.dispatchAndWait(
+        ModelNotesUpdateAction(soundKind, listed, 'Boss room'),
+      );
 
       expect(store.state.selectedSoundEvent, other);
     });

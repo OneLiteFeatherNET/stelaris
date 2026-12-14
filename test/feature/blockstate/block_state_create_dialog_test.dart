@@ -4,13 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/api/base_api.dart';
 import 'package:stelaris/api/state/app_state.dart';
-import 'package:stelaris/api/state/actions/block_state_actions.dart';
 import 'package:stelaris/feature/base/dialog/form_dialog.dart';
 import 'package:stelaris/feature/blockstate/block_picker.dart';
 import 'package:stelaris/feature/blockstate/block_state_create_dialog.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/l10n/app_localizations_delegates.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 import '../../support/fake_http_client_adapter.dart';
 import '../../support/held_http_client_adapter.dart';
@@ -136,7 +137,8 @@ void main() {
       bool busy() => tester.widget<FormDialog>(find.byType(FormDialog)).busy;
 
       store.dispatch(
-        BlockStateAddAction(
+        AddModelAction(
+          blockStateKind,
           const BlockStateModel(uiName: 'Footprints', key: 'minecraft:stone'),
         ),
       );

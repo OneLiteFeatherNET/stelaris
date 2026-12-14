@@ -1,8 +1,9 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris_models/stelaris_models.dart';
-import 'package:stelaris/api/state/actions/advancement_actions.dart';
 import 'package:stelaris/util/l10n_ext.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// A row of toggle buttons to set how the [selected] advancement is shown: as
 /// a toast, in the chat and whether it is hidden.
@@ -31,7 +32,7 @@ class AdvancementDisplayFlags extends StatelessWidget {
         ],
         selected: {if (value) true},
         onSelectionChanged: (flags) => context.dispatch(
-          UpdateAdvancementAction(change(flags.contains(true))),
+          UpdateModelAction(advancementKind, change(flags.contains(true))),
         ),
       );
     }

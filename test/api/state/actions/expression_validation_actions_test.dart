@@ -10,6 +10,8 @@ import 'package:stelaris/api/state/actions/expression/expression_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/expression_validation_state.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 import '../../../support/fake_http_client_adapter.dart';
 
@@ -158,7 +160,7 @@ void main() {
       expect(adapter.requests, hasLength(1));
 
       store.dispatch(
-        UpdateExpressionAction(_expression('ab', variables: ['a'])),
+        UpdateModelAction(expressionKind, _expression('ab', variables: ['a'])),
       );
       adapter.answer(0, _answer());
       async.flushMicrotasks();
@@ -209,7 +211,7 @@ void main() {
       ),
     );
 
-    store.dispatch(SelectExpressionAction(_expression('x')));
+    store.dispatch(SelectModelAction(expressionKind, _expression('x')));
 
     expect(store.state.expressionValidation, isNull);
   });

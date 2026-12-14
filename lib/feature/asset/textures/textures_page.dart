@@ -33,6 +33,8 @@ import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/util/bytes.dart';
 import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// The insets of the other list pages (see `ModelPage`): the header sits
 /// 12px below the top.
@@ -196,7 +198,7 @@ class _TexturesBodyState extends State<_TexturesBody> {
 
   void _openFont(FontModel font) {
     if (!mounted) return;
-    context.dispatch(SelectFontAction(font));
+    context.dispatch(SelectModelAction(fontKind, font));
     widget.openLocation(detailLocation(NavigationEntry.font.route));
   }
 

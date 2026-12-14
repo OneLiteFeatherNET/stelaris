@@ -2,14 +2,6 @@ import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stelaris/api/api_service.dart';
-import 'package:stelaris/api/state/actions/advancement_actions.dart';
-import 'package:stelaris/api/state/actions/attribute_actions.dart';
-import 'package:stelaris/api/state/actions/block_state_actions.dart';
-import 'package:stelaris/api/state/actions/expression/expression_actions.dart';
-import 'package:stelaris/api/state/actions/expression/expression_function_actions.dart';
-import 'package:stelaris/api/state/actions/font/font_actions.dart';
-import 'package:stelaris/api/state/actions/item_actions.dart';
-import 'package:stelaris/api/state/actions/sound/sound_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/factory/attribute/attribute_vm_state.dart';
 import 'package:stelaris/api/state/factory/blockstate/block_state_vm_state.dart';
@@ -20,6 +12,8 @@ import 'package:stelaris/api/state/factory/item/item_vm_state.dart';
 import 'package:stelaris/api/state/factory/advancement/advancement_vm_state.dart';
 import 'package:stelaris/api/state/factory/sound/sound_vm_state.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/paginated_loading.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 import '../../../support/fake_http_client_adapter.dart';
 
@@ -128,7 +122,7 @@ void main() {
           'items': (
             base.copyWith(items: twoPages(const ItemModel(uiName: 'a'))),
             ItemVmFactory.new,
-            LoadMoreItemsAction.new,
+            () => LoadMoreListAction(itemKind),
             (vm) => (vm as ItemViewModel).isLoadingMore,
           ),
           'advancements': (
@@ -136,7 +130,7 @@ void main() {
               advancements: twoPages(const AdvancementModel(uiName: 'a')),
             ),
             AdvancementVmFactory.new,
-            LoadMoreAdvancementsAction.new,
+            () => LoadMoreListAction(advancementKind),
             (vm) => (vm as AdvancementViewModel).isLoadingMore,
           ),
           'attributes': (
@@ -144,19 +138,19 @@ void main() {
               attributes: twoPages(const AttributeModel(uiName: 'a')),
             ),
             AttributeVmFactory.new,
-            LoadMoreAttributesAction.new,
+            () => LoadMoreListAction(attributeKind),
             (vm) => (vm as AttributeViewModel).isLoadingMore,
           ),
           'fonts': (
             base.copyWith(fonts: twoPages(const FontModel(uiName: 'a'))),
             FontVmFactory.new,
-            LoadMoreFontsAction.new,
+            () => LoadMoreListAction(fontKind),
             (vm) => (vm as FontViewModel).isLoadingMore,
           ),
           'sounds': (
             base.copyWith(soundEvents: twoPages(SoundEventModel(uiName: 'a'))),
             SoundVmFactory.new,
-            LoadMoreSoundEventsAction.new,
+            () => LoadMoreListAction(soundKind),
             (vm) => (vm as SoundViewModel).isLoadingMore,
           ),
           'expressions': (
@@ -164,7 +158,7 @@ void main() {
               expressions: twoPages(const ExpressionModel(uiName: 'a')),
             ),
             ExpressionVmFactory.new,
-            LoadMoreExpressionsAction.new,
+            () => LoadMoreListAction(expressionKind),
             (vm) => (vm as ExpressionViewModel).isLoadingMore,
           ),
           'functions': (
@@ -174,7 +168,7 @@ void main() {
               ),
             ),
             ExpressionFunctionVmFactory.new,
-            LoadMoreExpressionFunctionsAction.new,
+            () => LoadMoreListAction(expressionFunctionKind),
             (vm) => (vm as ExpressionFunctionViewModel).isLoadingMore,
           ),
           'blockstates': (
@@ -182,7 +176,7 @@ void main() {
               blockStates: twoPages(const BlockStateModel(uiName: 'a')),
             ),
             BlockStateVmFactory.new,
-            LoadMoreBlockStatesAction.new,
+            () => LoadMoreListAction(blockStateKind),
             (vm) => (vm as BlockStateViewModel).isLoadingMore,
           ),
         };

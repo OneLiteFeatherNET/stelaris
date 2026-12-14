@@ -1,8 +1,8 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:stelaris_models/stelaris_models.dart';
-import 'package:stelaris/api/state/actions/sound/sound_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/feature/sound/sound_page.dart';
+import 'package:stelaris/api/state/actions/paginated_loading.dart';
 
 class SoundVmFactory extends VmFactory<AppState, SoundPage, SoundViewModel> {
   SoundVmFactory();
@@ -11,7 +11,7 @@ class SoundVmFactory extends VmFactory<AppState, SoundPage, SoundViewModel> {
   SoundViewModel fromStore() => SoundViewModel(
     models: state.soundEvents.items,
     hasNextPage: state.soundEvents.hasNextPage,
-    isLoadingMore: isWaiting(LoadMoreSoundEventsAction),
+    isLoadingMore: isWaiting(LoadMoreListAction<SoundEventModel>),
     projectKey: state.selectedProject!.key,
   );
 }

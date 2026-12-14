@@ -6,11 +6,12 @@ import 'package:async_redux/async_redux.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stelaris/api/api_service.dart';
-import 'package:stelaris/api/state/actions/attribute_actions.dart';
 import 'package:stelaris/api/state/actions/project/project_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/expression_validation_state.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 import '../../../support/fake_http_client_adapter.dart';
 
@@ -342,7 +343,7 @@ void main() {
       final late = store.dispatchAndWait(EnsureProjectSelectedAction('B'));
       await Future<void>.delayed(Duration.zero);
       store.dispatch(SelectProjectAction(projectB));
-      store.dispatch(SelectAttributeAction(attribute));
+      store.dispatch(SelectModelAction(attributeKind, attribute));
       adapter.release.complete();
       await late;
 

@@ -10,6 +10,10 @@ import 'package:stelaris_models/stelaris_models.dart';
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/list_actions.dart';
 
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/actions/paginated_loading.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
+
 /// Answers every request of the blockstate API with [json].
 void _respond(Object json) {
   (ApiService().blockStateApi as BaseApi<BlockStateModel>)
@@ -42,14 +46,15 @@ void main() {
         BlockStateModel(uiName: id, id: id, projectId: projectId),
     listOf: (state) => state.blockStates,
     withList: (state, list) => state.copyWith(blockStates: list),
-    isLoadingMore: (store) => store.isWaiting(LoadMoreBlockStatesAction),
+    isLoadingMore: (store) =>
+        store.isWaiting(LoadMoreListAction<BlockStateModel>),
     selectedOf: (state) => state.selectedBlockState,
     withSelected: (state, model) => state.copyWith(selectedBlockState: model),
-    init: InitBlockStateAction.new,
-    loadMore: LoadMoreBlockStatesAction.new,
-    refresh: RefreshBlockStateAction.new,
-    add: BlockStateAddAction.new,
-    remove: BlockStateRemoveAction.new,
+    init: () => InitListAction(blockStateKind),
+    loadMore: () => LoadMoreListAction(blockStateKind),
+    refresh: () => RefreshListAction(blockStateKind),
+    add: (model) => AddModelAction(blockStateKind, model),
+    remove: (model) => RemoveModelAction(blockStateKind, model),
   );
 
   group('LoadAllBlockStatesAction', () {
@@ -93,7 +98,7 @@ void main() {
     });
   });
 
-  group('UpdateBlockStateAction', () {
+  group('UpdateModelAction<BlockStateModel>', () {
     test('stages the blockstate and marks the section unsaved', () async {
       const listed = BlockStateModel(id: 'b1', uiName: 'Petals');
       final store = _storeWith(items: [listed], selected: listed);
@@ -101,7 +106,7 @@ void main() {
         rules: const [BlockStateRule(model: 'minecraft:block/seat')],
       );
 
-      await store.dispatchAndWait(UpdateBlockStateAction(changed));
+      await store.dispatchAndWait(UpdateModelAction(blockStateKind, changed));
 
       expect(store.state.selectedBlockState, changed);
       expect(store.state.unsavedChanges, NavigationEntry.blockstates);
@@ -110,7 +115,7 @@ void main() {
     });
   });
 
-  group('BlockStateDatabaseUpdate', () {
+  group('ModelDatabaseUpdate<BlockStateModel>', () {
     test('saves the selection and puts the answer into the list', () async {
       const listed = BlockStateModel(id: 'b1', uiName: 'Petals');
       final selected = listed.copyWith(
@@ -119,10 +124,10 @@ void main() {
         ],
       );
       final store = _storeWith(items: [listed], selected: selected)
-        ..dispatchSync(UpdateBlockStateAction(selected));
+        ..dispatchSync(UpdateModelAction(blockStateKind, selected));
       _respond(selected.toJson());
 
-      await store.dispatchAndWait(BlockStateDatabaseUpdate());
+      await store.dispatchAndWait(ModelDatabaseUpdate(blockStateKind));
 
       expect(store.state.blockStates.items.single.rules.single.name, 'Seat');
       expect(store.state.selectedBlockState!.rules.single.name, 'Seat');
@@ -133,13 +138,13 @@ void main() {
       final store = _storeWith(items: const []);
       final before = store.state;
 
-      await store.dispatchAndWait(BlockStateDatabaseUpdate());
+      await store.dispatchAndWait(ModelDatabaseUpdate(blockStateKind));
 
       expect(store.state, before);
     });
   });
 
-  group('BlockStateNotesUpdateAction', () {
+  group('ModelNotesUpdateAction<BlockStateModel>', () {
     test('replaces the list entry and only patches the notes into a '
         'selection of the same blockstate', () async {
       const listed = BlockStateModel(id: 'b1', uiName: 'Petals');
@@ -151,7 +156,7 @@ void main() {
       _respond({'id': 'b1', 'uiName': 'Petals', 'comment': 'Boss room'});
 
       await store.dispatchAndWait(
-        BlockStateNotesUpdateAction(listed, 'Boss room'),
+        ModelNotesUpdateAction(blockStateKind, listed, 'Boss room'),
       );
 
       expect(store.state.blockStates.items.single.comment, 'Boss room');
@@ -160,13 +165,13 @@ void main() {
     });
   });
 
-  group('RemoveSelectBlockStateAction', () {
+  group('RemoveSelectModelAction<BlockStateModel>', () {
     test('clears the selection and its unsaved changes', () async {
       const listed = BlockStateModel(id: 'b1', uiName: 'Petals');
       final store = _storeWith(items: [listed], selected: listed)
-        ..dispatchSync(UpdateBlockStateAction(listed));
+        ..dispatchSync(UpdateModelAction(blockStateKind, listed));
 
-      await store.dispatchAndWait(RemoveSelectBlockStateAction());
+      await store.dispatchAndWait(RemoveSelectModelAction(blockStateKind));
 
       expect(store.state.selectedBlockState, isNull);
       expect(store.state.unsavedChanges, isNull);

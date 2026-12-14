@@ -5,9 +5,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/api/state/actions/item/item_component_actions.dart';
-import 'package:stelaris/api/state/actions/item_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 import '../../../../support/fake_http_client_adapter.dart';
 import '../../../../support/recording_http_client_adapter.dart';
@@ -100,12 +101,15 @@ void main() {
     final store = storeWith(const [food]);
 
     await store.dispatchAndWait(
-      SelectedItemAction(const ItemModel(id: 'item-2', uiName: 'Stick')),
+      SelectModelAction(
+        itemKind,
+        const ItemModel(id: 'item-2', uiName: 'Stick'),
+      ),
     );
     expect(store.state.selectedItemComponents, isEmpty);
 
-    store.dispatch(SelectedItemAction(item));
-    await store.dispatchAndWait(RemoveSelectItemAction());
+    store.dispatch(SelectModelAction(itemKind, item));
+    await store.dispatchAndWait(RemoveSelectModelAction(itemKind));
     expect(store.state.selectedItemComponents, isEmpty);
   });
 

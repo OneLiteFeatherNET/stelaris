@@ -169,7 +169,7 @@ abstract class AppState with _$AppState {
     ModelSearchState modelSearch,
 
     /// The section whose selected model has form edits that haven't been
-    /// saved yet. Set only by the form update actions (UpdateItemAction etc.)
+    /// saved yet. Set only by the form update actions (UpdateModelAction)
     /// — not derived by comparing the selection to a snapshot, since lore,
     /// enchantments, font chars and sound files are saved straight to the
     /// API and written into the selection as well.

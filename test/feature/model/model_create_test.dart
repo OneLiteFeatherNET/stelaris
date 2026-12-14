@@ -6,12 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/api/base_api.dart';
-import 'package:stelaris/api/state/actions/attribute_actions.dart';
-import 'package:stelaris/api/state/actions/font/font_actions.dart';
-import 'package:stelaris/api/state/actions/item_actions.dart';
-import 'package:stelaris/api/state/actions/advancement_actions.dart';
-import 'package:stelaris/api/state/actions/expression/expression_actions.dart';
-import 'package:stelaris/api/state/actions/sound/sound_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/feature/model/model_create.dart';
@@ -19,6 +13,7 @@ import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/l10n/app_localizations_delegates.dart';
 import 'package:stelaris/feature/dialogs/model_create_dialog.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
 
 import '../../support/fake_http_client_adapter.dart';
 import '../../support/pump_until.dart';
@@ -113,20 +108,26 @@ void main() {
   final AppLocalizations l10n = lookupAppLocalizations(const Locale('en'));
 
   final cases = <NavigationEntry, (String, Type)>{
-    NavigationEntry.items: (l10n.dialog_item_create, ItemAddAction),
-    NavigationEntry.font: (l10n.dialog_font_create_title, FontAddAction),
-    NavigationEntry.sound: (l10n.dialog_sound_create, SoundAddAction),
+    NavigationEntry.items: (l10n.dialog_item_create, AddModelAction<ItemModel>),
+    NavigationEntry.font: (
+      l10n.dialog_font_create_title,
+      AddModelAction<FontModel>,
+    ),
+    NavigationEntry.sound: (
+      l10n.dialog_sound_create,
+      AddModelAction<SoundEventModel>,
+    ),
     NavigationEntry.expression: (
       l10n.dialog_expression_create,
-      ExpressionAddAction,
+      AddModelAction<ExpressionModel>,
     ),
     NavigationEntry.advancements: (
       l10n.dialog_advancement_create,
-      AdvancementAddAction,
+      AddModelAction<AdvancementModel>,
     ),
     NavigationEntry.attributes: (
       l10n.dialog_attribute_create,
-      AttributeAddAction,
+      AddModelAction<AttributeModel>,
     ),
   };
 

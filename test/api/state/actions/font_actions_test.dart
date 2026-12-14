@@ -1,7 +1,6 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stelaris/api/api_service.dart';
-import 'package:stelaris/api/state/actions/font/font_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
@@ -9,24 +8,28 @@ import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/list_actions.dart';
 import '../../../support/recording_http_client_adapter.dart';
 
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/actions/paginated_loading.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
+
 void main() {
   listActionTests<FontModel>(
     model: (id, {projectId}) =>
         FontModel(uiName: id, id: id, projectId: projectId),
     listOf: (state) => state.fonts,
     withList: (state, list) => state.copyWith(fonts: list),
-    isLoadingMore: (store) => store.isWaiting(LoadMoreFontsAction),
+    isLoadingMore: (store) => store.isWaiting(LoadMoreListAction<FontModel>),
     selectedOf: (state) => state.selectedFont,
     withSelected: (state, model) => state.copyWith(selectedFont: model),
-    init: InitFontAction.new,
-    loadMore: LoadMoreFontsAction.new,
-    refresh: RefreshFontAction.new,
-    add: FontAddAction.new,
-    remove: FontRemoveAction.new,
-    copy: FontCopyAction.new,
+    init: () => InitListAction(fontKind),
+    loadMore: () => LoadMoreListAction(fontKind),
+    refresh: () => RefreshListAction(fontKind),
+    add: (model) => AddModelAction(fontKind, model),
+    remove: (model) => RemoveModelAction(fontKind, model),
+    copy: (source, result) => CopyModelsAction(fontKind, source, result),
   );
 
-  group('FontRemoveAction', () {
+  group('RemoveModelAction<FontModel>', () {
 
     test('falls back to selectedProject id when model has no projectId', () async {
       const existing = FontModel(uiName: 'to-remove', id: 'rm-id');
@@ -52,7 +55,7 @@ void main() {
       final adapter = RecordingHttpClientAdapter(returned.toJson());
       ApiService().fontApi.apiClient.dio.httpClientAdapter = adapter;
 
-      await store.dispatchAndWait(FontRemoveAction(existing));
+      await store.dispatchAndWait(RemoveModelAction(fontKind, existing));
 
       expect(
         adapter.lastRequest!.uri.path,
@@ -63,7 +66,7 @@ void main() {
     });
   });
 
-  group('FontDatabaseUpdate', () {
+  group('ModelDatabaseUpdate<FontModel>', () {
     test('updates font in state list and preserves selected font', () async {
       const existing = FontModel(
         uiName: 'old-name',
@@ -93,7 +96,7 @@ void main() {
       ApiService().fontApi.apiClient.dio.httpClientAdapter =
           FakeHttpClientAdapter.json(dbUpdated.toJson());
 
-      await store.dispatchAndWait(FontDatabaseUpdate());
+      await store.dispatchAndWait(ModelDatabaseUpdate(fontKind));
 
       expect(store.state.fonts.items.single.uiName, 'new-name');
       expect(store.state.fonts.items.single.projectId, 'proj-1');
@@ -103,7 +106,7 @@ void main() {
 
   // The backend's update response never carries the chars (they have their
   // own endpoints) — saving the form must not wipe them locally.
-  group('FontDatabaseUpdate relationships', () {
+  group('ModelDatabaseUpdate<FontModel> relationships', () {
     test('keeps the loaded chars in the selection, the list gets the saved '
         'state only', () async {
       const chars = PaginatedResult<FontStringDTO>(
@@ -139,7 +142,7 @@ void main() {
             'projectId': 'proj-1',
           });
 
-      await store.dispatchAndWait(FontDatabaseUpdate());
+      await store.dispatchAndWait(ModelDatabaseUpdate(fontKind));
 
       expect(store.state.selectedFont!.uiName, 'Renamed');
       expect(store.state.selectedFont!.chars, chars);

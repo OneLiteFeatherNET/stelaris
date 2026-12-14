@@ -1,69 +1,9 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:flutter/foundation.dart';
 import 'package:stelaris/api/api_service.dart';
-import 'package:stelaris/api/state/actions/model_actions.dart';
-import 'package:stelaris/api/state/model_kinds.dart';
-import 'package:stelaris/api/state/actions/paginated_loading.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/expression_validation_state.dart';
 import 'package:stelaris_models/stelaris_models.dart';
-
-/// Selects [model] for its detail page and drops the expression section's
-/// pending edits.
-class SelectExpressionAction extends SelectModelAction<ExpressionModel> {
-  SelectExpressionAction(ExpressionModel model) : super(expressionKind, model);
-}
-
-/// Clears the selection when the detail page is left.
-class RemoveSelectedExpression
-    extends RemoveSelectModelAction<ExpressionModel> {
-  RemoveSelectedExpression() : super(expressionKind);
-}
-
-/// Refetches the first page of the expressions and replaces what was loaded.
-class RefreshExpressionAction extends RefreshListAction<ExpressionModel> {
-  RefreshExpressionAction() : super(expressionKind);
-}
-
-/// Loads the first page of the expressions when none is loaded.
-class InitExpressionAction extends InitListAction<ExpressionModel> {
-  InitExpressionAction() : super(expressionKind);
-}
-
-/// Appends the next page of the expressions. While it loads,
-/// `isWaiting(LoadMoreExpressionsAction)` is true.
-class LoadMoreExpressionsAction extends LoadMoreListAction<ExpressionModel> {
-  LoadMoreExpressionsAction() : super(expressionKind);
-}
-
-/// Deletes [model] in the backend and drops it from the list.
-class ExpressionRemoveAction extends RemoveModelAction<ExpressionModel> {
-  ExpressionRemoveAction(ExpressionModel model) : super(expressionKind, model);
-}
-
-/// Creates [model] in the backend and selects it.
-class ExpressionAddAction extends AddModelAction<ExpressionModel> {
-  ExpressionAddAction(ExpressionModel model) : super(expressionKind, model);
-}
-
-/// Stages [newEntry] as the selection. The header's save sends it to the
-/// backend through [ExpressionDatabaseUpdate].
-class UpdateExpressionAction extends UpdateModelAction<ExpressionModel> {
-  UpdateExpressionAction(ExpressionModel newEntry)
-    : super(expressionKind, newEntry);
-}
-
-/// Saves the selection in the backend.
-class ExpressionDatabaseUpdate extends ModelDatabaseUpdate<ExpressionModel> {
-  ExpressionDatabaseUpdate() : super(expressionKind);
-}
-
-/// Saves new [notes] for [model] straight from the overview.
-class ExpressionNotesUpdateAction
-    extends ModelNotesUpdateAction<ExpressionModel> {
-  ExpressionNotesUpdateAction(ExpressionModel model, String? notes)
-    : super(expressionKind, model, notes);
-}
 
 /// Asks the backend whether the selected formula [expression] parses and which
 /// of the declared [variables] (their names) it reads. Typing dispatches it

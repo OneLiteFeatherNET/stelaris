@@ -1,7 +1,6 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris_models/stelaris_models.dart';
-import 'package:stelaris/api/state/actions/sound/sound_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/factory/sound/sound_vm_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
@@ -14,6 +13,9 @@ import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/feature/model/model_copy.dart';
 import 'package:stelaris/util/page_navigation.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/actions/paginated_loading.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// A widget that represents the sound event management page.
 ///
@@ -29,7 +31,7 @@ class SoundPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return StoreConnector<AppState, SoundViewModel>(
       vm: () => SoundVmFactory(),
-      onInit: (store) => store.dispatchAndWait(InitSoundAction()),
+      onInit: (store) => store.dispatchAndWait(InitListAction(soundKind)),
       builder: (context, vm) {
         return ModelPage<SoundEventModel>(
           entry: NavigationEntry.sound,
@@ -41,18 +43,20 @@ class SoundPage extends StatelessWidget {
           deleteTitle: context.l10n.dialog_sound_delete_title,
           deleteWarning: context.l10n.delete_dialog_related_sound,
           mapToDeleteSuccessfully: (value) =>
-            context.dispatchDelete(SoundRemoveAction(value)),
+            context.dispatchDelete(RemoveModelAction(soundKind, value)),
           models: vm.models,
           nameSelector: (model) => model.uiName,
           keySelector: (model) => model.key ?? '',
           notes: ModelNotes(
             read: (model) => model.comment,
-            update: SoundNotesUpdateAction.new,
+            update: (model, notes) =>
+                ModelNotesUpdateAction(soundKind, model, notes),
           ),
           copy: ModelCopy(
             title: (l10n) => l10n.dialog_sound_copy,
             relations: soundCopyRelations,
-            action: SoundCopyAction.new,
+            action: (source, result) =>
+                CopyModelsAction(soundKind, source, result),
           ),
           projectKey: vm.projectKey,
           matchesFilter: (model, filter) => true,
@@ -62,16 +66,19 @@ class SoundPage extends StatelessWidget {
             vm.projectKey,
           ),
           onModelTap: (model) {
-            context.dispatch(SelectSoundAction(model));
+            context.dispatch(SelectModelAction(soundKind, model));
             context.goToPage(detailLocation(NavigationEntry.sound.route));
           },
-          onRefresh: () => context.dispatchListLoad(RefreshSoundAction.new),
-          loadAction: InitSoundAction,
-          onRetry: () => context.dispatch(InitSoundAction()),
+          onRefresh: () =>
+              context.dispatchListLoad(() => RefreshListAction(soundKind)),
+          loadAction: InitListAction<SoundEventModel>,
+          onRetry: () => context.dispatch(InitListAction(soundKind)),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore
-              ? () => context.dispatchListLoad(LoadMoreSoundEventsAction.new)
+              ? () => context.dispatchListLoad(
+                  () => LoadMoreListAction(soundKind),
+                )
               : null,
         );
       },
