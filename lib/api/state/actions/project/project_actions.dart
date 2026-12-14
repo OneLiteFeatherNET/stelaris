@@ -30,9 +30,11 @@ class SelectProjectAction extends ReduxAction<AppState> {
 /// Does nothing when it is selected already, takes it from the known
 /// projects when it is there, and only fetches it otherwise.
 ///
-/// A fetch can end after something else selected the project - a route
-/// below it can ask for it twice at once - and selecting it again would drop
-/// what was opened in it meanwhile, so the check is repeated after it.
+/// A fetch can end after something else selected a project meanwhile -
+/// this one, as a route below it can ask for it twice at once, or another
+/// one the person chose while waiting. Selecting it then would drop what
+/// was opened meanwhile or override the newer choice, so the fetch is
+/// dropped when the selection changed while it ran.
 class EnsureProjectSelectedAction extends ReduxAction<AppState> {
   final String projectId;
 
@@ -43,10 +45,11 @@ class EnsureProjectSelectedAction extends ReduxAction<AppState> {
   @override
   Future<AppState?> reduce() async {
     if (_isSelected) return null;
+    final String? selectedId = state.selectedProject?.id;
     final Project project =
         state.projects.where((p) => p.id == projectId).firstOrNull ??
         await ApiService().projectApi.getById(projectId);
-    if (_isSelected) return null;
+    if (state.selectedProject?.id != selectedId) return null;
     dispatch(SelectProjectAction(project));
     return null;
   }
