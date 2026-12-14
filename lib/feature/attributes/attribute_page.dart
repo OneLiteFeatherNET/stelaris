@@ -1,7 +1,6 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris_models/stelaris_models.dart';
-import 'package:stelaris/api/state/actions/attribute_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/api/state/factory/attribute/attribute_vm_state.dart';
@@ -15,6 +14,9 @@ import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/feature/model/model_copy.dart';
 import 'package:stelaris/util/page_navigation.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/actions/paginated_loading.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// A widget that represents the attribute management page.
 ///
@@ -31,7 +33,7 @@ class AttributePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return StoreConnector<AppState, AttributeViewModel>(
       vm: () => AttributeVmFactory(),
-      onInit: (store) => store.dispatchAndWait(InitAttributeAction()),
+      onInit: (store) => store.dispatchAndWait(InitListAction(attributeKind)),
       builder: (context, vm) {
         final hasDefaultValueFilter = FilterOption(
           'has_default_value',
@@ -55,17 +57,19 @@ class AttributePage extends StatelessWidget {
           ),
           deleteTitle: context.l10n.dialog_attribute_delete_title,
           mapToDeleteSuccessfully: (value) =>
-            context.dispatchDelete(AttributeRemoveAction(value)),
+            context.dispatchDelete(RemoveModelAction(attributeKind, value)),
           models: vm.models,
           nameSelector: (model) => model.uiName,
           keySelector: (model) => model.key ?? '',
           notes: ModelNotes(
             read: (model) => model.comment,
-            update: AttributeNotesUpdateAction.new,
+            update: (model, notes) =>
+                ModelNotesUpdateAction(attributeKind, model, notes),
           ),
           copy: ModelCopy(
             title: (l10n) => l10n.dialog_attribute_copy,
-            action: AttributeCopyAction.new,
+            action: (source, result) =>
+                CopyModelsAction(attributeKind, source, result),
           ),
           projectKey: vm.projectKey,
           filterOptions: [
@@ -85,16 +89,19 @@ class AttributePage extends StatelessWidget {
             vm.projectKey,
           ),
           onModelTap: (model) {
-            context.dispatch(SelectAttributeAction(model));
+            context.dispatch(SelectModelAction(attributeKind, model));
             context.goToPage(detailLocation(NavigationEntry.attributes.route));
           },
-          onRefresh: () => context.dispatchListLoad(RefreshAttributeAction.new),
-          loadAction: InitAttributeAction,
-          onRetry: () => context.dispatch(InitAttributeAction()),
+          onRefresh: () =>
+              context.dispatchListLoad(() => RefreshListAction(attributeKind)),
+          loadAction: InitListAction<AttributeModel>,
+          onRetry: () => context.dispatch(InitListAction(attributeKind)),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore
-              ? () => context.dispatchListLoad(LoadMoreAttributesAction.new)
+              ? () => context.dispatchListLoad(
+                  () => LoadMoreListAction(attributeKind),
+                )
               : null,
         );
       },

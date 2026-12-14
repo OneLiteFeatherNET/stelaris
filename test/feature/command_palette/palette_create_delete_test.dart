@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/api_service.dart';
-import 'package:stelaris/api/state/actions/item_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/feature/command_palette/command_panel.dart';
 import 'package:stelaris/feature/dialogs/model_create_dialog.dart';
@@ -15,6 +14,7 @@ import 'package:stelaris/feature/dialogs/model_delete_dialog.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
 
 import '../../support/fake_http_client_adapter.dart';
 import '../../support/palette.dart';
@@ -35,7 +35,7 @@ Future<void> _confirmDelete(
     name,
   );
   await tester.pumpAndSettle();
-  // Tapping "Delete" fires ItemRemoveAction and closes the dialog without
+  // Tapping "Delete" fires RemoveModelAction and closes the dialog without
   // waiting for it. Its Dio call, even through the fake adapter, uses real
   // Timer-guarded internals that never resolve inside flutter_test's
   // fake-async zone on web unless the whole chain - the tap that starts it
@@ -47,7 +47,10 @@ Future<void> _confirmDelete(
         matching: find.text('Delete'),
       ),
     );
-    await store.waitActionType(ItemRemoveAction, completeImmediately: true);
+    await store.waitActionType(
+      RemoveModelAction<ItemModel>,
+      completeImmediately: true,
+    );
   });
   await tester.pumpAndSettle();
 }
@@ -86,7 +89,7 @@ void main() {
     testWidgets('New item opens the item dialog; submitting shows Items', (
       tester,
     ) async {
-      // Submitting dispatches ItemAddAction, which talks to the API; the
+      // Submitting dispatches AddModelAction, which talks to the API; the
       // dialog waits for it and closes once the item exists, so it is
       // stubbed to answer like the backend.
       ApiService().itemApi.apiClient.dio.httpClientAdapter =
@@ -112,7 +115,7 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).at(0), 'Ruby Sword');
       await tester.enterText(find.byType(TextFormField).at(1), 'ruby_sword');
-      // Tapping "Create" fires ItemAddAction, which talks to the (fake)
+      // Tapping "Create" fires AddModelAction, which talks to the (fake)
       // API through Dio's real Timer-guarded internals. Those don't
       // resolve inside flutter_test's fake-async zone on web, so this runs
       // outside it, in a real async zone, the same way the app would.

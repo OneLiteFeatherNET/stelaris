@@ -2,6 +2,7 @@ import 'package:async_redux/async_redux.dart';
 import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// Action to set or clear the currently selected project for the session.
 class SelectProjectAction extends ReduxAction<AppState> {
@@ -11,79 +12,15 @@ class SelectProjectAction extends ReduxAction<AppState> {
 
   @override
   AppState reduce() {
-    return state.copyWith(
+    // The lists and selections of every kind belong to the project that
+    // was open.
+    final AppState opened = state.copyWith(
       selectedProject: project,
-      items: const PaginatedResult(
-        items: [],
-        totalItems: 0,
-        totalPages: 0,
-        currentPage: 1,
-        pageSize: 0,
-      ),
-      fonts: const PaginatedResult(
-        items: [],
-        totalItems: 0,
-        totalPages: 0,
-        currentPage: 1,
-        pageSize: 0,
-      ),
-      advancements: const PaginatedResult(
-        items: [],
-        totalItems: 0,
-        totalPages: 0,
-        currentPage: 1,
-        pageSize: 0,
-      ),
-      attributes: const PaginatedResult(
-        items: [],
-        totalItems: 0,
-        totalPages: 0,
-        currentPage: 1,
-        pageSize: 0,
-      ),
-      soundEvents: const PaginatedResult(
-        items: [],
-        totalItems: 0,
-        totalPages: 0,
-        currentPage: 1,
-        pageSize: 0,
-      ),
-      expressions: const PaginatedResult(
-        items: [],
-        totalItems: 0,
-        totalPages: 0,
-        currentPage: 1,
-        pageSize: 0,
-      ),
-      selectedItem: null,
-      selectedItemComponents: const [],
-      selectedFont: null,
-      selectedAdvancement: null,
-      selectedAttribute: null,
-      selectedSoundEvent: null,
-      selectedExpression: null,
-      expressionFunctions: const PaginatedResult(
-        items: [],
-        totalItems: 0,
-        totalPages: 0,
-        currentPage: 1,
-        pageSize: 0,
-      ),
-      blockStates: const PaginatedResult(
-        items: [],
-        totalItems: 0,
-        totalPages: 0,
-        currentPage: 1,
-        pageSize: 0,
-      ),
-      selectedBlockState: null,
-      selectedExpressionFunction: null,
-      expressionFunctionProblem: null,
       expressionCatalog: null,
       expressionCatalogProjectId: null,
-      expressionValidation: null,
       unsavedChanges: null,
     );
+    return allModelKinds.fold(opened, (state, kind) => kind.cleared(state));
   }
 }
 

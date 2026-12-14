@@ -1,12 +1,5 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:stelaris/api/state/actions/attribute_actions.dart';
-import 'package:stelaris/api/state/actions/font/font_actions.dart';
-import 'package:stelaris/api/state/actions/item_actions.dart';
-import 'package:stelaris/api/state/actions/advancement_actions.dart';
-import 'package:stelaris/api/state/actions/expression/expression_actions.dart';
-import 'package:stelaris/api/state/actions/expression/expression_function_actions.dart';
-import 'package:stelaris/api/state/actions/sound/sound_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/feature/command_palette/command.dart';
@@ -25,6 +18,8 @@ import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/feature/project/switch_to_project.dart';
 import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// Turns a parsed query into the entries one palette mode offers.
 abstract interface class PaletteProvider {
@@ -386,7 +381,7 @@ class EntityProvider implements PaletteProvider {
         model.id,
         model.uiName,
         ItemDetailPage.tabs,
-        (context) => context.dispatch(SelectedItemAction(model)),
+        (context) => context.dispatch(SelectModelAction(itemKind, model)),
         actionsFor(model, itemDelete),
       ),
       final FontModel model when kind == EntityKind.font => _withTabs(
@@ -394,7 +389,7 @@ class EntityProvider implements PaletteProvider {
         model.id,
         model.uiName,
         FontDetailPage.tabs,
-        (context) => context.dispatch(SelectFontAction(model)),
+        (context) => context.dispatch(SelectModelAction(fontKind, model)),
         actionsFor(model, fontDelete),
       ),
       final SoundEventModel model when kind == EntityKind.sound => _withTabs(
@@ -402,12 +397,12 @@ class EntityProvider implements PaletteProvider {
         model.id,
         model.uiName,
         SoundDetailPage.tabs,
-        (context) => context.dispatch(SelectSoundAction(model)),
+        (context) => context.dispatch(SelectModelAction(soundKind, model)),
         actionsFor(model, soundDelete),
       ),
       final AdvancementModel model when kind == EntityKind.advancement =>
         _entity(kind, model.id, model.uiName, (context) async {
-          context.dispatch(SelectedAdvancementAction(model));
+          context.dispatch(SelectModelAction(advancementKind, model));
           context.goToPage(detailLocation(NavigationEntry.advancements.route));
         }, children: _childrenOf(actionsFor(model, advancementDelete))),
       final ExpressionModel model when kind == EntityKind.expression =>
@@ -416,7 +411,8 @@ class EntityProvider implements PaletteProvider {
           model.id,
           model.uiName,
           ExpressionDetailPage.tabs,
-          (context) => context.dispatch(SelectExpressionAction(model)),
+          (context) =>
+              context.dispatch(SelectModelAction(expressionKind, model)),
           actionsFor(model, expressionDelete),
         ),
       final ExpressionFunctionModel model when kind == EntityKind.function =>
@@ -425,7 +421,9 @@ class EntityProvider implements PaletteProvider {
           model.id,
           model.uiName,
           ExpressionFunctionDetailPage.tabs,
-          (context) => context.dispatch(SelectExpressionFunctionAction(model)),
+          (context) => context.dispatch(
+            SelectModelAction(expressionFunctionKind, model),
+          ),
           actionsFor(model, expressionFunctionDelete),
         ),
       final AttributeModel model when kind == EntityKind.attribute => _entity(
@@ -433,7 +431,7 @@ class EntityProvider implements PaletteProvider {
         model.id,
         model.uiName,
         (context) async {
-          context.dispatch(SelectAttributeAction(model));
+          context.dispatch(SelectModelAction(attributeKind, model));
           context.goToPage(detailLocation(NavigationEntry.attributes.route));
         },
         children: _childrenOf(actionsFor(model, attributeDelete)),

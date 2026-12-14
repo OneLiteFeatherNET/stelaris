@@ -1,8 +1,8 @@
 import 'package:async_redux/async_redux.dart';
-import 'package:stelaris/api/state/actions/expression/expression_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/feature/expression/expression_page.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/paginated_loading.dart';
 
 class ExpressionVmFactory
     extends VmFactory<AppState, ExpressionPage, ExpressionViewModel> {
@@ -12,7 +12,7 @@ class ExpressionVmFactory
   ExpressionViewModel fromStore() => ExpressionViewModel(
     models: state.expressions.items,
     hasNextPage: state.expressions.hasNextPage,
-    isLoadingMore: isWaiting(LoadMoreExpressionsAction),
+    isLoadingMore: isWaiting(LoadMoreListAction<ExpressionModel>),
     projectKey: state.selectedProject!.key,
   );
 }

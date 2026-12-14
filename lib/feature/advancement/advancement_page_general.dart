@@ -2,7 +2,6 @@ import 'package:async_redux/async_redux.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris_models/stelaris_models.dart';
-import 'package:stelaris/api/state/actions/advancement_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/factory/advancement/selected_advancement_state.dart';
 import 'package:stelaris/feature/advancement/advancement_display_flags.dart';
@@ -16,6 +15,8 @@ import 'package:stelaris/util/validators.dart';
 import 'package:vulpes_data/advancement.dart';
 import 'package:stelaris/api/state/actions/unsaved_actions.dart';
 import 'package:stelaris/api/util/navigation.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// The value of the parent choice for a root advancement.
 const String _noParent = emptyString;
@@ -36,7 +37,7 @@ class AdvancementGeneralPage extends StatelessWidget {
   /// header's save sends it to the backend.
   static void _stage(BuildContext context, AdvancementModel advancement) {
     context
-      ..dispatch(UpdateAdvancementAction(advancement))
+      ..dispatch(UpdateModelAction(advancementKind, advancement))
       ..dispatch(MarkUnsavedChangesAction(NavigationEntry.advancements));
   }
 

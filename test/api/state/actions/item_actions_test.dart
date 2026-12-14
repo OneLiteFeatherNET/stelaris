@@ -9,28 +9,21 @@ import 'package:stelaris/api/state/actions/item_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/util/copy_model_result.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/actions/paginated_loading.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/list_actions.dart';
 
 void main() {
   listActionTests<ItemModel>(
+    kind: itemKind,
     model: (id, {projectId}) =>
         ItemModel(uiName: id, id: id, projectId: projectId),
-    listOf: (state) => state.items,
-    withList: (state, list) => state.copyWith(items: list),
-    isLoadingMore: (store) => store.isWaiting(LoadMoreItemsAction),
-    selectedOf: (state) => state.selectedItem,
-    withSelected: (state, model) => state.copyWith(selectedItem: model),
-    init: InitItemAction.new,
-    loadMore: LoadMoreItemsAction.new,
-    refresh: RefreshItemAction.new,
-    add: ItemAddAction.new,
-    remove: ItemRemoveAction.new,
-    copy: ItemCopyAction.new,
   );
 
-  group('LoadMoreItemsAction', () {
+  group('LoadMoreListAction<ItemModel>', () {
     test('is waited for while the next page loads, and another one '
         'dispatched meanwhile is dropped', () async {
       final store = Store<AppState>(
@@ -46,27 +39,28 @@ void main() {
       );
       var requests = 0;
       bool? waiting;
-      ApiService().itemApi.apiClient.dio.httpClientAdapter =
-          FakeHttpClientAdapter((options) {
-            requests++;
-            waiting = store.isWaiting(LoadMoreItemsAction);
-            store.dispatch(LoadMoreItemsAction());
-            return FakeHttpClientAdapter.response({
-              'items': [
-                const ItemModel(uiName: 'second', id: 'second').toJson(),
-              ],
-              'totalItems': 2,
-              'totalPages': 2,
-              'currentPage': 2,
-              'pageSize': 1,
-            });
-          });
+      ApiService()
+          .itemApi
+          .apiClient
+          .dio
+          .httpClientAdapter = FakeHttpClientAdapter((options) {
+        requests++;
+        waiting = store.isWaiting(LoadMoreListAction<ItemModel>);
+        store.dispatch(LoadMoreListAction(itemKind));
+        return FakeHttpClientAdapter.response({
+          'items': [const ItemModel(uiName: 'second', id: 'second').toJson()],
+          'totalItems': 2,
+          'totalPages': 2,
+          'currentPage': 2,
+          'pageSize': 1,
+        });
+      });
 
-      await store.dispatchAndWait(LoadMoreItemsAction());
+      await store.dispatchAndWait(LoadMoreListAction(itemKind));
 
       expect(waiting, isTrue);
       expect(requests, 1);
-      expect(store.isWaiting(LoadMoreItemsAction), isFalse);
+      expect(store.isWaiting(LoadMoreListAction<ItemModel>), isFalse);
       expect(store.state.items.items.map((item) => item.id), [
         'first',
         'second',
@@ -74,14 +68,14 @@ void main() {
     });
   });
 
-  group('ItemAddAction', () {
+  group('AddModelAction<ItemModel>', () {
     test('selects the added item', () async {
       final store = Store<AppState>(initialState: const AppState());
       const added = ItemModel(uiName: 'new-item', id: 'new-id');
       ApiService().itemApi.apiClient.dio.httpClientAdapter =
           FakeHttpClientAdapter.json(added.toJson());
 
-      await store.dispatchAndWait(ItemAddAction(added));
+      await store.dispatchAndWait(AddModelAction(itemKind, added));
 
       expect(store.state.selectedItem?.id, 'new-id');
     });
@@ -104,7 +98,7 @@ void main() {
       ApiService().itemApi.apiClient.dio.httpClientAdapter =
           FakeHttpClientAdapter.json(added.toJson());
 
-      await store.dispatchAndWait(ItemAddAction(added));
+      await store.dispatchAndWait(AddModelAction(itemKind, added));
 
       expect(store.state.selectedItemComponents, isEmpty);
     });
@@ -140,7 +134,7 @@ void main() {
       });
 
       const newItem = ItemModel(uiName: 'My Sword');
-      await store.dispatchAndWait(ItemAddAction(newItem));
+      await store.dispatchAndWait(AddModelAction(itemKind, newItem));
 
       expect(sentBody?['projectId'], 'proj-xyz');
       expect(store.state.items.items.last.projectId, 'proj-xyz');
@@ -149,7 +143,7 @@ void main() {
 
   // The backend's update response never carries relationships (they have
   // their own endpoints) — saving the form must not wipe them locally.
-  group('ItemDatabaseUpdate relationships', () {
+  group('ModelDatabaseUpdate<ItemModel> relationships', () {
     test('keeps the loaded lore, enchantments and flags in the selection, '
         'the list gets the saved state only', () async {
       const lore = PaginatedResult<ItemLoreDto>(
@@ -192,7 +186,7 @@ void main() {
             'comment': 'Sharp',
           });
 
-      await store.dispatchAndWait(ItemDatabaseUpdate());
+      await store.dispatchAndWait(ModelDatabaseUpdate(itemKind));
 
       final selected = store.state.selectedItem!;
       expect(selected.comment, 'Sharp');
@@ -208,7 +202,7 @@ void main() {
     });
   });
 
-  group('ItemNotesUpdateAction', () {
+  group('ModelNotesUpdateAction<ItemModel>', () {
     test('replaces the list entry and only patches the notes into a '
         'selection of the same item', () async {
       const listed = ItemModel(id: 'item-1', uiName: 'Sword');
@@ -234,7 +228,9 @@ void main() {
             'comment': 'Boss drop',
           });
 
-      await store.dispatchAndWait(ItemNotesUpdateAction(listed, 'Boss drop'));
+      await store.dispatchAndWait(
+        ModelNotesUpdateAction(itemKind, listed, 'Boss drop'),
+      );
 
       expect(store.state.items.items.single.comment, 'Boss drop');
       expect(store.state.selectedItem!.comment, 'Boss drop');
@@ -264,13 +260,15 @@ void main() {
             'comment': 'Boss drop',
           });
 
-      await store.dispatchAndWait(ItemNotesUpdateAction(listed, 'Boss drop'));
+      await store.dispatchAndWait(
+        ModelNotesUpdateAction(itemKind, listed, 'Boss drop'),
+      );
 
       expect(store.state.selectedItem, other);
     });
   });
 
-  group('ItemCopyAction', () {
+  group('CopyModelsAction<ItemModel>', () {
     const project = Project(id: 'p1', displayName: 'P1', key: 'p1');
     const source = ItemModel(
       id: 'item-1',
@@ -306,7 +304,8 @@ void main() {
             });
 
         await store.dispatchAndWait(
-          ItemCopyAction(
+          CopyModelsAction(
+            itemKind,
             source,
             const CopyModelResult(
               targetProject: project,
@@ -341,7 +340,8 @@ void main() {
             });
 
         await store.dispatchAndWait(
-          ItemCopyAction(
+          CopyModelsAction(
+            itemKind,
             unscoped,
             const CopyModelResult(
               targetProject: project,
@@ -379,7 +379,8 @@ void main() {
             });
 
         await store.dispatchAndWait(
-          ItemCopyAction(
+          CopyModelsAction(
+            itemKind,
             unscoped,
             const CopyModelResult(
               targetProject: project,
@@ -405,7 +406,8 @@ void main() {
             });
 
         await store.dispatchAndWait(
-          ItemCopyAction(
+          CopyModelsAction(
+            itemKind,
             source,
             const CopyModelResult(
               targetProject: project,
@@ -433,7 +435,8 @@ void main() {
       // The store has no wrapError, so a backend error reaches the caller.
       await expectLater(
         store.dispatchAndWait(
-          ItemCopyAction(
+          CopyModelsAction(
+            itemKind,
             source,
             const CopyModelResult(
               targetProject: project,

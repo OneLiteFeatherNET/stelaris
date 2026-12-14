@@ -12,6 +12,9 @@ import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/actions/paginated_loading.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// The project's functions: lists them through a [ModelPage], creates and
 /// deletes them. Tapping one opens its detail route.
@@ -22,7 +25,8 @@ class ExpressionFunctionPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return StoreConnector<AppState, ExpressionFunctionViewModel>(
       vm: () => ExpressionFunctionVmFactory(),
-      onInit: (store) => store.dispatchAndWait(InitExpressionFunctionAction()),
+      onInit: (store) =>
+          store.dispatchAndWait(InitListAction(expressionFunctionKind)),
       builder: (context, vm) {
         return ModelPage<ExpressionFunctionModel>(
           entry: NavigationEntry.function,
@@ -35,7 +39,8 @@ class ExpressionFunctionPage extends StatelessWidget {
           keySelector: (model) => model.name,
           notes: ModelNotes(
             read: (model) => model.comment,
-            update: ExpressionFunctionNotesUpdateAction.new,
+            update: (model, notes) =>
+                ModelNotesUpdateAction(expressionFunctionKind, model, notes),
           ),
           projectKey: vm.projectKey,
           matchesFilter: (model, filter) => true,
@@ -45,16 +50,21 @@ class ExpressionFunctionPage extends StatelessWidget {
             vm.projectKey,
           ),
           onModelTap: (model) {
-            context.dispatch(SelectExpressionFunctionAction(model));
+            context.dispatch(SelectModelAction(expressionFunctionKind, model));
             context.goToPage(detailLocation(NavigationEntry.function.route));
           },
-          onRefresh: () => context.dispatchListLoad(RefreshExpressionFunctionAction.new),
-          loadAction: InitExpressionFunctionAction,
-          onRetry: () => context.dispatch(InitExpressionFunctionAction()),
+          onRefresh: () => context.dispatchListLoad(
+            () => RefreshListAction(expressionFunctionKind),
+          ),
+          loadAction: InitListAction<ExpressionFunctionModel>,
+          onRetry: () =>
+              context.dispatch(InitListAction(expressionFunctionKind)),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore
-              ? () => context.dispatchListLoad(LoadMoreExpressionFunctionsAction.new)
+              ? () => context.dispatchListLoad(
+                  () => LoadMoreListAction(expressionFunctionKind),
+                )
               : null,
         );
       },

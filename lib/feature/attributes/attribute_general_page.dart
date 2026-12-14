@@ -1,7 +1,6 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris_models/stelaris_models.dart';
-import 'package:stelaris/api/state/actions/attribute_actions.dart';
 import 'package:stelaris/api/state/actions/unsaved_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/factory/attribute/selected_attribute_state.dart';
@@ -13,6 +12,8 @@ import 'package:stelaris/util/formatter/formatters.dart';
 import 'package:stelaris/util/functions.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/util/validators.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// The attribute's page: whether its value is synced to the client, its
 /// minimum, default and maximum value and the translation key of its name.
@@ -29,7 +30,7 @@ class AttributeGeneralPage extends StatelessWidget {
   /// header's save sends it to the backend.
   static void _stage(BuildContext context, AttributeModel attribute) {
     context
-      ..dispatch(UpdateAttributeAction(attribute))
+      ..dispatch(UpdateModelAction(attributeKind, attribute))
       ..dispatch(MarkUnsavedChangesAction(NavigationEntry.attributes));
   }
 

@@ -10,6 +10,9 @@ import 'package:stelaris/api/state/actions/expression/expression_function_action
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/actions/paginated_loading.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 import '../../../support/fake_http_client_adapter.dart';
 
@@ -83,32 +86,34 @@ Map<String, Object?> _page(List<Map<String, Object?>> items) => {
 };
 
 void main() {
-  test(
-    'InitExpressionFunctionAction loads the first page of the open project',
-    () async {
-      final store = Store<AppState>(
-        initialState: const AppState(selectedProject: project),
-      );
-      ApiService().expressionFunctionApi.apiClient.dio.httpClientAdapter =
-          _RoutingAdapter({
-            'expression-function': (200, _page([_functionJson])),
-          });
+  test('InitListAction<ExpressionFunctionModel> loads the first page of the open project', () async {
+    final store = Store<AppState>(
+      initialState: const AppState(selectedProject: project),
+    );
+    ApiService().expressionFunctionApi.apiClient.dio.httpClientAdapter =
+        _RoutingAdapter({
+          'expression-function': (200, _page([_functionJson])),
+        });
 
-      await store.dispatchAndWait(InitExpressionFunctionAction());
+    await store.dispatchAndWait(InitListAction(expressionFunctionKind));
 
-      expect(store.state.expressionFunctions.items.map((f) => f.id), ['f1']);
-      expect(store.isWaiting(LoadMoreExpressionFunctionsAction), isFalse);
-    },
-  );
+    expect(store.state.expressionFunctions.items.map((f) => f.id), ['f1']);
+    expect(
+      store.isWaiting(LoadMoreListAction<ExpressionFunctionModel>),
+      isFalse,
+    );
+  });
 
-  test('SelectExpressionFunctionAction selects the function and drops an earlier rejection', () async {
+  test('SelectModelAction<ExpressionFunctionModel> selects the function and drops an earlier rejection', () async {
     final store = Store<AppState>(
       initialState: const AppState(
         expressionFunctionProblem: ProblemDetail(title: 'Old', status: 400),
       ),
     );
 
-    await store.dispatchAndWait(SelectExpressionFunctionAction(_function));
+    await store.dispatchAndWait(
+      SelectModelAction(expressionFunctionKind, _function),
+    );
 
     expect(store.state.selectedExpressionFunction, _function);
     expect(store.state.expressionFunctionProblem, isNull);
@@ -332,7 +337,7 @@ void main() {
     expect(store.state.expressionFunctionProblem, isNull);
   });
 
-  test('ExpressionFunctionNotesUpdateAction saves the notes and only patches them into a selection of the same function', () async {
+  test('ModelNotesUpdateAction<ExpressionFunctionModel> saves the notes and only patches them into a selection of the same function', () async {
     // The selection carries an unsaved rename that must survive.
     final store = Store<AppState>(
       initialState: AppState(
@@ -353,7 +358,7 @@ void main() {
         FakeHttpClientAdapter.json({..._functionJson, 'comment': 'Boss room'});
 
     await store.dispatchAndWait(
-      ExpressionFunctionNotesUpdateAction(_function, 'Boss room'),
+      ModelNotesUpdateAction(expressionFunctionKind, _function, 'Boss room'),
     );
 
     expect(store.state.expressionFunctions.items.single.comment, 'Boss room');

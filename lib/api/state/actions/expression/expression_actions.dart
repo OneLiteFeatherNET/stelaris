@@ -1,80 +1,9 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:flutter/foundation.dart';
 import 'package:stelaris/api/api_service.dart';
-import 'package:stelaris/api/state/actions/model_actions.dart';
-import 'package:stelaris/api/state/actions/paginated_loading.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/expression_validation_state.dart';
-import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
-
-final _expressions = ModelKind<ExpressionModel>(
-  of: (state) => state.expressions,
-  withList: (state, list) => state.copyWith(expressions: list),
-  api: () => ApiService().expressionApi,
-  selectedOf: (state) => state.selectedExpression,
-  withSelected: (state, model) => state.copyWith(selectedExpression: model),
-  entry: NavigationEntry.expression,
-  // The check of the formula belongs to the selection it was made for.
-  resetSelectionState: (state) => state.copyWith(expressionValidation: null),
-);
-
-/// Selects [model] for its detail page and drops the expression section's
-/// pending edits.
-class SelectExpressionAction extends SelectModelAction<ExpressionModel> {
-  SelectExpressionAction(ExpressionModel model) : super(_expressions, model);
-}
-
-/// Clears the selection when the detail page is left.
-class RemoveSelectedExpression
-    extends RemoveSelectModelAction<ExpressionModel> {
-  RemoveSelectedExpression() : super(_expressions);
-}
-
-/// Refetches the first page of the expressions and replaces what was loaded.
-class RefreshExpressionAction extends RefreshListAction<ExpressionModel> {
-  RefreshExpressionAction() : super(_expressions);
-}
-
-/// Loads the first page of the expressions when none is loaded.
-class InitExpressionAction extends InitListAction<ExpressionModel> {
-  InitExpressionAction() : super(_expressions);
-}
-
-/// Appends the next page of the expressions. While it loads,
-/// `isWaiting(LoadMoreExpressionsAction)` is true.
-class LoadMoreExpressionsAction extends LoadMoreListAction<ExpressionModel> {
-  LoadMoreExpressionsAction() : super(_expressions);
-}
-
-/// Deletes [model] in the backend and drops it from the list.
-class ExpressionRemoveAction extends RemoveModelAction<ExpressionModel> {
-  ExpressionRemoveAction(ExpressionModel model) : super(_expressions, model);
-}
-
-/// Creates [model] in the backend and selects it.
-class ExpressionAddAction extends AddModelAction<ExpressionModel> {
-  ExpressionAddAction(ExpressionModel model) : super(_expressions, model);
-}
-
-/// Stages [newEntry] as the selection. The header's save sends it to the
-/// backend through [ExpressionDatabaseUpdate].
-class UpdateExpressionAction extends UpdateModelAction<ExpressionModel> {
-  UpdateExpressionAction(ExpressionModel newEntry)
-    : super(_expressions, newEntry);
-}
-
-/// Saves the selection in the backend.
-class ExpressionDatabaseUpdate extends ModelDatabaseUpdate<ExpressionModel> {
-  ExpressionDatabaseUpdate() : super(_expressions);
-}
-
-/// Saves new [notes] for [model] straight from the overview.
-class ExpressionNotesUpdateAction
-    extends ModelNotesUpdateAction<ExpressionModel> {
-  ExpressionNotesUpdateAction(ExpressionModel model, String? notes)
-    : super(_expressions, model, notes);
-}
 
 /// Asks the backend whether the selected formula [expression] parses and which
 /// of the declared [variables] (their names) it reads. Typing dispatches it

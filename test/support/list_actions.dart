@@ -1,6 +1,8 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stelaris/api/api_service.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/actions/paginated_loading.dart';
 import 'package:stelaris/api/state/actions/project/project_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/util/copy_model_result.dart';
@@ -12,25 +14,29 @@ import 'recording_http_client_adapter.dart';
 /// Tests what the list actions of every model kind share: loading the list,
 /// adding to it, removing from it and copying into it.
 ///
-/// [model] builds a model of the kind, [listOf] and [withList] read and
-/// write its list in the state, [isLoadingMore] tells whether the next page is loading,
-/// [selectedOf] and [withSelected] read and write its selection.
-void listActionTests<T extends DataModel>({
+/// [kind] is the kind under test and [model] builds one of its models. A kind
+/// that can't be copied passes [copies] false; its copy tests are left out.
+void listActionTests<T extends ProjectContent<T>>({
+  required ModelKind<T> kind,
   required T Function(String id, {String? projectId}) model,
-  required PaginatedResult<T> Function(AppState state) listOf,
-  required AppState Function(AppState state, PaginatedResult<T> list) withList,
-  required bool Function(Store<AppState> store) isLoadingMore,
-  required T? Function(AppState state) selectedOf,
-  required AppState Function(AppState state, T model) withSelected,
-  required ReduxAction<AppState> Function() init,
-  required ReduxAction<AppState> Function() loadMore,
-  required ReduxAction<AppState> Function() refresh,
-  required ReduxAction<AppState> Function(T model) add,
-  required ReduxAction<AppState> Function(T model) remove,
-  /// Null for a kind of model that can't be copied, its copy tests are left
-  /// out.
-  ReduxAction<AppState> Function(T model, CopyModelResult result)? copy,
+  bool copies = true,
 }) {
+  PaginatedResult<T> listOf(AppState state) => kind.of(state);
+  AppState withList(AppState state, PaginatedResult<T> list) =>
+      kind.withList(state, list);
+  bool isLoadingMore(Store<AppState> store) =>
+      store.isWaiting(LoadMoreListAction<T>);
+  T? selectedOf(AppState state) => kind.selectedOf(state);
+  AppState withSelected(AppState state, T model) =>
+      kind.withSelected(state, model);
+  ReduxAction<AppState> init() => InitListAction(kind);
+  ReduxAction<AppState> loadMore() => LoadMoreListAction(kind);
+  ReduxAction<AppState> refresh() => RefreshListAction(kind);
+  ReduxAction<AppState> add(T model) => AddModelAction(kind, model);
+  ReduxAction<AppState> remove(T model) => RemoveModelAction(kind, model);
+  final ReduxAction<AppState> Function(T model, CopyModelResult result)? copy =
+      copies ? (model, result) => CopyModelsAction(kind, model, result) : null;
+
   /// Answers every request with [json]. All model APIs share one client.
   void respond(Object json) {
     ApiService().itemApi.apiClient.dio.httpClientAdapter =

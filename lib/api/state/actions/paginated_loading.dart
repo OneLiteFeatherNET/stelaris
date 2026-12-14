@@ -59,7 +59,7 @@ mixin ReportsListLoadFailure on ReduxAction<AppState> {
 ///
 /// A failed load doesn't throw, see [ReportsListLoadFailure]: the overview
 /// shows the reason while nothing is loaded.
-abstract class InitListAction<T extends DataModel>
+class InitListAction<T extends DataModel>
     extends ReduxAction<AppState>
     with ReportsListLoadFailure {
   InitListAction(this.list);
@@ -78,7 +78,7 @@ abstract class InitListAction<T extends DataModel>
 /// While it loads, `isWaiting` is true for the concrete action type, and
 /// another one of that type dispatched meanwhile is dropped. A failed load
 /// doesn't throw, see [ReportsListLoadFailure].
-abstract class LoadMoreListAction<T extends DataModel>
+class LoadMoreListAction<T extends DataModel>
     extends ReduxAction<AppState>
     with NonReentrant, ReportsListLoadFailure {
   LoadMoreListAction(this.list);
@@ -108,7 +108,7 @@ abstract class LoadMoreListAction<T extends DataModel>
 /// however many pages that was. Used by the manual refresh of the overview.
 /// A failed refresh keeps the list and doesn't throw, see
 /// [ReportsListLoadFailure].
-abstract class RefreshListAction<T extends DataModel>
+class RefreshListAction<T extends DataModel>
     extends ReduxAction<AppState>
     with ReportsListLoadFailure {
   RefreshListAction(this.list);

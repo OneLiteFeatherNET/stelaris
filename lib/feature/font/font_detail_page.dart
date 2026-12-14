@@ -3,7 +3,6 @@ import 'package:stelaris/feature/asset/picker/pick_asset_file.dart';
 import 'package:stelaris/feature/asset/picker/picked_asset_file.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris_models/stelaris_models.dart';
-import 'package:stelaris/api/state/actions/font/font_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/feature/font/chars/font_char_page.dart';
@@ -13,6 +12,8 @@ import 'package:stelaris/feature/model/detail_tabs.dart';
 import 'package:stelaris/feature/model/model_detail_shell.dart';
 import 'package:stelaris/feature/model/model_detail_tab_bar.dart';
 import 'package:stelaris/util/l10n_ext.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// The detail view reached by tapping a font card in [FontPage].
 ///
@@ -43,7 +44,8 @@ class FontDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return StoreConnector<AppState, _FontDetailView>(
       vm: () => _FontDetailFactory(),
-      onDispose: (store) => store.dispatch(RemoveSelectedFont(), notify: false),
+      onDispose: (store) =>
+          store.dispatch(RemoveSelectModelAction(fontKind), notify: false),
       // Above the header, whose Save depends on the selected tab.
       builder: (context, vm) => DefaultTabController(
         // Keyed by the requested tab: a new ?tab= on the same route has to
@@ -62,7 +64,7 @@ class FontDetailPage extends StatelessWidget {
               keySelector: (model) => model.key ?? '',
               deleteTitle: context.l10n.dialog_font_delete_title,
               deleteWarning: context.l10n.delete_dialog_related_font,
-              removeAction: FontRemoveAction.new,
+              removeAction: (model) => RemoveModelAction(fontKind, model),
               readNotes: (model) => model.comment,
               tabs: tabs,
             ),

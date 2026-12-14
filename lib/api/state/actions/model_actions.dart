@@ -11,8 +11,10 @@ import 'package:stelaris_models/stelaris_models.dart';
 /// list (see [ModelList]), its selection and the page it is edited on. The
 /// project and notes are written through [ProjectContent].
 ///
-/// Each kind describes itself once; its actions are thin subclasses of the
-/// ones below that pass this description on.
+/// Each kind describes itself once, in `model_kinds.dart`, and the actions
+/// below take that description: `AddModelAction(itemKind, item)`. Actions
+/// of different kinds don't block each other, as their type differs by
+/// [T] (`AddModelAction<ItemModel>`).
 class ModelKind<T extends ProjectContent<T>> extends ModelList<T> {
   ModelKind({
     required super.of,
@@ -56,6 +58,24 @@ class ModelKind<T extends ProjectContent<T>> extends ModelList<T> {
         : model;
   }
 
+  /// [state] with nothing of this kind loaded or selected, as when another
+  /// project opens.
+  AppState cleared(AppState state) => resetSelectionState(
+    withSelected(
+      withList(
+        state,
+        PaginatedResult<T>(
+          items: <T>[],
+          totalItems: 0,
+          totalPages: 0,
+          currentPage: 1,
+          pageSize: 0,
+        ),
+      ),
+      null,
+    ),
+  );
+
   static AppState _unchanged(AppState state) => state;
 
   static T _saved<T>(T saved, T local) => saved;
@@ -63,7 +83,7 @@ class ModelKind<T extends ProjectContent<T>> extends ModelList<T> {
 
 /// Selects [model] for its detail page. The page's unsaved edits go with the
 /// previous selection.
-abstract class SelectModelAction<T extends ProjectContent<T>>
+class SelectModelAction<T extends ProjectContent<T>>
     extends ReduxAction<AppState> {
   SelectModelAction(this.kind, this.model);
 
@@ -77,7 +97,7 @@ abstract class SelectModelAction<T extends ProjectContent<T>>
 }
 
 /// Clears the selection when the detail page is left.
-abstract class RemoveSelectModelAction<T extends ProjectContent<T>>
+class RemoveSelectModelAction<T extends ProjectContent<T>>
     extends ReduxAction<AppState> {
   RemoveSelectModelAction(this.kind);
 
@@ -94,7 +114,7 @@ abstract class RemoveSelectModelAction<T extends ProjectContent<T>>
 
 /// Stages [newEntry] as the selection. The header's save sends it to the
 /// backend through [ModelDatabaseUpdate].
-abstract class UpdateModelAction<T extends ProjectContent<T>>
+class UpdateModelAction<T extends ProjectContent<T>>
     extends ReduxAction<AppState> {
   UpdateModelAction(this.kind, this.newEntry);
 
@@ -108,8 +128,7 @@ abstract class UpdateModelAction<T extends ProjectContent<T>>
 
 /// Creates [model] in the backend, in the open project when it names none,
 /// adds the backend's copy to the list and selects it.
-abstract class AddModelAction<T extends ProjectContent<T>>
-    extends ReduxAction<AppState>
+class AddModelAction<T extends ProjectContent<T>> extends ReduxAction<AppState>
     with NonReentrant {
   AddModelAction(this.kind, this.model);
 
@@ -126,7 +145,7 @@ abstract class AddModelAction<T extends ProjectContent<T>>
 
 /// Copies [source] as described by [result]. The copy joins the list only
 /// when it landed in the open project; the selection is left alone.
-abstract class CopyModelsAction<T extends ProjectContent<T>>
+class CopyModelsAction<T extends ProjectContent<T>>
     extends ReduxAction<AppState>
     with NonReentrant, CopyModelAction {
   CopyModelsAction(this.kind, this.source, this.result);
@@ -155,7 +174,7 @@ abstract class CopyModelsAction<T extends ProjectContent<T>>
 }
 
 /// Deletes [model] in the backend and drops it from the list.
-abstract class RemoveModelAction<T extends ProjectContent<T>>
+class RemoveModelAction<T extends ProjectContent<T>>
     extends ReduxAction<AppState> {
   RemoveModelAction(this.kind, this.model);
 
@@ -179,7 +198,7 @@ abstract class RemoveModelAction<T extends ProjectContent<T>>
 /// like a fresh list fetch; the selection gets it through
 /// [ModelKind.keepLoaded], read after the await so changes made meanwhile
 /// aren't lost.
-abstract class ModelDatabaseUpdate<T extends ProjectContent<T>>
+class ModelDatabaseUpdate<T extends ProjectContent<T>>
     extends ReduxAction<AppState>
     with Throttle {
   ModelDatabaseUpdate(this.kind);
@@ -210,7 +229,7 @@ abstract class ModelDatabaseUpdate<T extends ProjectContent<T>>
 /// replaced with the backend's response. A selection of the same model only
 /// gets the new notes: its other fields may hold unsaved edits, and a later
 /// save must not send the old notes back.
-abstract class ModelNotesUpdateAction<T extends ProjectContent<T>>
+class ModelNotesUpdateAction<T extends ProjectContent<T>>
     extends ReduxAction<AppState>
     with NonReentrant {
   ModelNotesUpdateAction(this.kind, this.model, this.notes);

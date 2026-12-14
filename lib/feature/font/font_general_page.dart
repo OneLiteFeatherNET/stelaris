@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:stelaris/api/state/actions/font/font_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/factory/font/selected_font_state.dart';
 import 'package:stelaris/feature/asset/picker/pick_asset_file.dart';
@@ -21,6 +20,8 @@ import 'package:stelaris/util/validators.dart';
 import 'package:stelaris/api/state/actions/unsaved_actions.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// The font's General tab: its provider and the face it renders with
 /// (texture, ascent, height), each field a card that opens a dialog. The
@@ -38,7 +39,7 @@ class FontGeneralPage extends StatelessWidget {
   /// save sends it to the backend.
   static void _stage(BuildContext context, FontModel font) {
     context
-      ..dispatch(UpdateFontAction(font))
+      ..dispatch(UpdateModelAction(fontKind, font))
       ..dispatch(MarkUnsavedChangesAction(NavigationEntry.font));
   }
 

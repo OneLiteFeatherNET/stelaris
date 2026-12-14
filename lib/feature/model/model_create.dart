@@ -1,12 +1,6 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:stelaris/api/state/actions/attribute_actions.dart';
-import 'package:stelaris/api/state/actions/font/font_actions.dart';
-import 'package:stelaris/api/state/actions/item_actions.dart';
-import 'package:stelaris/api/state/actions/advancement_actions.dart';
-import 'package:stelaris/api/state/actions/expression/expression_actions.dart';
 import 'package:stelaris/api/state/actions/expression/expression_function_actions.dart';
-import 'package:stelaris/api/state/actions/sound/sound_actions.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/feature/blockstate/block_state_create_dialog.dart';
 import 'package:stelaris/feature/dialogs/model_create_dialog.dart';
@@ -18,6 +12,8 @@ import 'package:stelaris_models/stelaris_models.dart';
 import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/feature/base/snackbar/info_bar.dart';
 import 'package:stelaris/api/state/app_state.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// Opens the create dialog for [entry]'s kind of model - the one its list's
 /// Add button shows - and adds what is submitted to [projectKey]'s project.
@@ -64,10 +60,12 @@ Future<bool> openModelCreateDialog(
             : null,
         onSubmit: (name, key) async {
           final ReduxAction<AppState> action = switch (entry) {
-            NavigationEntry.items => ItemAddAction(
+            NavigationEntry.items => AddModelAction(
+              itemKind,
               ItemModel(uiName: name, key: key),
             ),
-            NavigationEntry.font => FontAddAction(
+            NavigationEntry.font => AddModelAction(
+              fontKind,
               FontModel(
                 uiName: name,
                 key: key,
@@ -75,10 +73,12 @@ Future<bool> openModelCreateDialog(
                 height: defaultFontHeight,
               ),
             ),
-            NavigationEntry.sound => SoundAddAction(
+            NavigationEntry.sound => AddModelAction(
+              soundKind,
               SoundEventModel(uiName: name, key: key),
             ),
-            NavigationEntry.expression => ExpressionAddAction(
+            NavigationEntry.expression => AddModelAction(
+              expressionKind,
               ExpressionModel(uiName: name, expression: ''),
             ),
             NavigationEntry.function => ExpressionFunctionAddAction(
@@ -88,10 +88,12 @@ Future<bool> openModelCreateDialog(
                 body: defaultFunctionBody,
               ),
             ),
-            NavigationEntry.advancements => AdvancementAddAction(
+            NavigationEntry.advancements => AddModelAction(
+              advancementKind,
               AdvancementModel(uiName: name, key: key),
             ),
-            NavigationEntry.attributes => AttributeAddAction(
+            NavigationEntry.attributes => AddModelAction(
+              attributeKind,
               AttributeModel(
                 uiName: name,
                 key: key,

@@ -1,6 +1,5 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:stelaris/api/state/actions/expression/expression_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/factory/expression/expression_vm_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
@@ -13,6 +12,9 @@ import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/actions/paginated_loading.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// The expression management page: lists the project's expressions through
 /// a [ModelPage], creates and deletes them. Tapping one opens its detail
@@ -24,7 +26,7 @@ class ExpressionPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return StoreConnector<AppState, ExpressionViewModel>(
       vm: () => ExpressionVmFactory(),
-      onInit: (store) => store.dispatchAndWait(InitExpressionAction()),
+      onInit: (store) => store.dispatchAndWait(InitListAction(expressionKind)),
       builder: (context, vm) {
         return ModelPage<ExpressionModel>(
           entry: NavigationEntry.expression,
@@ -35,13 +37,14 @@ class ExpressionPage extends StatelessWidget {
           ),
           deleteTitle: context.l10n.dialog_expression_delete_title,
           mapToDeleteSuccessfully: (value) =>
-            context.dispatchDelete(ExpressionRemoveAction(value)),
+            context.dispatchDelete(RemoveModelAction(expressionKind, value)),
           models: vm.models,
           nameSelector: (model) => model.uiName,
           keySelector: (model) => '',
           notes: ModelNotes(
             read: (model) => model.comment,
-            update: ExpressionNotesUpdateAction.new,
+            update: (model, notes) =>
+                ModelNotesUpdateAction(expressionKind, model, notes),
           ),
           projectKey: vm.projectKey,
           matchesFilter: (model, filter) => true,
@@ -51,16 +54,19 @@ class ExpressionPage extends StatelessWidget {
             vm.projectKey,
           ),
           onModelTap: (model) {
-            context.dispatch(SelectExpressionAction(model));
+            context.dispatch(SelectModelAction(expressionKind, model));
             context.goToPage(detailLocation(NavigationEntry.expression.route));
           },
-          onRefresh: () => context.dispatchListLoad(RefreshExpressionAction.new),
-          loadAction: InitExpressionAction,
-          onRetry: () => context.dispatch(InitExpressionAction()),
+          onRefresh: () =>
+              context.dispatchListLoad(() => RefreshListAction(expressionKind)),
+          loadAction: InitListAction<ExpressionModel>,
+          onRetry: () => context.dispatch(InitListAction(expressionKind)),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore
-              ? () => context.dispatchListLoad(LoadMoreExpressionsAction.new)
+              ? () => context.dispatchListLoad(
+                  () => LoadMoreListAction(expressionKind),
+                )
               : null,
         );
       },

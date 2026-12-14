@@ -1,7 +1,6 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris_models/stelaris_models.dart';
-import 'package:stelaris/api/state/actions/item_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/factory/item/item_vm_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
@@ -14,6 +13,9 @@ import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/feature/model/model_copy.dart';
 import 'package:stelaris/util/page_navigation.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/actions/paginated_loading.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// A widget that represents the item management page.
 ///
@@ -29,7 +31,7 @@ class ItemPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return StoreConnector<AppState, ItemViewModel>(
       vm: () => ItemVmFactory(),
-      onInit: (store) => store.dispatchAndWait(InitItemAction()),
+      onInit: (store) => store.dispatchAndWait(InitListAction(itemKind)),
       builder: (context, vm) {
         return ModelPage<ItemModel>(
           entry: NavigationEntry.items,
@@ -41,18 +43,20 @@ class ItemPage extends StatelessWidget {
           deleteTitle: context.l10n.dialog_item_delete_title,
           deleteWarning: context.l10n.delete_dialog_related_item,
           mapToDeleteSuccessfully: (value) =>
-            context.dispatchDelete(ItemRemoveAction(value)),
+            context.dispatchDelete(RemoveModelAction(itemKind, value)),
           models: vm.itemModels,
           nameSelector: (model) => model.uiName,
           keySelector: (model) => model.key ?? '',
           notes: ModelNotes(
             read: (model) => model.comment,
-            update: ItemNotesUpdateAction.new,
+            update: (model, notes) =>
+                ModelNotesUpdateAction(itemKind, model, notes),
           ),
           copy: ModelCopy(
             title: (l10n) => l10n.dialog_item_copy,
             relations: itemCopyRelations,
-            action: ItemCopyAction.new,
+            action: (source, result) =>
+                CopyModelsAction(itemKind, source, result),
           ),
           projectKey: vm.projectKey,
           matchesFilter: (model, filter) => true,
@@ -62,16 +66,18 @@ class ItemPage extends StatelessWidget {
             vm.projectKey,
           ),
           onModelTap: (model) {
-            context.dispatch(SelectedItemAction(model));
+            context.dispatch(SelectModelAction(itemKind, model));
             context.goToPage(detailLocation(NavigationEntry.items.route));
           },
-          onRefresh: () => context.dispatchListLoad(RefreshItemAction.new),
-          loadAction: InitItemAction,
-          onRetry: () => context.dispatch(InitItemAction()),
+          onRefresh: () =>
+              context.dispatchListLoad(() => RefreshListAction(itemKind)),
+          loadAction: InitListAction<ItemModel>,
+          onRetry: () => context.dispatch(InitListAction(itemKind)),
           hasMore: vm.hasNextPage,
           isLoadingMore: vm.isLoadingMore,
           onLoadMore: vm.hasNextPage && !vm.isLoadingMore
-              ? () => context.dispatchListLoad(LoadMoreItemsAction.new)
+              ? () =>
+                    context.dispatchListLoad(() => LoadMoreListAction(itemKind))
               : null,
         );
       },

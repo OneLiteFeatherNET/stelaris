@@ -13,6 +13,8 @@ import 'package:stelaris/feature/model/model_detail_shell.dart';
 import 'package:stelaris/feature/model/model_detail_tab_bar.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// The detail view reached by tapping an expression in [ExpressionPage].
 ///
@@ -50,8 +52,10 @@ class _ExpressionDetailPageState extends State<ExpressionDetailPage>
       // The catalog feeds the formula editor on the General tab. It is loaded
       // once, so opening another expression does not request it again.
       onInit: (store) => store.dispatch(LoadExpressionCatalogAction()),
-      onDispose: (store) =>
-          store.dispatch(RemoveSelectedExpression(), notify: false),
+      onDispose: (store) => store.dispatch(
+        RemoveSelectModelAction(expressionKind),
+        notify: false,
+      ),
       onInitialBuild: (context, store, vm) => startPreviewValues(vm.id),
       onDidChange: (context, store, vm) =>
           syncPreviewValues(vm.id, vm.variableNames),

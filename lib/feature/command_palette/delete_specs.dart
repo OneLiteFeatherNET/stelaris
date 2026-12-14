@@ -1,12 +1,6 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:stelaris/api/state/actions/attribute_actions.dart';
-import 'package:stelaris/api/state/actions/font/font_actions.dart';
-import 'package:stelaris/api/state/actions/item_actions.dart';
-import 'package:stelaris/api/state/actions/advancement_actions.dart';
-import 'package:stelaris/api/state/actions/expression/expression_actions.dart';
 import 'package:stelaris/api/state/actions/expression/expression_function_actions.dart';
-import 'package:stelaris/api/state/actions/sound/sound_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/feature/model/detail_tabs.dart';
@@ -15,6 +9,8 @@ import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// How the palette deletes one kind of model: the same title, warning and
 /// remove action the kind's pages pass to their delete dialog.
@@ -72,7 +68,7 @@ final DeleteSpec<ItemModel> itemDelete = DeleteSpec<ItemModel>(
   entry: NavigationEntry.items,
   title: (l10n) => l10n.dialog_item_delete_title,
   warning: (l10n) => l10n.delete_dialog_related_item,
-  removeAction: ItemRemoveAction.new,
+  removeAction: (model) => RemoveModelAction(itemKind, model),
   selected: (state) => state.selectedItem,
   key: (model) => model.key,
   name: (model) => model.uiName,
@@ -82,7 +78,7 @@ final DeleteSpec<FontModel> fontDelete = DeleteSpec<FontModel>(
   entry: NavigationEntry.font,
   title: (l10n) => l10n.dialog_font_delete_title,
   warning: (l10n) => l10n.delete_dialog_related_font,
-  removeAction: FontRemoveAction.new,
+  removeAction: (model) => RemoveModelAction(fontKind, model),
   selected: (state) => state.selectedFont,
   key: (model) => model.key,
   name: (model) => model.uiName,
@@ -92,7 +88,7 @@ final DeleteSpec<SoundEventModel> soundDelete = DeleteSpec<SoundEventModel>(
   entry: NavigationEntry.sound,
   title: (l10n) => l10n.dialog_sound_delete_title,
   warning: (l10n) => l10n.delete_dialog_related_sound,
-  removeAction: SoundRemoveAction.new,
+  removeAction: (model) => RemoveModelAction(soundKind, model),
   selected: (state) => state.selectedSoundEvent,
   key: (model) => model.key,
   name: (model) => model.uiName,
@@ -102,7 +98,7 @@ final DeleteSpec<ExpressionModel> expressionDelete =
     DeleteSpec<ExpressionModel>(
       entry: NavigationEntry.expression,
       title: (l10n) => l10n.dialog_expression_delete_title,
-      removeAction: ExpressionRemoveAction.new,
+      removeAction: (model) => RemoveModelAction(expressionKind, model),
       selected: (state) => state.selectedExpression,
       key: (model) => null,
       name: (model) => model.uiName,
@@ -122,7 +118,7 @@ final DeleteSpec<AdvancementModel> advancementDelete =
     DeleteSpec<AdvancementModel>(
       entry: NavigationEntry.advancements,
       title: (l10n) => l10n.dialog_advancement_delete_title,
-      removeAction: AdvancementRemoveAction.new,
+      removeAction: (model) => RemoveModelAction(advancementKind, model),
       selected: (state) => state.selectedAdvancement,
       key: (model) => model.key,
       name: (model) => model.uiName,
@@ -131,7 +127,7 @@ final DeleteSpec<AdvancementModel> advancementDelete =
 final DeleteSpec<AttributeModel> attributeDelete = DeleteSpec<AttributeModel>(
   entry: NavigationEntry.attributes,
   title: (l10n) => l10n.dialog_attribute_delete_title,
-  removeAction: AttributeRemoveAction.new,
+  removeAction: (model) => RemoveModelAction(attributeKind, model),
   selected: (state) => state.selectedAttribute,
   key: (model) => model.key,
   name: (model) => model.uiName,

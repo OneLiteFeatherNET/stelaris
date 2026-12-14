@@ -4,13 +4,14 @@ import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/state/app_state.dart';
-import 'package:stelaris/api/state/actions/expression/expression_actions.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/feature/base/edit_card/edit_section_card.dart';
 import 'package:stelaris/feature/expression/expression_formula_controller.dart';
 import 'package:stelaris/feature/expression/expression_general_page.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 import '../../support/pump_in_app.dart';
 
@@ -628,7 +629,9 @@ void main() {
   ) async {
     final store = await _pump(tester, expression: _expression(text: 'a'));
 
-    store.dispatch(SelectExpressionAction(_expression(text: 'radius * 2')));
+    store.dispatch(
+      SelectModelAction(expressionKind, _expression(text: 'radius * 2')),
+    );
     await tester.pumpAndSettle();
 
     final editable = tester.state<EditableTextState>(_formulaEditable);
@@ -641,7 +644,7 @@ void main() {
     final store = await _pump(tester, expression: _expression(text: ''));
     await _type(tester, 'radius * 2');
 
-    store.dispatch(SelectExpressionAction(_expression(text: 'r')));
+    store.dispatch(SelectModelAction(expressionKind, _expression(text: 'r')));
     await tester.pumpAndSettle();
 
     final editable = tester.state<EditableTextState>(_formulaEditable);

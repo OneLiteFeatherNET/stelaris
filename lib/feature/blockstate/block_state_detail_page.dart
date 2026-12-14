@@ -13,11 +13,13 @@ import 'package:stelaris/feature/model/model_detail_shell.dart';
 import 'package:stelaris/util/constants.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 /// Puts [blockState] into the store and marks the page unsaved. The header's
 /// save sends it to the backend.
 void _stage(BuildContext context, BlockStateModel blockState) =>
-    context.dispatch(UpdateBlockStateAction(blockState));
+    context.dispatch(UpdateModelAction(blockStateKind, blockState));
 
 /// The detail view reached by tapping a blockstate card in [BlockStatePage]:
 /// the shared [ModelDetailShell] header with an action to add a rule, and
@@ -51,8 +53,10 @@ class BlockStateDetailPage extends StatelessWidget {
       // The rules are checked against the other contexts of the block, which
       // may lie on a page the list hasn't loaded.
       onInit: (store) => store.dispatch(LoadAllBlockStatesAction()),
-      onDispose: (store) =>
-          store.dispatch(RemoveSelectBlockStateAction(), notify: false),
+      onDispose: (store) => store.dispatch(
+        RemoveSelectModelAction(blockStateKind),
+        notify: false,
+      ),
       builder: (context, vm) => ModelDetailShell(
         entry: NavigationEntry.blockstates,
         title: vm.title,
@@ -71,7 +75,7 @@ class BlockStateDetailPage extends StatelessWidget {
             namespace: blockNamespace,
             deleteTitle: l10n.blockstate_delete_title,
             deleteWarning: l10n.blockstate_delete_warning,
-            removeAction: BlockStateRemoveAction.new,
+            removeAction: (model) => RemoveModelAction(blockStateKind, model),
             readNotes: (model) => model.comment,
           ),
         ],

@@ -5,31 +5,22 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/api/base_api.dart';
-import 'package:stelaris/api/state/actions/attribute_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/list_actions.dart';
 
 void main() {
   listActionTests<AttributeModel>(
+    kind: attributeKind,
     model: (id, {projectId}) =>
         AttributeModel(uiName: id, id: id, projectId: projectId),
-    listOf: (state) => state.attributes,
-    withList: (state, list) => state.copyWith(attributes: list),
-    isLoadingMore: (store) => store.isWaiting(LoadMoreAttributesAction),
-    selectedOf: (state) => state.selectedAttribute,
-    withSelected: (state, model) => state.copyWith(selectedAttribute: model),
-    init: InitAttributeAction.new,
-    loadMore: LoadMoreAttributesAction.new,
-    refresh: RefreshAttributeAction.new,
-    add: AttributeAddAction.new,
-    remove: AttributeRemoveAction.new,
-    copy: AttributeCopyAction.new,
   );
 
-  group('AttributeAddAction', () {
+  group('AddModelAction<AttributeModel>', () {
 
     test('automatically assigns selectedProject.id to added attribute if projectId is null', () async {
       const selectedProject = Project(
@@ -60,14 +51,14 @@ void main() {
       });
 
       const newAttr = AttributeModel(uiName: 'Test Attribute');
-      await store.dispatchAndWait(AttributeAddAction(newAttr));
+      await store.dispatchAndWait(AddModelAction(attributeKind, newAttr));
 
       expect(sentBody?['projectId'], 'proj-xyz');
       expect(store.state.attributes.items.last.projectId, 'proj-xyz');
     });
   });
 
-  group('AttributeDatabaseUpdate', () {
+  group('ModelDatabaseUpdate<AttributeModel>', () {
     test('drops a second save dispatched right after the first', () async {
       const selected = AttributeModel(uiName: 'attr', id: 'a1');
       final store = Store<AppState>(
@@ -89,17 +80,19 @@ void main() {
           .httpClientAdapter =
           FakeHttpClientAdapter.json(selected.toJson());
 
-      final status1 = await store.dispatchAndWait(AttributeDatabaseUpdate());
+      final status1 = await store.dispatchAndWait(
+        ModelDatabaseUpdate(attributeKind),
+      );
       expect(status1.isCompletedOk, isTrue);
 
       // Immediate second dispatch should be aborted by Throttle
-      final action2 = AttributeDatabaseUpdate();
+      final action2 = ModelDatabaseUpdate(attributeKind);
       final status2 = await store.dispatchAndWait(action2);
       expect(status2.isDispatchAborted, isTrue);
     });
   });
 
-  group('AttributeNotesUpdateAction', () {
+  group('ModelNotesUpdateAction<AttributeModel>', () {
     test('replaces the list entry and only patches the notes into a '
         'selection of the same attribute', () async {
       const listed = AttributeModel(id: 'attribute-1', uiName: 'Speed');
@@ -128,7 +121,7 @@ void main() {
       });
 
       await store.dispatchAndWait(
-        AttributeNotesUpdateAction(listed, 'Boss room'),
+        ModelNotesUpdateAction(attributeKind, listed, 'Boss room'),
       );
 
       expect(store.state.attributes.items.single.comment, 'Boss room');
@@ -166,7 +159,7 @@ void main() {
       });
 
       await store.dispatchAndWait(
-        AttributeNotesUpdateAction(listed, 'Boss room'),
+        ModelNotesUpdateAction(attributeKind, listed, 'Boss room'),
       );
 
       expect(store.state.selectedAttribute, other);
