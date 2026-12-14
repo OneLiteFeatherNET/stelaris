@@ -66,7 +66,7 @@ class _ModelGateState extends State<ModelGate> {
 
   Future<void> _open() async {
     if (!mounted) return;
-    if (_isOpen(StoreProvider.state<AppState>(context))) return;
+    if (_isOpen(StoreProvider.state<AppState>(context, notify: false))) return;
     final outcome = await context.dispatchAndCatch(widget.kind.open(widget.id));
     if (!mounted || outcome.ok) return;
     context.showWarningSnackBar(context.l10n.snackbar_model_not_found);

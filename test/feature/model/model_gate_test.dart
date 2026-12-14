@@ -11,6 +11,7 @@ import 'package:stelaris_models/stelaris_models.dart';
 
 import '../../support/held_http_client_adapter.dart';
 import '../../support/recording_http_client_adapter.dart';
+import '../../support/rebuilds.dart';
 
 // All model APIs share one client, so the adapter is set through any of them.
 void main() {
@@ -84,6 +85,27 @@ void main() {
 
     expect(find.text('Detail'), findsOneWidget);
     expect(adapter.lastRequest, isNull);
+  });
+
+  testWidgets('a change elsewhere in the state leaves the gate as it is', (
+    tester,
+  ) async {
+    final (_, store) = await pumpAt(
+      tester,
+      '$listLocation/a1',
+      state: const AppState(
+        selectedProject: project,
+        selectedAttribute: AttributeModel(uiName: 'A', id: 'a1'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final rebuilds = await rebuildsOf<ModelGate>(() async {
+      store.dispatch(ChangeUnrelatedStateAction());
+      await tester.pumpAndSettle();
+    });
+
+    expect(rebuilds, 0);
   });
 
   testWidgets('loads and selects the named model of the project before '

@@ -45,7 +45,11 @@ class _ProjectGateState extends State<ProjectGate> {
 
   Future<void> _select() async {
     if (!mounted) return;
-    if (_isSelected(StoreProvider.state<AppState>(context))) return;
+    final AppState state = StoreProvider.state<AppState>(
+      context,
+      notify: false,
+    );
+    if (_isSelected(state)) return;
     final outcome = await context.dispatchAndCatch(
       EnsureProjectSelectedAction(widget.projectId),
     );
