@@ -58,6 +58,24 @@ class ModelKind<T extends ProjectContent<T>> extends ModelList<T> {
         : model;
   }
 
+  /// [state] with nothing of this kind loaded or selected, as when another
+  /// project opens.
+  AppState cleared(AppState state) => resetSelectionState(
+    withSelected(
+      withList(
+        state,
+        PaginatedResult<T>(
+          items: <T>[],
+          totalItems: 0,
+          totalPages: 0,
+          currentPage: 1,
+          pageSize: 0,
+        ),
+      ),
+      null,
+    ),
+  );
+
   static AppState _unchanged(AppState state) => state;
 
   static T _saved<T>(T saved, T local) => saved;

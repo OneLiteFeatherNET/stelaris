@@ -148,6 +148,65 @@ void main() {
       },
     );
 
+    test('clears the list and selection of every model kind', () {
+      const projectB = Project(
+        id: 'proj-b',
+        displayName: 'Project B',
+        key: 'PROJ_B',
+      );
+      AppState seeded<T extends ProjectContent<T>>(
+        AppState state,
+        ModelKind<T> kind,
+        T model,
+      ) => kind.withSelected(
+        kind.withList(
+          state,
+          PaginatedResult<T>(
+            items: [model],
+            totalItems: 1,
+            totalPages: 1,
+            currentPage: 1,
+            pageSize: 10,
+          ),
+        ),
+        model,
+      );
+      var state = const AppState();
+      state = seeded(state, attributeKind, const AttributeModel(uiName: 'a'));
+      state = seeded(
+        state,
+        advancementKind,
+        const AdvancementModel(uiName: 'a'),
+      );
+      state = seeded(state, itemKind, const ItemModel(uiName: 'a'));
+      state = seeded(state, fontKind, const FontModel(uiName: 'a'));
+      state = seeded(state, soundKind, SoundEventModel(uiName: 'a'));
+      state = seeded(state, blockStateKind, const BlockStateModel(uiName: 'a'));
+      state = seeded(state, expressionKind, const ExpressionModel(uiName: 'a'));
+      state = seeded(
+        state,
+        expressionFunctionKind,
+        const ExpressionFunctionModel(uiName: 'a'),
+      );
+      final store = Store<AppState>(initialState: state);
+
+      store.dispatchSync(SelectProjectAction(projectB));
+
+      for (final ModelKind kind in [
+        attributeKind,
+        advancementKind,
+        itemKind,
+        fontKind,
+        soundKind,
+        blockStateKind,
+        expressionKind,
+        expressionFunctionKind,
+      ]) {
+        expect(kind.of(store.state).items, isEmpty, reason: '${kind.entry}');
+        expect(kind.selectedOf(store.state), isNull, reason: '${kind.entry}');
+      }
+    });
+
     test('clears the components of the selected item and the check of the '
         'formula, which belong to the project that was left', () {
       const projectB = Project(
