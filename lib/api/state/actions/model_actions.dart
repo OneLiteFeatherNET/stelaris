@@ -76,6 +76,10 @@ class ModelKind<T extends ProjectContent<T>> extends ModelList<T> {
     ),
   );
 
+  /// Loads the model with [id] and selects it, see [OpenModelAction]. Built
+  /// here, where [T] is known, for callers that hold any kind of model.
+  OpenModelAction<T> open(String id) => OpenModelAction<T>(this, id);
+
   static AppState _unchanged(AppState state) => state;
 
   static T _saved<T>(T saved, T local) => saved;
@@ -253,5 +257,33 @@ class ModelNotesUpdateAction<T extends ProjectContent<T>>
     return selected?.id == response.id
         ? kind.withSelected(listed, selected!.withComment(response.comment))
         : listed;
+  }
+}
+
+/// Loads the model with [id] from the open project and selects it, as a
+/// detail location that names it needs when it isn't selected already. The
+/// page's unsaved edits go with the previous selection, as with
+/// [SelectModelAction].
+///
+/// A failed load throws, so whoever dispatched it can tell the person. A
+/// load that ends after another project opened is dropped.
+class OpenModelAction<T extends ProjectContent<T>> extends ReduxAction<AppState>
+    with NonReentrant {
+  OpenModelAction(this.kind, this.id);
+
+  final ModelKind<T> kind;
+  final String id;
+
+  @override
+  Object? nonReentrantKeyParams() => id;
+
+  @override
+  Future<AppState?> reduce() async {
+    final String? projectId = state.selectedProject?.id;
+    final T model = await kind.api().getById(id, projectId: projectId);
+    if (state.selectedProject?.id != projectId) return null;
+    return kind
+        .resetSelectionState(kind.withSelected(state, model))
+        .clearUnsavedChanges(kind.entry);
   }
 }
