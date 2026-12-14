@@ -1,54 +1,80 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:stelaris/api/api_service.dart';
-import 'package:stelaris_models/stelaris_models.dart';
-import 'package:stelaris/api/state/app_state.dart';
-import 'package:stelaris/api/state/actions/unsaved_actions.dart';
-import 'package:stelaris/api/util/navigation.dart';
-import 'package:stelaris/api/state/actions/copy_model_action.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
 import 'package:stelaris/api/state/actions/paginated_loading.dart';
+import 'package:stelaris/api/state/app_state.dart';
+import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/util/copy_model_result.dart';
+import 'package:stelaris_models/stelaris_models.dart';
 
-class SelectFontAction extends ReduxAction<AppState> {
-  final FontModel model;
-
-  SelectFontAction(this.model);
-
-  @override
-  AppState reduce() => state
-      .copyWith(selectedFont: model)
-      .clearUnsavedChanges(NavigationEntry.font);
-}
-
-class RemoveSelectedFont extends ReduxAction<AppState> {
-  @override
-  AppState? reduce() {
-    if (state.selectedFont == null) return null;
-    return state
-        .copyWith(selectedFont: null)
-        .clearUnsavedChanges(NavigationEntry.font);
-  }
-}
-
-final _modelList = ModelList<FontModel>(
+final _fonts = ModelKind<FontModel>(
   of: (state) => state.fonts,
   withList: (state, list) => state.copyWith(fonts: list),
   api: () => ApiService().fontApi,
+  selectedOf: (state) => state.selectedFont,
+  withSelected: (state, model) => state.copyWith(selectedFont: model),
+  entry: NavigationEntry.font,
+  keepLoaded: (saved, local) => saved.copyWith(chars: local.chars),
 );
+
+/// Selects [model] for its detail page and drops the font section's
+/// pending edits.
+class SelectFontAction extends SelectModelAction<FontModel> {
+  SelectFontAction(FontModel model) : super(_fonts, model);
+}
+
+/// Clears the selection when the detail page is left.
+class RemoveSelectedFont extends RemoveSelectModelAction<FontModel> {
+  RemoveSelectedFont() : super(_fonts);
+}
+
+/// Stages [newEntry] as the selection. The header's save sends it to the
+/// backend through [FontDatabaseUpdate].
+class UpdateFontAction extends UpdateModelAction<FontModel> {
+  UpdateFontAction(FontModel newEntry) : super(_fonts, newEntry);
+}
 
 /// Refetches the first page of the fonts and replaces what was loaded.
 class RefreshFontAction extends RefreshListAction<FontModel> {
-  RefreshFontAction() : super(_modelList);
+  RefreshFontAction() : super(_fonts);
 }
 
 /// Loads the first page of the fonts when none is loaded.
 class InitFontAction extends InitListAction<FontModel> {
-  InitFontAction() : super(_modelList);
+  InitFontAction() : super(_fonts);
 }
 
 /// Appends the next page of the fonts. While it loads,
 /// `isWaiting(LoadMoreFontsAction)` is true.
 class LoadMoreFontsAction extends LoadMoreListAction<FontModel> {
-  LoadMoreFontsAction() : super(_modelList);
+  LoadMoreFontsAction() : super(_fonts);
+}
+
+/// Creates [model] in the backend and selects it.
+class FontAddAction extends AddModelAction<FontModel> {
+  FontAddAction(FontModel model) : super(_fonts, model);
+}
+
+/// Copies [source] as described by [result].
+class FontCopyAction extends CopyModelsAction<FontModel> {
+  FontCopyAction(FontModel source, CopyModelResult result)
+    : super(_fonts, source, result);
+}
+
+/// Deletes [model] in the backend and drops it from the list.
+class FontRemoveAction extends RemoveModelAction<FontModel> {
+  FontRemoveAction(FontModel model) : super(_fonts, model);
+}
+
+/// Saves the selection in the backend.
+class FontDatabaseUpdate extends ModelDatabaseUpdate<FontModel> {
+  FontDatabaseUpdate() : super(_fonts);
+}
+
+/// Saves new [notes] for [model] straight from the overview.
+class FontNotesUpdateAction extends ModelNotesUpdateAction<FontModel> {
+  FontNotesUpdateAction(FontModel model, String? notes)
+    : super(_fonts, model, notes);
 }
 
 /// Drops the deleted texture [textureAssetId] from the fonts in the store,
@@ -70,150 +96,6 @@ class TextureRemovedFromFontsAction extends ReduxAction<AppState> {
         items: state.fonts.items.map(_without).toList(),
       ),
       selectedFont: selected == null ? null : _without(selected),
-    );
-  }
-}
-
-/// Copies [source] as described by [result]. The copy joins the list only
-/// when it landed in the open project; the selection is left alone.
-class FontCopyAction extends ReduxAction<AppState>
-    with NonReentrant, CopyModelAction {
-  final FontModel source;
-  @override
-  final CopyModelResult result;
-
-  FontCopyAction(this.source, this.result);
-
-  @override
-  Future<AppState?> reduce() async {
-    final FontModel copied = await ApiService().fontApi.copy(
-      source.copyWith(projectId: sourceProjectId(source.projectId)),
-      targetProjectId: result.targetProjectId,
-      targetName: result.name,
-      targetKey: result.key,
-      relations: result.relations,
-    );
-    if (!copiesIntoOpenProject) return null;
-    return state.copyWith(
-      fonts: state.fonts.adding(
-        copied.copyWith(projectId: result.targetProjectId),
-      ),
-    );
-  }
-}
-
-class FontRemoveAction extends ReduxAction<AppState> {
-  final FontModel model;
-
-  FontRemoveAction(this.model);
-
-  @override
-  Future<AppState?> reduce() async {
-    final toRemove = model.projectId == null && state.selectedProject != null
-        ? model.copyWith(projectId: state.selectedProject!.id)
-        : model;
-    final FontModel removedEntry = await ApiService().fontApi.remove(toRemove);
-    // The selection stays: when deleting from the detail page, that page is
-    // still mounted during its exit transition and reads it. The page's
-    // onDispose clears it.
-    return state.copyWith(
-      fonts: state.fonts.removingWhere(
-        (element) => element.id == removedEntry.id,
-      ),
-    );
-  }
-}
-
-class FontAddAction extends ReduxAction<AppState> with NonReentrant {
-  final FontModel _model;
-
-  FontAddAction(this._model);
-
-  @override
-  Future<AppState?> reduce() async {
-    final toAdd = _model.projectId == null && state.selectedProject != null
-        ? _model.copyWith(projectId: state.selectedProject!.id)
-        : _model;
-    final FontModel added = await ApiService().fontApi.add(toAdd);
-    return state.copyWith(
-      fonts: state.fonts.adding(added),
-      selectedFont: added,
-    );
-  }
-}
-
-class UpdateFontAction extends ReduxAction<AppState> {
-  final FontModel newEntry;
-
-  UpdateFontAction(this.newEntry);
-
-  @override
-  Future<AppState?> reduce() async => state.copyWith(
-    selectedFont: newEntry,
-    unsavedChanges: NavigationEntry.font,
-  );
-}
-
-class FontDatabaseUpdate extends ReduxAction<AppState> with Throttle {
-  FontDatabaseUpdate();
-
-  @override
-  Future<AppState?> reduce() async {
-    if (state.selectedFont == null) return null;
-    final FontModel selected =
-        state.selectedFont!.projectId == null && state.selectedProject != null
-            ? state.selectedFont!.copyWith(projectId: state.selectedProject!.id)
-            : state.selectedFont!;
-    final FontModel response = await ApiService().fontApi.update(selected);
-    // The update response only carries the form fields — the backend never
-    // returns relationships, they have their own endpoints. The list gets
-    // the response as is (like a fresh list fetch); the selection keeps the
-    // loaded relationships, read after the await so changes made meanwhile
-    // aren't lost.
-    final dbModel = response.copyWith(
-      chars: (state.selectedFont ?? selected).chars,
-    );
-
-    return state
-        .copyWith(
-          fonts: state.fonts.replacingWhere(
-            (element) => element.id == selected.id,
-            response,
-          ),
-          selectedFont: dbModel,
-        )
-        .clearUnsavedChanges(NavigationEntry.font);
-  }
-}
-
-/// Saves new [notes] for [model] straight from the overview, without going
-/// through the selection and its unsaved-changes flow. The list entry is
-/// replaced with the server's response. A selection of the same model only
-/// gets the new notes — its other fields may hold unsaved edits, and a
-/// later Save must not send the old notes back.
-class FontNotesUpdateAction extends ReduxAction<AppState> with NonReentrant {
-  final FontModel model;
-  final String? notes;
-
-  FontNotesUpdateAction(this.model, this.notes);
-
-  @override
-  Future<AppState?> reduce() async {
-    final withNotes = model.copyWith(comment: notes);
-    final FontModel response = await ApiService().fontApi.update(
-      withNotes.projectId == null && state.selectedProject != null
-          ? withNotes.copyWith(projectId: state.selectedProject!.id)
-          : withNotes,
-    );
-    final selected = state.selectedFont;
-    return state.copyWith(
-      fonts: state.fonts.replacingWhere(
-        (item) => item.id == response.id,
-        response,
-      ),
-      selectedFont: selected?.id == response.id
-          ? selected!.copyWith(comment: response.comment)
-          : selected,
     );
   }
 }
