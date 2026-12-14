@@ -10,6 +10,8 @@ import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris/util/routes.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
+import '../support/rebuilds.dart';
+
 Widget _createApp(Store<AppState> store, GoRouter router) {
   return StoreProvider<AppState>(
     store: store,
@@ -110,6 +112,23 @@ void main() {
       final router = await pumpAt(tester, '/test', selected: project);
 
       expect(_currentLocation(router), '/test');
+    });
+
+    // A redirect reads the state without listening: a router that listened
+    // would rebuild with all its pages on every action.
+    testWidgets('a change elsewhere in the state leaves the router alone', (
+      tester,
+    ) async {
+      await pumpAt(tester, '/test', selected: project);
+
+      final rebuilds = await rebuildsOf<Router<Object>>(() async {
+        tester
+            .element(find.text('Test'))
+            .dispatch(ChangeUnrelatedStateAction());
+        await tester.pumpAndSettle();
+      });
+
+      expect(rebuilds, 0);
     });
   });
 
