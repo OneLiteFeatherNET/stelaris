@@ -246,6 +246,12 @@ class AuthSession implements TokenSource {
   /// deployment may sit under a prefix (`/ui/`). Stripping the leading slash is
   /// what makes the two compose: `/ui/` resolving `items` is `/ui/items`, while
   /// resolving `/items` would land on the host root, outside the app.
+  ///
+  /// [location] comes from the sign-in link, which anybody can write, so
+  /// anything that would leave the app - another host, such as
+  /// `/https://evil.example`, or a path outside the deployment - returns to
+  /// the app's entry point instead. Otherwise the real sign-in could send
+  /// somebody on to a look-alike page.
   @visibleForTesting
   Uri returnUriFor(String? location) {
     if (location == null || location.isEmpty || location == '/') {
@@ -254,7 +260,14 @@ class AuthSession implements TokenSource {
     final String relative = location.startsWith('/')
         ? location.substring(1)
         : location;
-    return _baseHref.resolve(relative);
+    final Uri resolved = _baseHref.resolve(relative);
+    final bool insideApp =
+        resolved.scheme == _baseHref.scheme &&
+        resolved.host == _baseHref.host &&
+        resolved.port == _baseHref.port &&
+        resolved.userInfo.isEmpty &&
+        resolved.path.startsWith(_baseHref.path);
+    return insideApp ? resolved : _baseHref;
   }
 
   /// The bearer credential for a backend call, or null when there is none.
