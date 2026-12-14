@@ -123,6 +123,42 @@ void main() {
         'http://backend.test/api/items/7',
       );
     });
+
+    // An id can come from a link: it must not reach another endpoint.
+    test('keeps an id with slashes in its own path segment', () async {
+      final adapter = respondWith(
+        TestModel(internalId: 7, name: 'Item 7').toJson(),
+      );
+
+      await baseApi.getById('../../admin/users', projectId: 'p1');
+
+      expect(
+        adapter.lastRequest!.uri.toString(),
+        'http://backend.test/api/project/p1/items/..%2F..%2Fadmin%2Fusers',
+      );
+    });
+
+    test('keeps a project id with slashes in its own path segment', () async {
+      final adapter = respondWith(
+        TestModel(internalId: 7, name: 'Item 7').toJson(),
+      );
+
+      await baseApi.getById('7', projectId: '../admin');
+
+      expect(
+        adapter.lastRequest!.uri.toString(),
+        'http://backend.test/api/project/..%2Fadmin/items/7',
+      );
+    });
+
+    test('refuses an id that would step out of the path', () async {
+      final adapter = respondWith(const <String, Object>{});
+
+      for (final id in ['.', '..']) {
+        await expectLater(baseApi.getById(id), throwsArgumentError);
+      }
+      expect(adapter.lastRequest, isNull);
+    });
   });
 
   group('add', () {
