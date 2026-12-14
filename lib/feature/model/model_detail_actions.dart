@@ -69,7 +69,7 @@ class ModelDetailActions<E extends DataModel> extends StatelessWidget {
       '${namespace ?? state.selectedProject?.key ?? ''}:${keySelector(model)}';
 
   void _openInfo(BuildContext context) {
-    final state = StoreProvider.state<AppState>(context);
+    final state = StoreProvider.state<AppState>(context, notify: false);
     final model = selectModel(state);
     if (model == null) return;
     showDialog(
@@ -85,7 +85,9 @@ class ModelDetailActions<E extends DataModel> extends StatelessWidget {
   }
 
   void _openNotes(BuildContext context, String? Function(E) readNotes) {
-    final model = selectModel(StoreProvider.state<AppState>(context));
+    final model = selectModel(
+      StoreProvider.state<AppState>(context, notify: false),
+    );
     final notes = model == null ? null : readNotes(model)?.trim();
     if (model == null || notes == null || notes.isEmpty) return;
     showDialog<void>(
@@ -98,7 +100,7 @@ class ModelDetailActions<E extends DataModel> extends StatelessWidget {
     BuildContext context,
     ReduxAction<AppState> Function(E model) removeAction,
   ) async {
-    final state = StoreProvider.state<AppState>(context);
+    final state = StoreProvider.state<AppState>(context, notify: false);
     final model = selectModel(state);
     if (model == null) return;
     await confirmAndDeleteModel<E>(
