@@ -3,30 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/list_actions.dart';
 import '../../../support/recording_http_client_adapter.dart';
 
-import 'package:stelaris/api/state/actions/model_actions.dart';
-import 'package:stelaris/api/state/actions/paginated_loading.dart';
-import 'package:stelaris/api/state/model_kinds.dart';
-
 void main() {
   listActionTests<FontModel>(
+    kind: fontKind,
     model: (id, {projectId}) =>
         FontModel(uiName: id, id: id, projectId: projectId),
-    listOf: (state) => state.fonts,
-    withList: (state, list) => state.copyWith(fonts: list),
-    isLoadingMore: (store) => store.isWaiting(LoadMoreListAction<FontModel>),
-    selectedOf: (state) => state.selectedFont,
-    withSelected: (state, model) => state.copyWith(selectedFont: model),
-    init: () => InitListAction(fontKind),
-    loadMore: () => LoadMoreListAction(fontKind),
-    refresh: () => RefreshListAction(fontKind),
-    add: (model) => AddModelAction(fontKind, model),
-    remove: (model) => RemoveModelAction(fontKind, model),
-    copy: (source, result) => CopyModelsAction(fontKind, source, result),
   );
 
   group('RemoveModelAction<FontModel>', () {

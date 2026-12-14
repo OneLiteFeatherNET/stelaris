@@ -7,30 +7,17 @@ import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/api/base_api.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/list_actions.dart';
 
-import 'package:stelaris/api/state/actions/model_actions.dart';
-import 'package:stelaris/api/state/actions/paginated_loading.dart';
-import 'package:stelaris/api/state/model_kinds.dart';
-
 void main() {
   listActionTests<AttributeModel>(
+    kind: attributeKind,
     model: (id, {projectId}) =>
         AttributeModel(uiName: id, id: id, projectId: projectId),
-    listOf: (state) => state.attributes,
-    withList: (state, list) => state.copyWith(attributes: list),
-    isLoadingMore: (store) =>
-        store.isWaiting(LoadMoreListAction<AttributeModel>),
-    selectedOf: (state) => state.selectedAttribute,
-    withSelected: (state, model) => state.copyWith(selectedAttribute: model),
-    init: () => InitListAction(attributeKind),
-    loadMore: () => LoadMoreListAction(attributeKind),
-    refresh: () => RefreshListAction(attributeKind),
-    add: (model) => AddModelAction(attributeKind, model),
-    remove: (model) => RemoveModelAction(attributeKind, model),
-    copy: (source, result) => CopyModelsAction(attributeKind, source, result),
   );
 
   group('AddModelAction<AttributeModel>', () {

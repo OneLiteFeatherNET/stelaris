@@ -4,30 +4,17 @@ import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/api/service/client/sound_client_api.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/list_actions.dart';
 
-import 'package:stelaris/api/state/actions/model_actions.dart';
-import 'package:stelaris/api/state/actions/paginated_loading.dart';
-import 'package:stelaris/api/state/model_kinds.dart';
-
 void main() {
   listActionTests<SoundEventModel>(
+    kind: soundKind,
     model: (id, {projectId}) =>
         SoundEventModel(uiName: id, id: id, projectId: projectId),
-    listOf: (state) => state.soundEvents,
-    withList: (state, list) => state.copyWith(soundEvents: list),
-    isLoadingMore: (store) =>
-        store.isWaiting(LoadMoreListAction<SoundEventModel>),
-    selectedOf: (state) => state.selectedSoundEvent,
-    withSelected: (state, model) => state.copyWith(selectedSoundEvent: model),
-    init: () => InitListAction(soundKind),
-    loadMore: () => LoadMoreListAction(soundKind),
-    refresh: () => RefreshListAction(soundKind),
-    add: (model) => AddModelAction(soundKind, model),
-    remove: (model) => RemoveModelAction(soundKind, model),
-    copy: (source, result) => CopyModelsAction(soundKind, source, result),
   );
 
   group('RemoveSelectModelAction<SoundEventModel>', () {

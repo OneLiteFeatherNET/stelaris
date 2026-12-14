@@ -6,13 +6,11 @@ import 'package:stelaris/api/state/actions/block_state_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/model_kinds.dart';
 
 import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/list_actions.dart';
-
-import 'package:stelaris/api/state/actions/model_actions.dart';
-import 'package:stelaris/api/state/actions/paginated_loading.dart';
-import 'package:stelaris/api/state/model_kinds.dart';
 
 /// Answers every request of the blockstate API with [json].
 void _respond(Object json) {
@@ -42,19 +40,10 @@ Store<AppState> _storeWith({
 
 void main() {
   listActionTests<BlockStateModel>(
+    kind: blockStateKind,
     model: (id, {projectId}) =>
         BlockStateModel(uiName: id, id: id, projectId: projectId),
-    listOf: (state) => state.blockStates,
-    withList: (state, list) => state.copyWith(blockStates: list),
-    isLoadingMore: (store) =>
-        store.isWaiting(LoadMoreListAction<BlockStateModel>),
-    selectedOf: (state) => state.selectedBlockState,
-    withSelected: (state, model) => state.copyWith(selectedBlockState: model),
-    init: () => InitListAction(blockStateKind),
-    loadMore: () => LoadMoreListAction(blockStateKind),
-    refresh: () => RefreshListAction(blockStateKind),
-    add: (model) => AddModelAction(blockStateKind, model),
-    remove: (model) => RemoveModelAction(blockStateKind, model),
+    copies: false,
   );
 
   group('LoadAllBlockStatesAction', () {

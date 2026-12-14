@@ -9,29 +9,18 @@ import 'package:stelaris/api/state/actions/item_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/util/copy_model_result.dart';
 import 'package:stelaris_models/stelaris_models.dart';
-
-import '../../../support/fake_http_client_adapter.dart';
-import '../../../support/list_actions.dart';
-
 import 'package:stelaris/api/state/actions/model_actions.dart';
 import 'package:stelaris/api/state/actions/paginated_loading.dart';
 import 'package:stelaris/api/state/model_kinds.dart';
 
+import '../../../support/fake_http_client_adapter.dart';
+import '../../../support/list_actions.dart';
+
 void main() {
   listActionTests<ItemModel>(
+    kind: itemKind,
     model: (id, {projectId}) =>
         ItemModel(uiName: id, id: id, projectId: projectId),
-    listOf: (state) => state.items,
-    withList: (state, list) => state.copyWith(items: list),
-    isLoadingMore: (store) => store.isWaiting(LoadMoreListAction<ItemModel>),
-    selectedOf: (state) => state.selectedItem,
-    withSelected: (state, model) => state.copyWith(selectedItem: model),
-    init: () => InitListAction(itemKind),
-    loadMore: () => LoadMoreListAction(itemKind),
-    refresh: () => RefreshListAction(itemKind),
-    add: (model) => AddModelAction(itemKind, model),
-    remove: (model) => RemoveModelAction(itemKind, model),
-    copy: (source, result) => CopyModelsAction(itemKind, source, result),
   );
 
   group('LoadMoreListAction<ItemModel>', () {
