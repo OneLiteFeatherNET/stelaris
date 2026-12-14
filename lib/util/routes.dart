@@ -17,9 +17,6 @@ import 'package:stelaris/feature/project/project_selection_page.dart';
 import 'package:stelaris/util/deferred_widget.dart';
 import 'package:stelaris/util/page_navigation.dart';
 
-export 'package:stelaris/util/page_navigation.dart'
-    show projectSelectionRoute;
-
 import 'package:stelaris/feature/attributes/attribute_page.dart'
     deferred as attribute_page;
 import 'package:stelaris/feature/font/font_page.dart' deferred as font_page;
@@ -144,9 +141,10 @@ String? projectSelectionRedirect(BuildContext context, GoRouterState state) {
 }
 
 /// The redirect of [entry]'s detail route: back to [entry]'s overview of the
-/// same project when [isSelected] finds nothing selected. That is reachable by a direct URL
-/// visit or a page reload, since a detail route relies entirely on the
-/// already-dispatched Redux selection rather than a route parameter.
+/// same project when [isSelected] finds nothing selected. That is reachable
+/// by a direct URL visit or a page reload, since a detail route relies
+/// entirely on the already-dispatched Redux selection rather than a route
+/// parameter.
 String? Function(BuildContext, GoRouterState) detailRedirect(
   NavigationEntry entry,
   bool Function(AppState state) isSelected,
@@ -257,9 +255,9 @@ typedef DetailPage = ({
   DeferredWidgetBuilder builder,
 });
 
-/// The route of [destination]'s page below its project, whose library [loader] loads on the
-/// first visit before [builder] builds it from the route's state, with its
-/// [detail] page below it when it has one.
+/// The route of [destination]'s page below its project, whose library
+/// [loader] loads on the first visit before [builder] builds it from the
+/// route's state, with its [detail] page below it when it has one.
 GoRoute _pageRoute(
   SidebarDestination destination, {
   required LibraryLoader loader,

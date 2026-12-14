@@ -7,6 +7,7 @@ import 'package:stelaris/auth/auth_config.dart';
 import 'package:stelaris/auth/auth_sessions.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/l10n/app_localizations_delegates.dart';
+import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris/util/routes.dart';
 
 AuthConfig get someProvider => AuthConfig(

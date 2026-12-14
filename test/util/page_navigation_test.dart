@@ -37,9 +37,10 @@ void main() {
       );
     });
 
-    test('is the project list without a project', () {
-      expect(projectLocation('/items', null), projectSelectionRoute);
-      expect(projectLocation('/items', ''), projectSelectionRoute);
+    test('leaves the page as it is without a project', () {
+      // The router's guard sends it on to the project list.
+      expect(projectLocation('/items', null), '/items');
+      expect(projectLocation('/items', ''), '/items');
     });
 
     test('is undone by pagePath', () {

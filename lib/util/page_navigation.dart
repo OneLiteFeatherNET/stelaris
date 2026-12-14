@@ -37,11 +37,12 @@ String pagePath(String location) {
 }
 
 /// Where the page at [path] - a route such as `/items/detail`, with its query
-/// if it has one - lives for the project with [projectId]: below that
-/// project, or the project list when there is none to go to.
+/// if it has one - lives for the project with [projectId]. Without a project
+/// it is [path] as it is, which the router's guard sends on to the project
+/// list.
 String projectLocation(String path, String? projectId) {
   if (projectId == null || projectId.isEmpty) {
-    return projectSelectionRoute;
+    return path;
   }
   return '$projectSelectionRoute/$projectId$path';
 }
@@ -59,12 +60,10 @@ extension PageNavigation on BuildContext {
 
   /// Goes to the page at [path] of the project shown now: the one the
   /// location names, which may still be loading, or else the selected one.
-  /// Without either it goes to [path] as it is, which the router's guard
-  /// sends on to the project list.
   void goToPage(String path) {
     final String? projectId =
         projectIdOf(GoRouter.of(this).state.matchedLocation) ??
         StoreProvider.state<AppState>(this, notify: false).selectedProject?.id;
-    go(projectId == null ? path : projectLocation(path, projectId));
+    go(projectLocation(path, projectId));
   }
 }
