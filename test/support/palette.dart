@@ -11,6 +11,7 @@ import 'package:stelaris/feature/command_palette/command_registry.dart';
 import 'package:stelaris/feature/command_palette/entity_search_source.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/l10n/app_localizations_delegates.dart';
+import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
 /// [items] as the only page of a list.
@@ -23,18 +24,19 @@ PaginatedResult<T> pageOf<T>(List<T> items) => PaginatedResult<T>(
 );
 
 /// The lists the palette tests move between, with detail pages for items and
-/// attributes.
-List<RouteBase> palettePages() => [
-  GoRoute(path: '/fonts', builder: (_, _) => const Text('fonts page')),
+/// attributes, below [prefix]: [projectRoutePattern] when a project is
+/// selected, as in the app.
+List<RouteBase> palettePages({String prefix = ''}) => [
+  GoRoute(path: '$prefix/fonts', builder: (_, _) => const Text('fonts page')),
   GoRoute(
-    path: '/items',
+    path: '$prefix/items',
     builder: (_, _) => const Text('items page'),
     routes: [
       GoRoute(path: 'detail', builder: (_, _) => const Text('item detail')),
     ],
   ),
   GoRoute(
-    path: '/attributes',
+    path: '$prefix/attributes',
     builder: (_, _) => const Text('attributes page'),
     routes: [
       GoRoute(

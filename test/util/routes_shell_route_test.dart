@@ -8,6 +8,7 @@ import 'package:stelaris/feature/base/base_page.dart';
 import 'package:stelaris/feature/navigation/navigation_side_bar.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/l10n/app_localizations_delegates.dart';
+import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris/util/routes.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
@@ -36,27 +37,48 @@ void main() {
             .map((r) => r.path)
             .toList();
 
-        expect(subPaths, contains(NavigationEntry.items.route));
-        expect(subPaths, contains(NavigationEntry.attributes.route));
-        expect(subPaths, contains(NavigationEntry.advancements.route));
-        expect(subPaths, contains(NavigationEntry.font.route));
-        expect(subPaths, contains(NavigationEntry.sound.route));
-        expect(subPaths, contains(NavigationEntry.expression.route));
+        expect(
+          subPaths,
+          contains('$projectRoutePattern${NavigationEntry.items.route}'),
+        );
+        expect(
+          subPaths,
+          contains('$projectRoutePattern${NavigationEntry.attributes.route}'),
+        );
+        expect(
+          subPaths,
+          contains('$projectRoutePattern${NavigationEntry.advancements.route}'),
+        );
+        expect(
+          subPaths,
+          contains('$projectRoutePattern${NavigationEntry.font.route}'),
+        );
+        expect(
+          subPaths,
+          contains('$projectRoutePattern${NavigationEntry.sound.route}'),
+        );
+        expect(
+          subPaths,
+          contains('$projectRoutePattern${NavigationEntry.expression.route}'),
+        );
 
         // Create an isolated GoRouter configured with ShellRoute for widget testing
         final testRouter = GoRouter(
-          initialLocation: NavigationEntry.items.route,
+          initialLocation: projectLocation(
+            NavigationEntry.items.route,
+            testProject.id,
+          ),
           routes: [
             ShellRoute(
               builder: (context, state, child) => BasePage(child: child),
               routes: [
                 GoRoute(
-                  path: NavigationEntry.items.route,
+                  path: '$projectRoutePattern${NavigationEntry.items.route}',
                   builder: (context, state) =>
                       const Scaffold(body: Text('Items Feature Content')),
                 ),
                 GoRoute(
-                  path: NavigationEntry.sound.route,
+                  path: '$projectRoutePattern${NavigationEntry.sound.route}',
                   builder: (context, state) =>
                       const Scaffold(body: Text('Sound Feature Content')),
                 ),
@@ -92,7 +114,9 @@ void main() {
         expect(railInitial.selectedIndex, equals(expectedItemsIndex));
 
         // Navigate to /sound
-        testRouter.go(NavigationEntry.sound.route);
+        testRouter.go(
+          projectLocation(NavigationEntry.sound.route, testProject.id),
+        );
         await tester.pumpAndSettle();
 
         // BasePage and NavigationSideBar remain mounted (1 instance)

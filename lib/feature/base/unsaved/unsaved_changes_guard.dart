@@ -53,8 +53,8 @@ Future<bool> saveUnsavedChanges(
 /// Asks what to do with unsaved edits before navigating away. Returns true
 /// if navigation may proceed. Navigation away from a detail page runs it
 /// through [detailExitGuard]; the AppBar search calls it itself (to restore
-/// the field on cancel), and so does the project switch, which changes no
-/// route.
+/// the field on cancel), and so does the project switch, which drops the
+/// edits before its route changes.
 Future<bool> confirmLeaveIfDirty(BuildContext context) async {
   final entry = StoreProvider.state<AppState>(context).unsavedChanges;
   if (entry == null) return true;

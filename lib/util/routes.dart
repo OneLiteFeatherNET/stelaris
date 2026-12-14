@@ -12,6 +12,7 @@ import 'package:stelaris/feature/build/generator_page.dart'
     deferred as generator_page;
 import 'package:stelaris/feature/base/base_page.dart';
 import 'package:stelaris/feature/base/unsaved/unsaved_changes_guard.dart';
+import 'package:stelaris/feature/project/project_gate.dart';
 import 'package:stelaris/feature/project/project_selection_page.dart';
 import 'package:stelaris/util/deferred_widget.dart';
 import 'package:stelaris/util/page_navigation.dart';
@@ -49,8 +50,6 @@ import 'package:stelaris/feature/expression_function/expression_function_page.da
     deferred as expression_function_page;
 import 'package:stelaris/feature/expression_function/expression_function_detail_page.dart'
     deferred as expression_function_detail_page;
-
-const String projectSelectionRoute = '/projects';
 
 /// Where an unauthenticated visitor is sent, and the one route the guard below
 /// lets through - otherwise signing in would redirect to itself.
@@ -113,27 +112,39 @@ String? appRedirect(BuildContext context, GoRouterState state) {
   return projectSelectionRedirect(context, state);
 }
 
-/// Redirects to [projectSelectionRoute] whenever no project is selected.
+/// Sends a location that names no project to one that does.
+///
+/// A location below a project passes: its [ProjectGate] selects that project.
+/// A page's own route without one - a bookmark from before the pages lived
+/// below their project - goes to that page of the selected project, and
+/// anything else to [projectSelectionRoute] while no project is selected.
 ///
 /// Extracted as a standalone function so it can be exercised against an
 /// isolated [GoRouter] in tests instead of the app's singleton [router].
 String? projectSelectionRedirect(BuildContext context, GoRouterState state) {
+  final String location = state.matchedLocation;
+  if (location == projectSelectionRoute || projectIdOf(location) != null) {
+    return null;
+  }
   try {
-    final appState = StoreProvider.state<AppState>(context);
-    final hasProject = appState.selectedProject != null;
-    final isAtProjects = state.matchedLocation == projectSelectionRoute;
-
-    if (!hasProject && !isAtProjects) {
+    final String? projectId = StoreProvider.state<AppState>(
+      context,
+    ).selectedProject?.id;
+    if (projectId == null) {
       return projectSelectionRoute;
+    }
+    if (destinationForLocation(sidebarPages, location) != null) {
+      return projectLocation(state.uri.toString(), projectId);
     }
   } on StoreException catch (_) {}
   return null;
 }
 
-/// The redirect of [entry]'s detail route: back to [entry]'s overview when
-/// [isSelected] finds nothing selected. That is reachable by a direct URL
-/// visit or a page reload, since a detail route relies entirely on the
-/// already-dispatched Redux selection rather than a route parameter.
+/// The redirect of [entry]'s detail route: back to [entry]'s overview of the
+/// same project when [isSelected] finds nothing selected. That is reachable
+/// by a direct URL visit or a page reload, since a detail route relies
+/// entirely on the already-dispatched Redux selection rather than a route
+/// parameter.
 String? Function(BuildContext, GoRouterState) detailRedirect(
   NavigationEntry entry,
   bool Function(AppState state) isSelected,
@@ -144,7 +155,10 @@ String? Function(BuildContext, GoRouterState) detailRedirect(
         pagePath(state.matchedLocation) == '${entry.route}/detail';
 
     if (isAtDetail && !isSelected(appState)) {
-      return projectLocation(entry.route, appState.selectedProject?.id);
+      return projectLocation(
+        entry.route,
+        state.pathParameters[projectIdParameter],
+      );
     }
   } on StoreException catch (_) {}
   return null;
@@ -241,9 +255,9 @@ typedef DetailPage = ({
   DeferredWidgetBuilder builder,
 });
 
-/// The route of [destination]'s page, whose library [loader] loads on the
-/// first visit before [builder] builds it from the route's state, with its
-/// [detail] page below it when it has one.
+/// The route of [destination]'s page below its project, whose library
+/// [loader] loads on the first visit before [builder] builds it from the
+/// route's state, with its [detail] page below it when it has one.
 GoRoute _pageRoute(
   SidebarDestination destination, {
   required LibraryLoader loader,
@@ -251,7 +265,7 @@ GoRoute _pageRoute(
   DetailPage? detail,
 }) {
   return GoRoute(
-    path: destination.route,
+    path: '$projectRoutePattern${destination.route}',
     pageBuilder: (context, state) => _fadePage(
       state,
       DeferredWidget(loader: loader, builder: () => builder(context, state)),
@@ -272,6 +286,21 @@ GoRoute _pageRoute(
           ),
         ),
     ],
+  );
+}
+
+/// The frame around a project's pages: the sidebar and the AppBar, with the
+/// page itself shown only once the project its location names is selected.
+Widget projectPageShell(
+  BuildContext context,
+  GoRouterState state,
+  Widget child,
+) {
+  return BasePage(
+    child: ProjectGate(
+      projectId: state.pathParameters[projectIdParameter]!,
+      child: child,
+    ),
   );
 }
 
@@ -311,7 +340,7 @@ final GoRouter router = GoRouter(
           _fadePage(state, const ProjectSelectionPage()),
     ),
     ShellRoute(
-      builder: (context, state, child) => BasePage(child: child),
+      builder: projectPageShell,
       routes: [
         _pageRoute(
           NavigationEntry.attributes,
@@ -419,6 +448,14 @@ final GoRouter router = GoRouter(
           ),
         ),
       ],
+    ),
+    // A project itself has no page of its own: it opens on its first one.
+    GoRoute(
+      path: projectRoutePattern,
+      redirect: (context, state) => projectLocation(
+        NavigationEntry.attributes.route,
+        state.pathParameters[projectIdParameter],
+      ),
     ),
   ],
 );

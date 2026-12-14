@@ -6,7 +6,7 @@ import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/feature/base/snackbar/info_bar.dart';
 import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
-import 'package:stelaris/util/routes.dart';
+import 'package:stelaris/util/page_navigation.dart';
 
 /// Selects the project a location names before showing the page below it.
 ///

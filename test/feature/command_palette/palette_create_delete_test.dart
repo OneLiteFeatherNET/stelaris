@@ -13,6 +13,7 @@ import 'package:stelaris/feature/command_palette/command_panel.dart';
 import 'package:stelaris/feature/dialogs/model_create_dialog.dart';
 import 'package:stelaris/feature/dialogs/model_delete_dialog.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
+import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
 import '../../support/fake_http_client_adapter.dart';
@@ -74,8 +75,8 @@ Future<(Store<AppState>, GoRouter)> _pump(
   final router = await pumpPaletteShell(
     tester,
     store,
-    pages: palettePages(),
-    at: at,
+    pages: palettePages(prefix: projectRoutePattern),
+    at: projectLocation(at, 'p1'),
   );
   return (store, router);
 }
@@ -121,7 +122,7 @@ void main() {
         done: () => find.byType(ModelCreateDialog).evaluate().isEmpty,
       );
 
-      expect(router.state.matchedLocation, '/items');
+      expect(pagePath(router.state.matchedLocation), '/items');
     });
 
     testWidgets('cancelling stays where the user was', (tester) async {
@@ -134,7 +135,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ModelCreateDialog), findsNothing);
-      expect(router.state.matchedLocation, '/fonts');
+      expect(pagePath(router.state.matchedLocation), '/fonts');
     });
   });
 
@@ -179,6 +180,6 @@ void main() {
     await _confirmDelete(tester, store, 'Diamond Sword');
 
     expect(store.state.items.items, isNot(contains(_sword)));
-    expect(router.state.matchedLocation, '/items');
+    expect(pagePath(router.state.matchedLocation), '/items');
   });
 }

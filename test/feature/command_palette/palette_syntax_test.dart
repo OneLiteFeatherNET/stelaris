@@ -10,6 +10,7 @@ import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/feature/base/button/cancel_button.dart';
 import 'package:stelaris/feature/command_palette/command_panel.dart';
 import 'package:stelaris/feature/project/dialog/switch_project_dialog.dart';
+import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
 import '../../support/palette.dart';
@@ -64,8 +65,8 @@ Future<(Store<AppState>, GoRouter)> _pump(WidgetTester tester) async {
   final router = await pumpPaletteShell(
     tester,
     store,
-    pages: palettePages(),
-    at: '/fonts',
+    pages: palettePages(prefix: projectRoutePattern),
+    at: projectLocation('/fonts', _eldoria.id),
     outside: [
       GoRoute(path: '/projects', builder: (_, _) => const Text('projects')),
     ],
@@ -85,7 +86,7 @@ void main() {
       await pressKey(tester, LogicalKeyboardKey.enter);
 
       expect(find.byType(CommandPanel), findsNothing);
-      expect(router.state.matchedLocation, '/items/detail');
+      expect(pagePath(router.state.matchedLocation), '/items/detail');
       expect(store.state.selectedItem?.uiName, 'Diamond Sword');
       expect(find.text('item detail'), findsOneWidget);
     });
@@ -99,7 +100,7 @@ void main() {
       await pressKey(tester, LogicalKeyboardKey.enter);
 
       expect(find.byType(CommandPanel), findsNothing);
-      expect(router.state.matchedLocation, '/attributes/detail');
+      expect(pagePath(router.state.matchedLocation), '/attributes/detail');
       expect(store.state.selectedAttribute?.uiName, 'Max Mana');
       expect(find.text('attribute detail'), findsOneWidget);
     });
@@ -322,7 +323,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(CommandPanel), findsNothing);
-      expect(router.state.matchedLocation, '/items');
+      expect(pagePath(router.state.matchedLocation), '/items');
     });
 
     testWidgets('picking a keyboard entry leaves the palette open', (
@@ -370,7 +371,7 @@ void main() {
       tester,
     ) async {
       final (_, router) = await _pump(tester);
-      router.go('/items/detail');
+      router.go(projectLocation('/items/detail', _eldoria.id));
       await tester.pumpAndSettle();
       await pressCtrlK(tester);
       expect(markOn('Go to Items'), findsOneWidget);
@@ -378,7 +379,7 @@ void main() {
       await typeInPalette(tester, ':items');
       await pressKey(tester, LogicalKeyboardKey.enter);
 
-      expect(router.state.matchedLocation, '/items');
+      expect(pagePath(router.state.matchedLocation), '/items');
     });
   });
 }
