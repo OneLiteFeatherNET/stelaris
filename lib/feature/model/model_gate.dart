@@ -3,7 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/state/actions/model_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
+import 'package:stelaris/api/util/navigation.dart';
+import 'package:stelaris/feature/base/gate_progress.dart';
 import 'package:stelaris/feature/base/snackbar/info_bar.dart';
+import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 
@@ -47,6 +50,17 @@ class _ModelGateState extends State<ModelGate> {
     }
   }
 
+  String _label(AppLocalizations l10n) => switch (widget.kind.entry) {
+    NavigationEntry.attributes => l10n.gate_opening_attribute,
+    NavigationEntry.items => l10n.gate_opening_item,
+    NavigationEntry.advancements => l10n.gate_opening_advancement,
+    NavigationEntry.font => l10n.gate_opening_font,
+    NavigationEntry.sound => l10n.gate_opening_sound,
+    NavigationEntry.blockstates => l10n.gate_opening_blockstate,
+    NavigationEntry.expression => l10n.gate_opening_expression,
+    NavigationEntry.function => l10n.gate_opening_function,
+  };
+
   bool _isOpen(AppState state) =>
       widget.kind.selectedOf(state)?.id == widget.id;
 
@@ -63,9 +77,8 @@ class _ModelGateState extends State<ModelGate> {
   Widget build(BuildContext context) {
     return StoreConnector<AppState, bool>(
       converter: (store) => _isOpen(store.state),
-      builder: (context, isOpen) => isOpen
-          ? widget.child
-          : const Center(child: CircularProgressIndicator()),
+      builder: (context, isOpen) =>
+          isOpen ? widget.child : GateProgress(label: _label(context.l10n)),
     );
   }
 }

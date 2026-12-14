@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/state/actions/project/project_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
+import 'package:stelaris/feature/base/gate_progress.dart';
 import 'package:stelaris/feature/base/snackbar/info_bar.dart';
 import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
@@ -59,7 +60,7 @@ class _ProjectGateState extends State<ProjectGate> {
       converter: (store) => _isSelected(store.state),
       builder: (context, isSelected) => isSelected
           ? widget.child
-          : const Center(child: CircularProgressIndicator()),
+          : GateProgress(label: context.l10n.gate_opening_project),
     );
   }
 }

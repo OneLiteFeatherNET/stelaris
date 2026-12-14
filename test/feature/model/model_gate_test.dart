@@ -9,6 +9,7 @@ import 'package:stelaris/feature/model/model_gate.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
+import '../../support/held_http_client_adapter.dart';
 import '../../support/recording_http_client_adapter.dart';
 
 // All model APIs share one client, so the adapter is set through any of them.
@@ -100,6 +101,27 @@ void main() {
 
     expect(adapter.lastRequest!.uri.path, endsWith('/project/p/attribute/a1'));
     expect(store.state.selectedAttribute?.id, 'a1');
+    expect(find.text('Detail'), findsOneWidget);
+  });
+
+  testWidgets('says which kind of model it opens while it loads', (
+    tester,
+  ) async {
+    final held = HeldHttpClientAdapter();
+    ApiService().itemApi.apiClient.dio.httpClientAdapter = held;
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+
+    await pumpAt(tester, '$listLocation/a1');
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text(l10n.gate_opening_attribute), findsOneWidget);
+
+    held.release(
+      const AttributeModel(uiName: 'A', id: 'a1', projectId: 'p').toJson(),
+    );
+    await settleRequest(tester);
+
+    expect(find.text(l10n.gate_opening_attribute), findsNothing);
     expect(find.text('Detail'), findsOneWidget);
   });
 
