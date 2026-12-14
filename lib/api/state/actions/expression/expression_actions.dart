@@ -1,158 +1,79 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:flutter/foundation.dart';
 import 'package:stelaris/api/api_service.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
+import 'package:stelaris/api/state/actions/paginated_loading.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/expression_validation_state.dart';
-import 'package:stelaris/api/state/actions/unsaved_actions.dart';
 import 'package:stelaris/api/util/navigation.dart';
-import 'package:stelaris/api/state/actions/paginated_loading.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
-class SelectExpressionAction extends ReduxAction<AppState> {
-  final ExpressionModel model;
-
-  SelectExpressionAction(this.model);
-
-  @override
-  AppState reduce() => state
-      .copyWith(selectedExpression: model, expressionValidation: null)
-      .clearUnsavedChanges(NavigationEntry.expression);
-}
-
-class RemoveSelectedExpression extends ReduxAction<AppState> {
-  @override
-  AppState? reduce() {
-    if (state.selectedExpression == null) return null;
-    return state
-        .copyWith(selectedExpression: null, expressionValidation: null)
-        .clearUnsavedChanges(NavigationEntry.expression);
-  }
-}
-
-final _modelList = ModelList<ExpressionModel>(
+final _expressions = ModelKind<ExpressionModel>(
   of: (state) => state.expressions,
   withList: (state, list) => state.copyWith(expressions: list),
   api: () => ApiService().expressionApi,
+  selectedOf: (state) => state.selectedExpression,
+  withSelected: (state, model) => state.copyWith(selectedExpression: model),
+  entry: NavigationEntry.expression,
+  // The check of the formula belongs to the selection it was made for.
+  resetSelectionState: (state) => state.copyWith(expressionValidation: null),
 );
+
+/// Selects [model] for its detail page and drops the expression section's
+/// pending edits.
+class SelectExpressionAction extends SelectModelAction<ExpressionModel> {
+  SelectExpressionAction(ExpressionModel model) : super(_expressions, model);
+}
+
+/// Clears the selection when the detail page is left.
+class RemoveSelectedExpression
+    extends RemoveSelectModelAction<ExpressionModel> {
+  RemoveSelectedExpression() : super(_expressions);
+}
 
 /// Refetches the first page of the expressions and replaces what was loaded.
 class RefreshExpressionAction extends RefreshListAction<ExpressionModel> {
-  RefreshExpressionAction() : super(_modelList);
+  RefreshExpressionAction() : super(_expressions);
 }
 
 /// Loads the first page of the expressions when none is loaded.
 class InitExpressionAction extends InitListAction<ExpressionModel> {
-  InitExpressionAction() : super(_modelList);
+  InitExpressionAction() : super(_expressions);
 }
 
 /// Appends the next page of the expressions. While it loads,
 /// `isWaiting(LoadMoreExpressionsAction)` is true.
 class LoadMoreExpressionsAction extends LoadMoreListAction<ExpressionModel> {
-  LoadMoreExpressionsAction() : super(_modelList);
+  LoadMoreExpressionsAction() : super(_expressions);
 }
 
-class ExpressionRemoveAction extends ReduxAction<AppState> {
-  final ExpressionModel model;
-
-  ExpressionRemoveAction(this.model);
-
-  @override
-  Future<AppState?> reduce() async {
-    await ApiService().expressionApi.remove(model);
-    // The selection stays: when deleting from the detail page, that page is
-    // still mounted during its exit transition and reads it. The page's
-    // onDispose clears it.
-    return state.copyWith(
-      expressions: state.expressions.removingWhere(
-        (element) => element.id == model.id,
-      ),
-    );
-  }
+/// Deletes [model] in the backend and drops it from the list.
+class ExpressionRemoveAction extends RemoveModelAction<ExpressionModel> {
+  ExpressionRemoveAction(ExpressionModel model) : super(_expressions, model);
 }
 
-class ExpressionAddAction extends ReduxAction<AppState> with NonReentrant {
-  final ExpressionModel _model;
-
-  ExpressionAddAction(this._model);
-
-  @override
-  Future<AppState?> reduce() async {
-    final toAdd = _model.projectId == null && state.selectedProject != null
-        ? _model.copyWith(projectId: state.selectedProject!.id)
-        : _model;
-    final ExpressionModel databaseModel = await ApiService().expressionApi.add(
-      toAdd,
-    );
-    return state.copyWith(
-      expressions: state.expressions.adding(databaseModel),
-      selectedExpression: databaseModel,
-      expressionValidation: null,
-    );
-  }
+/// Creates [model] in the backend and selects it.
+class ExpressionAddAction extends AddModelAction<ExpressionModel> {
+  ExpressionAddAction(ExpressionModel model) : super(_expressions, model);
 }
 
-class UpdateExpressionAction extends ReduxAction<AppState> {
-  final ExpressionModel newEntry;
-
-  UpdateExpressionAction(this.newEntry);
-
-  @override
-  AppState? reduce() => state.copyWith(
-    selectedExpression: newEntry,
-    unsavedChanges: NavigationEntry.expression,
-  );
+/// Stages [newEntry] as the selection. The header's save sends it to the
+/// backend through [ExpressionDatabaseUpdate].
+class UpdateExpressionAction extends UpdateModelAction<ExpressionModel> {
+  UpdateExpressionAction(ExpressionModel newEntry)
+    : super(_expressions, newEntry);
 }
 
-class ExpressionDatabaseUpdate extends ReduxAction<AppState> with Throttle {
-  ExpressionDatabaseUpdate();
-
-  @override
-  Future<AppState?> reduce() async {
-    if (state.selectedExpression == null) return null;
-    final ExpressionModel selected = state.selectedExpression!;
-    final ExpressionModel response = await ApiService().expressionApi.update(
-      selected,
-    );
-    return state
-        .copyWith(
-          expressions: state.expressions.replacingWhere(
-            (element) => element.id == selected.id,
-            response,
-          ),
-          selectedExpression: response,
-        )
-        .clearUnsavedChanges(NavigationEntry.expression);
-  }
+/// Saves the selection in the backend.
+class ExpressionDatabaseUpdate extends ModelDatabaseUpdate<ExpressionModel> {
+  ExpressionDatabaseUpdate() : super(_expressions);
 }
 
-/// Saves new [notes] for [model] straight from the overview, without going
-/// through the selection and its unsaved-changes flow. The list entry is
-/// replaced with the server's response. A selection of the same expression
-/// only gets the new notes - its other fields may hold unsaved edits, and a
-/// later Save must not send the old notes back.
-class ExpressionNotesUpdateAction extends ReduxAction<AppState>
-    with NonReentrant {
-  final ExpressionModel model;
-  final String? notes;
-
-  ExpressionNotesUpdateAction(this.model, this.notes);
-
-  @override
-  Future<AppState?> reduce() async {
-    final ExpressionModel response = await ApiService().expressionApi.update(
-      model.copyWith(comment: notes),
-    );
-    final selected = state.selectedExpression;
-    return state.copyWith(
-      expressions: state.expressions.replacingWhere(
-        (item) => item.id == response.id,
-        response,
-      ),
-      selectedExpression: selected?.id == response.id
-          ? selected!.copyWith(comment: response.comment)
-          : selected,
-    );
-  }
+/// Saves new [notes] for [model] straight from the overview.
+class ExpressionNotesUpdateAction
+    extends ModelNotesUpdateAction<ExpressionModel> {
+  ExpressionNotesUpdateAction(ExpressionModel model, String? notes)
+    : super(_expressions, model, notes);
 }
 
 /// Asks the backend whether the selected formula [expression] parses and which
