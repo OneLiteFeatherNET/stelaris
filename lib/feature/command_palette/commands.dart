@@ -23,7 +23,6 @@ import 'package:stelaris/feature/settings/settings_dialog.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/util/page_navigation.dart';
-import 'package:stelaris/util/routes.dart';
 import 'package:stelaris/util/stelaris_icons.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 

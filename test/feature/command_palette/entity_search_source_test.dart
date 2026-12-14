@@ -9,6 +9,7 @@ import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/feature/command_palette/command_panel.dart';
 import 'package:stelaris/feature/command_palette/entity_search_source.dart';
 import 'package:stelaris/feature/command_palette/palette_mode.dart';
+import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
 import '../../support/palette.dart';
@@ -53,14 +54,14 @@ Future<(Store<AppState>, GoRouter)> _pump(
     store,
     pages: [
       GoRoute(
-        path: '/items',
+        path: '$projectRoutePattern/items',
         builder: (_, _) => const Text('Item List'),
         routes: [
           GoRoute(path: 'detail', builder: (_, _) => const Text('Item Detail')),
         ],
       ),
     ],
-    at: '/items',
+    at: projectLocation('/items', 'p1'),
     entitySearch: source,
   );
   await pressCtrlK(tester);
@@ -96,7 +97,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(store.state.selectedItem?.uiName, 'Obsidian Blade');
-    expect(router.state.matchedLocation, '/items/detail');
+    expect(pagePath(router.state.matchedLocation), '/items/detail');
   });
 
   testWidgets('a hit that is already listed is listed once', (tester) async {

@@ -174,6 +174,13 @@ T? destinationForLocation<T extends SidebarDestination>(
   return null;
 }
 
+/// Every page of the sidebar, of all its groups.
+final List<SidebarDestination> sidebarPages = [
+  ...NavigationEntry.values,
+  ...AssetNavigationEntry.values,
+  ...BuildNavigationEntry.values,
+];
+
 /// The section [location] belongs to, or null outside the sections.
 NavigationEntry? entryForLocation(String location) =>
     destinationForLocation(NavigationEntry.values, location);

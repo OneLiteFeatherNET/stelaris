@@ -1,5 +1,6 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
@@ -102,5 +103,75 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(store.state.selectedProject, target);
+  });
+
+  group('on a page of a project', () {
+    Future<GoRouter> pumpAt(WidgetTester tester, String location) async {
+      store = Store<AppState>(
+        initialState: const AppState(selectedProject: current),
+      );
+      Widget page(BuildContext context, GoRouterState state) => Scaffold(
+        body: TextButton(
+          onPressed: () => switchToProject(context, null, target),
+          child: const Text('switch'),
+        ),
+      );
+      final router = GoRouter(
+        initialLocation: location,
+        routes: [
+          GoRoute(
+            path: '/projects/:projectId/attributes',
+            builder: page,
+            routes: [GoRoute(path: 'detail', builder: page)],
+          ),
+          GoRoute(path: '/projects/:projectId/assets/models', builder: page),
+        ],
+      );
+      await tester.pumpWidget(
+        StoreProvider<AppState>(
+          store: store,
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      return router;
+    }
+
+    String locationOf(GoRouter router) =>
+        router.routerDelegate.currentConfiguration.uri.toString();
+
+    testWidgets('moves on to the same page of the new project', (tester) async {
+      final router = await pumpAt(tester, '/projects/p/attributes');
+
+      await tester.tap(find.text('switch'));
+      await tester.pumpAndSettle();
+
+      expect(store.state.selectedProject, target);
+      expect(locationOf(router), '/projects/q/attributes');
+    });
+
+    testWidgets('moves from a detail page to the list of the new project', (
+      tester,
+    ) async {
+      // The model belongs to the old project, so there is no detail to keep.
+      final router = await pumpAt(tester, '/projects/p/attributes/detail');
+
+      await tester.tap(find.text('switch'));
+      await tester.pumpAndSettle();
+
+      expect(locationOf(router), '/projects/q/attributes');
+    });
+
+    testWidgets('drops the asset an asset page showed', (tester) async {
+      final router = await pumpAt(tester, '/projects/p/assets/models?id=1');
+
+      await tester.tap(find.text('switch'));
+      await tester.pumpAndSettle();
+
+      expect(locationOf(router), '/projects/q/assets/models');
+    });
   });
 }
