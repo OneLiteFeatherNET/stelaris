@@ -14,25 +14,34 @@ import 'package:stelaris/api/state/model_kinds.dart';
 
 /// How the palette deletes one kind of model: the same title, warning and
 /// remove action the kind's pages pass to their delete dialog.
+///
+/// Where the kind lives, its selection and its remove action come from
+/// [kind], so they cannot drift from what the rest of the app uses.
 @immutable
-class DeleteSpec<E extends DataModel> {
+class DeleteSpec<E extends ProjectContent<E>> {
   const DeleteSpec({
-    required this.entry,
+    required this.kind,
     required this.title,
-    required this.removeAction,
-    required this.selected,
     required this.key,
     required this.name,
     this.warning,
+    this._removeAction,
   });
 
-  final NavigationEntry entry;
+  final ModelKind<E> kind;
   final String Function(AppLocalizations l10n) title;
   final String Function(AppLocalizations l10n)? warning;
-  final ReduxAction<AppState> Function(E model) removeAction;
+
+  /// Set only for a kind that is not removed by [RemoveModelAction].
+  final ReduxAction<AppState> Function(E model)? _removeAction;
+
+  NavigationEntry get entry => kind.entry;
 
   /// The kind's selection, i.e. what its detail page shows.
-  final E? Function(AppState state) selected;
+  E? selected(AppState state) => kind.selectedOf(state);
+
+  ReduxAction<AppState> removeAction(E model) =>
+      _removeAction?.call(model) ?? RemoveModelAction(kind, model);
 
   final String? Function(E model) key;
 
@@ -65,70 +74,57 @@ class DeleteSpec<E extends DataModel> {
 }
 
 final DeleteSpec<ItemModel> itemDelete = DeleteSpec<ItemModel>(
-  entry: NavigationEntry.items,
+  kind: itemKind,
   title: (l10n) => l10n.dialog_item_delete_title,
   warning: (l10n) => l10n.delete_dialog_related_item,
-  removeAction: (model) => RemoveModelAction(itemKind, model),
-  selected: (state) => state.selectedItem,
   key: (model) => model.key,
   name: (model) => model.uiName,
 );
 
 final DeleteSpec<FontModel> fontDelete = DeleteSpec<FontModel>(
-  entry: NavigationEntry.font,
+  kind: fontKind,
   title: (l10n) => l10n.dialog_font_delete_title,
   warning: (l10n) => l10n.delete_dialog_related_font,
-  removeAction: (model) => RemoveModelAction(fontKind, model),
-  selected: (state) => state.selectedFont,
   key: (model) => model.key,
   name: (model) => model.uiName,
 );
 
 final DeleteSpec<SoundEventModel> soundDelete = DeleteSpec<SoundEventModel>(
-  entry: NavigationEntry.sound,
+  kind: soundKind,
   title: (l10n) => l10n.dialog_sound_delete_title,
   warning: (l10n) => l10n.delete_dialog_related_sound,
-  removeAction: (model) => RemoveModelAction(soundKind, model),
-  selected: (state) => state.selectedSoundEvent,
   key: (model) => model.key,
   name: (model) => model.uiName,
 );
 
 final DeleteSpec<ExpressionModel> expressionDelete =
     DeleteSpec<ExpressionModel>(
-      entry: NavigationEntry.expression,
+      kind: expressionKind,
       title: (l10n) => l10n.dialog_expression_delete_title,
-      removeAction: (model) => RemoveModelAction(expressionKind, model),
-      selected: (state) => state.selectedExpression,
       key: (model) => null,
       name: (model) => model.uiName,
     );
 
 final DeleteSpec<ExpressionFunctionModel> expressionFunctionDelete =
     DeleteSpec<ExpressionFunctionModel>(
-      entry: NavigationEntry.function,
+      kind: expressionFunctionKind,
       title: (l10n) => l10n.dialog_expression_function_delete_title,
       removeAction: ExpressionFunctionRemoveAction.new,
-      selected: (state) => state.selectedExpressionFunction,
       key: (model) => null,
       name: (model) => model.uiName,
     );
 
 final DeleteSpec<AdvancementModel> advancementDelete =
     DeleteSpec<AdvancementModel>(
-      entry: NavigationEntry.advancements,
+      kind: advancementKind,
       title: (l10n) => l10n.dialog_advancement_delete_title,
-      removeAction: (model) => RemoveModelAction(advancementKind, model),
-      selected: (state) => state.selectedAdvancement,
       key: (model) => model.key,
       name: (model) => model.uiName,
     );
 
 final DeleteSpec<AttributeModel> attributeDelete = DeleteSpec<AttributeModel>(
-  entry: NavigationEntry.attributes,
+  kind: attributeKind,
   title: (l10n) => l10n.dialog_attribute_delete_title,
-  removeAction: (model) => RemoveModelAction(attributeKind, model),
-  selected: (state) => state.selectedAttribute,
   key: (model) => model.key,
   name: (model) => model.uiName,
 );

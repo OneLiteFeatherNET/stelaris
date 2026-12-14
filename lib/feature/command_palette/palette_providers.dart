@@ -370,7 +370,7 @@ class EntityProvider implements PaletteProvider {
 
   StelarisCommand? _commandFor(_Candidate candidate, AppState state) {
     final EntityKind kind = candidate.kind;
-    List<StelarisCommand> actionsFor<E extends DataModel>(
+    List<StelarisCommand> actionsFor<E extends ProjectContent<E>>(
       E model,
       DeleteSpec<E> spec,
     ) => [_deleteChild(kind, model, candidate.name, spec)];
@@ -447,7 +447,7 @@ class EntityProvider implements PaletteProvider {
   /// "Delete…": the shared delete flow, with its typed-name confirmation.
   /// Always the last child, never the first, so stepping in and pressing
   /// Enter opens a tab rather than a deletion.
-  StelarisCommand _deleteChild<E extends DataModel>(
+  StelarisCommand _deleteChild<E extends ProjectContent<E>>(
     EntityKind kind,
     E model,
     String name,
