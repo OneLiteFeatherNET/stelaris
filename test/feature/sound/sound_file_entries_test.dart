@@ -23,6 +23,7 @@ import 'package:stelaris/l10n/app_localizations_delegates.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
 import '../../support/fake_http_client_adapter.dart';
+import '../../support/rebuilds.dart';
 
 class _Loader implements SoundFileLoader {
   @override
@@ -265,6 +266,41 @@ void main() {
     expect(identical(tester.widget(second), before), isTrue);
   });
 
+  testWidgets('a change elsewhere in the state leaves the page as it is', (
+    tester,
+  ) async {
+    final playback = SoundPlaybackController(
+      loader: _Loader(),
+      player: _Player(),
+      decoder: _Decoder(),
+    );
+    addTearDown(playback.dispose);
+    final store = _store([_file('one')]);
+    await tester.pumpWidget(
+      StoreProvider<AppState>(
+        store: store,
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SoundFileEntryPage(
+              playback: playback,
+              soundAssetNames: (_) async => {'a-one': 'One'},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final rebuilds = await rebuildsOf<SoundFileEntryPage>(() async {
+      store.dispatch(ChangeUnrelatedStateAction());
+      await tester.pumpAndSettle();
+    });
+
+    expect(rebuilds, 0);
+  });
+
   group('add', () {
     const bell = AssetModel(
       id: 'a-bell',
@@ -300,14 +336,13 @@ void main() {
                 playback: playback,
                 soundAssetNames: (_) async => {'a-bell': 'Bell'},
                 library: _Library([bell]),
-                uploadSound:
-                    ({
-                      required key,
-                      required displayName,
-                      required fileName,
-                      required bytes,
-                      onSendProgress,
-                    }) => throw UnimplementedError(),
+                uploadSound: ({
+                  required key,
+                  required displayName,
+                  required fileName,
+                  required bytes,
+                  onSendProgress,
+                }) => throw UnimplementedError(),
                 pickFiles: () async => const [],
               ),
             ),
@@ -324,21 +359,23 @@ void main() {
 
     testWidgets('chosen sounds are added to the event', (tester) async {
       final requests = <(String, Object?)>[];
-      (ApiService().soundApi as SoundClientApi).apiClient.dio.httpClientAdapter =
-          FakeHttpClientAdapter((options) {
-            requests.add((options.uri.path, options.data));
-            return FakeHttpClientAdapter.response({
-              'id': 's-bell',
-              'name': 'vulpes:ui/bell',
-              'volume': 1.0,
-              'pitch': 1.0,
-              'attenuationDistance': 16,
-              'preload': false,
-              'type': 'file',
-              'weight': 1,
-              'assetId': 'a-bell',
-            });
-          });
+      (ApiService().soundApi as SoundClientApi)
+          .apiClient
+          .dio
+          .httpClientAdapter = FakeHttpClientAdapter((options) {
+        requests.add((options.uri.path, options.data));
+        return FakeHttpClientAdapter.response({
+          'id': 's-bell',
+          'name': 'vulpes:ui/bell',
+          'volume': 1.0,
+          'pitch': 1.0,
+          'attenuationDistance': 16,
+          'preload': false,
+          'type': 'file',
+          'weight': 1,
+          'assetId': 'a-bell',
+        });
+      });
       await pumpPage(tester);
 
       await openAdd(tester);
