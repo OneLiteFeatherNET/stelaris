@@ -1,9 +1,9 @@
-import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/model/problem_detail.dart';
 import 'package:stelaris/feature/asset/picker/asset_key.dart';
 import 'package:stelaris/feature/asset/picker/picked_asset_file.dart';
+import 'package:stelaris/util/hash/sha1_hex.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
 /// Stores [bytes] as an asset under [key], shown as [displayName].
@@ -253,7 +253,7 @@ class AssetUploadQueue extends ChangeNotifier {
       upload._fail(AssetUploadProblem.tooLarge, size: picked.bytes.length);
       return null;
     }
-    final hash = sha1.convert(picked.bytes).toString();
+    final hash = await sha1Hex(picked.bytes);
     upload
       .._picked = picked
       .._hash = hash;
