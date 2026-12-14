@@ -53,7 +53,7 @@ Future<void> openCopyModelDialog<E extends DataModel>(
   required String name,
   required String key,
 }) async {
-  final state = StoreProvider.state<AppState>(context);
+  final state = StoreProvider.state<AppState>(context, notify: false);
   final current = state.selectedProject;
   if (current?.id == null) return;
   final l10n = context.l10n;
@@ -90,7 +90,10 @@ Future<void> openCopyModelDialog<E extends DataModel>(
         if (!appContext.mounted) return;
         switchToProject(
           appContext,
-          StoreProvider.state<AppState>(appContext).selectedProject,
+          StoreProvider.state<AppState>(
+            appContext,
+            notify: false,
+          ).selectedProject,
           result.targetProject,
         );
       },

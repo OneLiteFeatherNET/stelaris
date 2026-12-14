@@ -11,6 +11,7 @@ import 'package:stelaris_models/stelaris_models.dart';
 
 import '../../support/fake_http_client_adapter.dart';
 import '../../support/held_http_client_adapter.dart';
+import '../../support/rebuilds.dart';
 
 void main() {
   const projectA = Project(id: 'A', displayName: 'A', key: 'A');
@@ -63,6 +64,24 @@ void main() {
     );
 
     expect(find.text('List'), findsOneWidget);
+  });
+
+  testWidgets('a change elsewhere in the state leaves the gate as it is', (
+    tester,
+  ) async {
+    final (_, store) = await pumpAt(
+      tester,
+      '/projects/A/attributes',
+      state: const AppState(selectedProject: projectA),
+    );
+    await tester.pumpAndSettle();
+
+    final rebuilds = await rebuildsOf<ProjectGate>(() async {
+      store.dispatch(ChangeUnrelatedStateAction());
+      await tester.pumpAndSettle();
+    });
+
+    expect(rebuilds, 0);
   });
 
   testWidgets('selects the named project before showing the page', (

@@ -133,6 +133,7 @@ String? projectSelectionRedirect(BuildContext context, GoRouterState state) {
   try {
     final String? projectId = StoreProvider.state<AppState>(
       context,
+      notify: false,
     ).selectedProject?.id;
     if (projectId == null) {
       return projectSelectionRoute;

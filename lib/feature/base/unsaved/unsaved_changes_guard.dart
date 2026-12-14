@@ -51,7 +51,10 @@ Future<bool> saveUnsavedChanges(
 /// the field on cancel), and so does the project switch, which drops the
 /// edits before its route changes.
 Future<bool> confirmLeaveIfDirty(BuildContext context) async {
-  final entry = StoreProvider.state<AppState>(context).unsavedChanges;
+  final entry = StoreProvider.state<AppState>(
+    context,
+    notify: false,
+  ).unsavedChanges;
   if (entry == null) return true;
 
   final choice = await showDialog<_UnsavedChangesChoice>(

@@ -18,6 +18,7 @@ class SelectedSoundState
     return SelectedSoundView(
       selected: state.selectedSoundEvent!,
       isLoadingFiles: isLoadingFiles,
+      projectId: state.selectedProject?.id,
       nextPage:
           selectedEvent != null &&
               selectedEvent.id != null &&
@@ -41,13 +42,24 @@ class SelectedSoundView extends Vm {
   SelectedSoundView({
     required this.selected,
     required this.isLoadingFiles,
+    required this.projectId,
     required this.nextPage,
-  }) : super(equals: [selected, selected.files.items.length, isLoadingFiles]);
+  }) : super(
+         equals: [
+           selected,
+           selected.files.items.length,
+           isLoadingFiles,
+           projectId,
+         ],
+       );
 
   final SoundEventModel selected;
   /// Builds the action that loads the next page of files, null when all are
   /// loaded.
   final LoadMoreSoundFiles Function()? nextPage;
+
+  /// The selected project, which the files are played and uploaded in.
+  final String? projectId;
 
   /// Returns a boolean indicator if the selected sound event contains sound files or not.
   bool get hasNoFiles => selected.files.items.isEmpty;

@@ -31,7 +31,7 @@ ChoiceEdit<Project> projectChoice(
       );
       if (!ok) throw error!;
       if (!context.mounted) return projects;
-      return StoreProvider.state<AppState>(context).projects;
+      return StoreProvider.state<AppState>(context, notify: false).projects;
     },
   );
 }

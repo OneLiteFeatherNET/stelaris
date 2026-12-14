@@ -32,7 +32,7 @@ Future<void> showSoundFileModal({
   required SoundFileSource source,
   required SoundPickerDeps deps,
 }) {
-  final state = StoreProvider.state<AppState>(context);
+  final state = StoreProvider.state<AppState>(context, notify: false);
   final project = state.selectedProject;
   return showDialog<void>(
     context: context,
@@ -64,7 +64,7 @@ Future<void> showAddSoundsDialog({
   required SoundPickerDeps deps,
   List<PendingAssetFile> files = const [],
 }) async {
-  final state = StoreProvider.state<AppState>(context);
+  final state = StoreProvider.state<AppState>(context, notify: false);
   final project = state.selectedProject;
   final event = state.selectedSoundEvent;
   final eventId = event?.id;

@@ -163,10 +163,7 @@ class _SoundFileEntriesState extends State<SoundFileEntryPage>
       vm: () => SelectedSoundState(),
       onInit: (store) => store.dispatch(InitSoundFileAction()),
       builder: (context, vm) {
-        final state = StoreProvider.state<AppState>(context);
-        final canUpload =
-            state.selectedProject != null &&
-            state.selectedSoundEvent?.id != null;
+        final canUpload = vm.projectId != null && vm.selected.id != null;
         return AssetFileDropTarget(
           // The dialog of a file takes its own files. It opens on the root
           // navigator, so the route of the page stays current meanwhile.
@@ -220,7 +217,7 @@ class _SoundFileEntriesState extends State<SoundFileEntryPage>
                         : _buildGrid(vm),
                   ),
                 ),
-                if (_projectId case final projectId?)
+                if (vm.projectId case final projectId?)
                   SoundPlayerBar(
                     controller: _playback,
                     projectId: projectId,
@@ -242,11 +239,13 @@ class _SoundFileEntriesState extends State<SoundFileEntryPage>
     );
   }
 
+  /// The selected project, read once for an action. What the page shows
+  /// takes it from the view model, so the page rebuilds only when it changes.
   String? get _projectId =>
-      StoreProvider.state<AppState>(context).selectedProject?.id;
+      StoreProvider.state<AppState>(context, notify: false).selectedProject?.id;
 
   Widget _buildGrid(SelectedSoundView vm) {
-    final projectId = _projectId;
+    final projectId = vm.projectId;
     _loadAssetNamesFor(projectId, vm.sources);
     return ModelGrid<SoundFileSource>(
       items: vm.sources,
@@ -357,7 +356,7 @@ class _SoundFileEntriesState extends State<SoundFileEntryPage>
       return;
     }
     if (!ok) return;
-    final saved = StoreProvider.state<AppState>(context)
+    final saved = StoreProvider.state<AppState>(context, notify: false)
         .selectedSoundEvent
         ?.files
         .items
