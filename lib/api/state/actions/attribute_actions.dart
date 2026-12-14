@@ -1,210 +1,77 @@
-import 'package:async_redux/async_redux.dart';
 import 'package:stelaris/api/api_service.dart';
-import 'package:stelaris_models/stelaris_models.dart';
-import 'package:stelaris/api/state/app_state.dart';
-import 'package:stelaris/api/state/actions/unsaved_actions.dart';
-import 'package:stelaris/api/util/navigation.dart';
-import 'package:stelaris/api/state/actions/copy_model_action.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
 import 'package:stelaris/api/state/actions/paginated_loading.dart';
+import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/util/copy_model_result.dart';
+import 'package:stelaris_models/stelaris_models.dart';
+
+final _attributes = ModelKind<AttributeModel>(
+  of: (state) => state.attributes,
+  withList: (state, list) => state.copyWith(attributes: list),
+  api: () => ApiService().attributeApi,
+  selectedOf: (state) => state.selectedAttribute,
+  withSelected: (state, model) => state.copyWith(selectedAttribute: model),
+  entry: NavigationEntry.attributes,
+);
 
 /// Selects [model] for its detail page and drops the attribute section's
 /// pending edits.
-class SelectAttributeAction extends ReduxAction<AppState> {
-  final AttributeModel model;
-
-  SelectAttributeAction(this.model);
-
-  @override
-  AppState reduce() => state
-      .copyWith(selectedAttribute: model)
-      .clearUnsavedChanges(NavigationEntry.attributes);
+class SelectAttributeAction extends SelectModelAction<AttributeModel> {
+  SelectAttributeAction(AttributeModel model) : super(_attributes, model);
 }
 
 /// Clears the selection when the detail page is left.
-class RemoveSelectAttributeAction extends ReduxAction<AppState> {
-  @override
-  AppState? reduce() {
-    if (state.selectedAttribute == null) return null;
-    return state
-        .copyWith(selectedAttribute: null)
-        .clearUnsavedChanges(NavigationEntry.attributes);
-  }
+class RemoveSelectAttributeAction
+    extends RemoveSelectModelAction<AttributeModel> {
+  RemoveSelectAttributeAction() : super(_attributes);
 }
 
 /// Stages [newEntry] as the selection. The header's save sends it to the
 /// backend through [AttributeDatabaseUpdate].
-class UpdateAttributeAction extends ReduxAction<AppState> {
-  final AttributeModel newEntry;
-
-  UpdateAttributeAction(this.newEntry);
-
-  @override
-  AppState reduce() => state.copyWith(
-    selectedAttribute: newEntry,
-    unsavedChanges: NavigationEntry.attributes,
-  );
+class UpdateAttributeAction extends UpdateModelAction<AttributeModel> {
+  UpdateAttributeAction(AttributeModel newEntry) : super(_attributes, newEntry);
 }
-
-final _modelList = ModelList<AttributeModel>(
-  of: (state) => state.attributes,
-  withList: (state, list) => state.copyWith(attributes: list),
-  api: () => ApiService().attributeApi,
-);
 
 /// Refetches the first page of the attributes and replaces what was loaded.
 class RefreshAttributeAction extends RefreshListAction<AttributeModel> {
-  RefreshAttributeAction() : super(_modelList);
+  RefreshAttributeAction() : super(_attributes);
 }
 
 /// Loads the first page of the attributes when none is loaded.
 class InitAttributeAction extends InitListAction<AttributeModel> {
-  InitAttributeAction() : super(_modelList);
+  InitAttributeAction() : super(_attributes);
 }
 
 /// Appends the next page of the attributes. While it loads,
 /// `isWaiting(LoadMoreAttributesAction)` is true.
 class LoadMoreAttributesAction extends LoadMoreListAction<AttributeModel> {
-  LoadMoreAttributesAction() : super(_modelList);
+  LoadMoreAttributesAction() : super(_attributes);
 }
 
-/// Adds a new attribute to both the database and application state.
-///
-/// This action performs the following operations:
-/// 1. Sends the attribute model to the API for persistence
-/// 2. Adds the returned database model (with assigned ID) to the local attributes list
-/// 3. Sets the newly created attribute as the currently selected attribute
-///
-/// The action ensures the local state reflects the actual database state by using
-/// the model returned from the API rather than the input model.
-class AttributeAddAction extends ReduxAction<AppState> with NonReentrant {
-  final AttributeModel model;
-
-  AttributeAddAction(this.model);
-
-  @override
-  Future<AppState?> reduce() async {
-    final toAdd = model.projectId == null && state.selectedProject != null
-        ? model.copyWith(projectId: state.selectedProject!.id)
-        : model;
-    final AttributeModel databaseModel = await ApiService().attributeApi.add(
-      toAdd,
-    );
-    return state.copyWith(
-      attributes: state.attributes.adding(databaseModel),
-      selectedAttribute: databaseModel,
-    );
-  }
+/// Creates [model] in the backend and selects it.
+class AttributeAddAction extends AddModelAction<AttributeModel> {
+  AttributeAddAction(AttributeModel model) : super(_attributes, model);
 }
 
-/// Copies [source] as described by [result]. The copy joins the list only
-/// when it landed in the open project; the selection is left alone.
-class AttributeCopyAction extends ReduxAction<AppState>
-    with NonReentrant, CopyModelAction {
-  final AttributeModel source;
-  @override
-  final CopyModelResult result;
-
-  AttributeCopyAction(this.source, this.result);
-
-  @override
-  Future<AppState?> reduce() async {
-    final AttributeModel copied = await ApiService().attributeApi.copy(
-      source.copyWith(projectId: sourceProjectId(source.projectId)),
-      targetProjectId: result.targetProjectId,
-      targetName: result.name,
-      targetKey: result.key,
-      relations: result.relations,
-    );
-    if (!copiesIntoOpenProject) return null;
-    return state.copyWith(
-      attributes: state.attributes.adding(
-        copied.copyWith(projectId: result.targetProjectId),
-      ),
-    );
-  }
+/// Copies [source] as described by [result].
+class AttributeCopyAction extends CopyModelsAction<AttributeModel> {
+  AttributeCopyAction(AttributeModel source, CopyModelResult result)
+    : super(_attributes, source, result);
 }
 
-/// Removes an attribute from both the database and application state.
-///
-/// This action performs the following operations:
-/// 1. Sends a delete request to the API for the specified attribute
-/// 2. Removes the attribute with the same id from the local attributes list
-class AttributeRemoveAction extends ReduxAction<AppState> {
-  final AttributeModel model;
-
-  AttributeRemoveAction(this.model);
-
-  @override
-  Future<AppState?> reduce() async {
-    await ApiService().attributeApi.remove(model);
-    // The selection stays: when deleting from the detail page, that page is
-    // still mounted during its exit transition and reads it. The page's
-    // onDispose clears it.
-    return state.copyWith(
-      attributes: state.attributes.removingWhere(
-        (element) => element.id == model.id,
-      ),
-    );
-  }
+/// Deletes [model] in the backend and drops it from the list.
+class AttributeRemoveAction extends RemoveModelAction<AttributeModel> {
+  AttributeRemoveAction(AttributeModel model) : super(_attributes, model);
 }
 
-/// Updates the currently selected attribute in both the database and application state.
-///
-/// This action performs the following operations:
-/// 1. Validates that an attribute is currently selected
-/// 2. Sends the updated attribute to the API for persistence
-/// 3. Replaces the old attribute in the local list with the updated version
-/// 4. Updates the selected attribute reference with the database model
-///
-/// If no attribute is currently selected, the action returns null and performs no operations.
-/// The action ensures data consistency by using the model returned from the API.
-class AttributeDatabaseUpdate extends ReduxAction<AppState> with Throttle {
-  @override
-  Future<AppState?> reduce() async {
-    if (state.selectedAttribute == null) return null;
-
-    final AttributeModel selected = state.selectedAttribute!;
-    final AttributeModel dbModel = await ApiService().attributeApi.update(
-      selected,
-    );
-
-    return state
-        .copyWith(
-          attributes: state.attributes.replacingWhere(
-            (element) => element.id == selected.id,
-            dbModel,
-          ),
-          selectedAttribute: dbModel,
-        )
-        .clearUnsavedChanges(NavigationEntry.attributes);
-  }
+/// Saves the selection in the backend.
+class AttributeDatabaseUpdate extends ModelDatabaseUpdate<AttributeModel> {
+  AttributeDatabaseUpdate() : super(_attributes);
 }
 
-/// Saves new [notes] for [model] straight from the overview. The list entry
-/// is replaced with the server's response; a selection of the same
-/// attribute only gets the new notes, so its unsaved edits survive.
-class AttributeNotesUpdateAction extends ReduxAction<AppState>
-    with NonReentrant {
-  final AttributeModel model;
-  final String? notes;
-
-  AttributeNotesUpdateAction(this.model, this.notes);
-
-  @override
-  Future<AppState?> reduce() async {
-    final AttributeModel response = await ApiService().attributeApi.update(
-      model.copyWith(comment: notes),
-    );
-    final selected = state.selectedAttribute;
-    return state.copyWith(
-      attributes: state.attributes.replacingWhere(
-        (item) => item.id == response.id,
-        response,
-      ),
-      selectedAttribute: selected?.id == response.id
-          ? selected!.copyWith(comment: response.comment)
-          : selected,
-    );
-  }
+/// Saves new [notes] for [model] straight from the overview.
+class AttributeNotesUpdateAction
+    extends ModelNotesUpdateAction<AttributeModel> {
+  AttributeNotesUpdateAction(AttributeModel model, String? notes)
+    : super(_attributes, model, notes);
 }

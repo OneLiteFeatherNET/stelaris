@@ -7,6 +7,7 @@ import 'package:stelaris/util/copy_model_result.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
 import 'fake_http_client_adapter.dart';
+import 'recording_http_client_adapter.dart';
 
 /// Tests what the list actions of every model kind share: loading the list,
 /// adding to it, removing from it and copying into it.
@@ -363,6 +364,19 @@ void listActionTests<T extends DataModel>({
       await store.dispatchAndWait(remove(existing));
 
       expect(selectedOf(store.state), existing);
+    });
+
+    test('deletes a model without a project below the open project, not '
+        'at the route without the project prefix', () async {
+      final existing = model('rm-id');
+      final store = storeWith([existing], project: project);
+      final adapter = RecordingHttpClientAdapter(json('rm-id'));
+      ApiService().itemApi.apiClient.dio.httpClientAdapter = adapter;
+
+      await store.dispatchAndWait(remove(existing));
+
+      expect(adapter.lastRequest!.uri.path, contains('/project/p1/'));
+      expect(adapter.lastRequest!.uri.path, endsWith('/delete/rm-id'));
     });
   });
 

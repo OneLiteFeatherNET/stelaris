@@ -3,150 +3,107 @@ import 'package:dio/dio.dart';
 import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/api/model/problem_detail.dart';
 import 'package:stelaris/api/state/actions/expression/expression_actions.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
 import 'package:stelaris/api/state/actions/paginated_loading.dart';
 import 'package:stelaris/api/state/actions/unsaved_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
-/// Selects [model] for its detail page. Its unsaved flag and the rejection of
-/// an earlier save go with the previous selection.
-class SelectExpressionFunctionAction extends ReduxAction<AppState> {
-  final ExpressionFunctionModel model;
-
-  SelectExpressionFunctionAction(this.model);
-
-  @override
-  AppState reduce() => state
-      .copyWith(
-        selectedExpressionFunction: model,
-        expressionFunctionProblem: null,
-      )
-      .clearUnsavedChanges(NavigationEntry.function);
-}
-
-class RemoveSelectedExpressionFunction extends ReduxAction<AppState> {
-  @override
-  AppState? reduce() {
-    if (state.selectedExpressionFunction == null) return null;
-    return state
-        .copyWith(
-          selectedExpressionFunction: null,
-          expressionFunctionProblem: null,
-        )
-        .clearUnsavedChanges(NavigationEntry.function);
-  }
-}
-
-final _modelList = ModelList<ExpressionFunctionModel>(
+final _functions = ModelKind<ExpressionFunctionModel>(
   of: (state) => state.expressionFunctions,
   withList: (state, list) => state.copyWith(expressionFunctions: list),
   api: () => ApiService().expressionFunctionApi,
+  selectedOf: (state) => state.selectedExpressionFunction,
+  withSelected: (state, model) =>
+      state.copyWith(selectedExpressionFunction: model),
+  entry: NavigationEntry.function,
+  // The rejection of an earlier save belongs to the selection it was for.
+  resetSelectionState: (state) =>
+      state.copyWith(expressionFunctionProblem: null),
 );
+
+/// Selects [model] for its detail page. Its unsaved flag and the rejection of
+/// an earlier save go with the previous selection.
+class SelectExpressionFunctionAction
+    extends SelectModelAction<ExpressionFunctionModel> {
+  SelectExpressionFunctionAction(ExpressionFunctionModel model)
+    : super(_functions, model);
+}
+
+/// Clears the selection when the detail page is left.
+class RemoveSelectedExpressionFunction
+    extends RemoveSelectModelAction<ExpressionFunctionModel> {
+  RemoveSelectedExpressionFunction() : super(_functions);
+}
 
 /// Refetches the first page of the functions and replaces what was loaded.
 class RefreshExpressionFunctionAction
     extends RefreshListAction<ExpressionFunctionModel> {
-  RefreshExpressionFunctionAction() : super(_modelList);
+  RefreshExpressionFunctionAction() : super(_functions);
 }
 
 /// Loads the first page of the functions when none is loaded.
 class InitExpressionFunctionAction
     extends InitListAction<ExpressionFunctionModel> {
-  InitExpressionFunctionAction()
-    : super(_modelList);
+  InitExpressionFunctionAction() : super(_functions);
 }
 
 /// Appends the next page of the functions. While it loads,
 /// `isWaiting(LoadMoreExpressionFunctionsAction)` is true.
 class LoadMoreExpressionFunctionsAction
     extends LoadMoreListAction<ExpressionFunctionModel> {
-  LoadMoreExpressionFunctionsAction() : super(_modelList);
+  LoadMoreExpressionFunctionsAction() : super(_functions);
 }
 
-class ExpressionFunctionRemoveAction extends ReduxAction<AppState> {
-  final ExpressionFunctionModel model;
-
-  ExpressionFunctionRemoveAction(this.model);
+/// Deletes [model] in the backend and drops it from the list. The catalog
+/// loses the function, so it is loaded again.
+class ExpressionFunctionRemoveAction
+    extends RemoveModelAction<ExpressionFunctionModel> {
+  ExpressionFunctionRemoveAction(ExpressionFunctionModel model)
+    : super(_functions, model);
 
   @override
   Future<AppState?> reduce() async {
-    await ApiService().expressionFunctionApi.remove(model);
-    // The selection stays while the detail page is still mounted during its
-    // exit transition; its onDispose clears it.
+    final AppState? removed = await super.reduce();
     dispatch(ReloadExpressionCatalogAction());
-    return state.copyWith(
-      expressionFunctions: state.expressionFunctions.removingWhere(
-        (element) => element.id == model.id,
-      ),
-    );
+    return removed;
   }
 }
 
-class ExpressionFunctionAddAction extends ReduxAction<AppState>
-    with NonReentrant {
-  final ExpressionFunctionModel _model;
-
-  ExpressionFunctionAddAction(this._model);
+/// Creates [model] in the backend and selects it. The catalog gains the
+/// function, so it is loaded again.
+class ExpressionFunctionAddAction
+    extends AddModelAction<ExpressionFunctionModel> {
+  ExpressionFunctionAddAction(ExpressionFunctionModel model)
+    : super(_functions, model);
 
   @override
   Future<AppState?> reduce() async {
-    final toAdd = _model.projectId == null && state.selectedProject != null
-        ? _model.copyWith(projectId: state.selectedProject!.id)
-        : _model;
-    final ExpressionFunctionModel databaseModel = await ApiService()
-        .expressionFunctionApi
-        .add(toAdd);
+    final AppState? added = await super.reduce();
     dispatch(ReloadExpressionCatalogAction());
-    return state.copyWith(
-      expressionFunctions: state.expressionFunctions.adding(databaseModel),
-      selectedExpressionFunction: databaseModel,
-      expressionFunctionProblem: null,
-    );
+    return added;
   }
 }
 
-/// Puts [newEntry] into the selection and marks the function unsaved. A
-/// rejection of an earlier save is dropped: the field it named may have
-/// changed.
-class UpdateExpressionFunctionAction extends ReduxAction<AppState> {
-  final ExpressionFunctionModel newEntry;
-
-  UpdateExpressionFunctionAction(this.newEntry);
+/// Stages [newEntry] as the selection. The rejection of the last save no
+/// longer describes it.
+class UpdateExpressionFunctionAction
+    extends UpdateModelAction<ExpressionFunctionModel> {
+  UpdateExpressionFunctionAction(ExpressionFunctionModel newEntry)
+    : super(_functions, newEntry);
 
   @override
-  AppState? reduce() => state.copyWith(
-    selectedExpressionFunction: newEntry,
-    expressionFunctionProblem: null,
-    unsavedChanges: NavigationEntry.function,
-  );
+  AppState reduce() => super.reduce().copyWith(expressionFunctionProblem: null);
 }
 
-/// Saves [notes] as [model]'s comment, from the overview card's menu. An
-/// open function only takes the new comment, so its unsaved edits stay.
-class ExpressionFunctionNotesUpdateAction extends ReduxAction<AppState>
-    with NonReentrant {
-  final ExpressionFunctionModel model;
-  final String? notes;
-
-  ExpressionFunctionNotesUpdateAction(this.model, this.notes);
-
-  @override
-  Future<AppState?> reduce() async {
-    final ExpressionFunctionModel response = await ApiService()
-        .expressionFunctionApi
-        .update(model.copyWith(comment: notes));
-    final selected = state.selectedExpressionFunction;
-    return state.copyWith(
-      expressionFunctions: state.expressionFunctions.replacingWhere(
-        (item) => item.id == response.id,
-        response,
-      ),
-      selectedExpressionFunction: selected?.id == response.id
-          ? selected!.copyWith(comment: response.comment)
-          : selected,
-    );
-  }
+/// Saves new [notes] for [model] straight from the overview.
+class ExpressionFunctionNotesUpdateAction
+    extends ModelNotesUpdateAction<ExpressionFunctionModel> {
+  ExpressionFunctionNotesUpdateAction(
+    ExpressionFunctionModel model,
+    String? notes,
+  ) : super(_functions, model, notes);
 }
 
 /// Saves the selected function. A rejection (HTTP 400) is kept in the state,

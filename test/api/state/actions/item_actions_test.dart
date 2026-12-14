@@ -86,6 +86,29 @@ void main() {
       expect(store.state.selectedItem?.id, 'new-id');
     });
 
+    test('drops the components loaded for the previous selection', () async {
+      const previous = ItemModel(uiName: 'old-item', id: 'old-id');
+      final store = Store<AppState>(
+        initialState: const AppState(
+          selectedItem: previous,
+          selectedItemComponents: [
+            ItemComponentDto(
+              id: 'c1',
+              componentKey: 'minecraft:glider',
+              value: <String, Object?>{},
+            ),
+          ],
+        ),
+      );
+      const added = ItemModel(uiName: 'new-item', id: 'new-id');
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter.json(added.toJson());
+
+      await store.dispatchAndWait(ItemAddAction(added));
+
+      expect(store.state.selectedItemComponents, isEmpty);
+    });
+
     test('automatically assigns selectedProject.id to added item if projectId is null', () async {
       const selectedProject = Project(
         id: 'proj-xyz',
