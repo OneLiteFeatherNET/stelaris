@@ -23,9 +23,10 @@ class AssetSceneData {
 /// Finds the model assets of a project by key and loads them as scenes.
 ///
 /// Lookups and texture indexes are read from the backend on every call, so a model saved again
-/// under the same key is seen at once. Downloaded contents are cached in memory for the lifetime
-/// of the instance, by the asset's sha1: a sha1 names one content, so a cached content is never
-/// stale.
+/// under the same key is seen at once. Downloaded contents are cached in memory by the asset's
+/// sha1: a sha1 names one content, so a cached content is never stale. The cache holds the
+/// contents of one project only and is dropped once another project is read from, so it does not
+/// grow with every project opened in a session.
 class AssetLibrary {
   AssetLibrary(this._assets);
 
@@ -40,6 +41,17 @@ class AssetLibrary {
 
   /// The texture keys of the model files read so far, by their sha1.
   final Map<String, Future<Set<String>>> _textureKeys = {};
+
+  /// The project the cached contents belong to.
+  String? _cachedProjectId;
+
+  /// Drops the cached contents when they belong to another project than
+  /// [projectId].
+  void _useProject(String projectId) {
+    if (_cachedProjectId == projectId) return;
+    _cachedProjectId = projectId;
+    clearContents();
+  }
 
   /// Returns the MODEL or BBMODEL asset of [projectId] whose key equals [key] exactly, or null.
   ///
@@ -119,16 +131,18 @@ class AssetLibrary {
   /// sha1.
   ///
   /// Throws a [FormatException] when the stored file is not a JSON object.
-  Future<Set<String>> textureKeysOf(String projectId, AssetModel asset) =>
-      _memo(
-        _textureKeys,
-        asset.sha1,
-        () async => Set.unmodifiable(
-          referencedTextureKeys(
-            _decodeModel(asset, await _bytes(projectId, asset)),
-          ),
+  Future<Set<String>> textureKeysOf(String projectId, AssetModel asset) {
+    _useProject(projectId);
+    return _memo(
+      _textureKeys,
+      asset.sha1,
+      () async => Set.unmodifiable(
+        referencedTextureKeys(
+          _decodeModel(asset, await _bytes(projectId, asset)),
         ),
-      );
+      ),
+    );
+  }
 
   Future<Map<String, AssetModel>> _textureIndex(String projectId) async {
     final index = <String, AssetModel>{};
@@ -177,8 +191,14 @@ class AssetLibrary {
   Future<List<int>> contentOf(String projectId, AssetModel asset) =>
       _bytes(projectId, asset);
 
-  Future<List<int>> _bytes(String projectId, AssetModel asset) =>
-      _memo(_contents, asset.sha1, () => _assets.content(projectId, asset.id));
+  Future<List<int>> _bytes(String projectId, AssetModel asset) {
+    _useProject(projectId);
+    return _memo(
+      _contents,
+      asset.sha1,
+      () => _assets.content(projectId, asset.id),
+    );
+  }
 
   AssetSceneData _sceneData(AssetScene scene) => AssetSceneData(
     scene: scene.toJson(detailLevels(scene)),
