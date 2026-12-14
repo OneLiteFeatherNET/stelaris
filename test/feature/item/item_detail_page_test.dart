@@ -1,7 +1,6 @@
-import 'dart:typed_data';
-
 import 'package:async_redux/async_redux.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -317,6 +316,33 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Item List'), findsOneWidget);
+    });
+
+    testWidgets('a copied link opens on the tab shown now', (tester) async {
+      await pumpPage(tester);
+      await tester.tap(find.widgetWithText(Tab, 'Lore'));
+      await settleRequests(tester, showsPlaceholders);
+
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await tester.tap(find.byKey(const Key('model_detail_copy_link')));
+      await tester.pumpAndSettle();
+
+      expect(Uri.parse(copied!).queryParameters['tab'], 'lore');
     });
 
     for (final former in ['general', 'meta']) {

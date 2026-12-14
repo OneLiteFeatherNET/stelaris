@@ -45,29 +45,30 @@ class ItemDetailPage extends StatelessWidget {
       vm: () => _ItemDetailFactory(),
       onDispose: (store) =>
           store.dispatch(RemoveSelectModelAction(itemKind), notify: false),
-      builder: (context, vm) => ModelDetailShell(
-        entry: NavigationEntry.items,
-        title: vm.title,
-        actions: [
-          ModelDetailActions<ItemModel>(
-            entry: NavigationEntry.items,
-            selectModel: (state) => state.selectedItem,
-            nameSelector: (model) => model.uiName,
-            keySelector: (model) => model.key ?? '',
-            deleteTitle: context.l10n.dialog_item_delete_title,
-            deleteWarning: context.l10n.delete_dialog_related_item,
-            removeAction: (model) => RemoveModelAction(itemKind, model),
-            readNotes: (model) => model.comment,
-            tabs: tabs,
-          ),
-        ],
-        body: DefaultTabController(
-          // Keyed by the requested tab: a new ?tab= on the same route has to
-          // start a new controller, or the old tab would stay selected.
-          key: ValueKey(requestedTab(context)),
-          initialIndex: initialTabIndex(context, tabs),
-          length: tabs.length,
-          child: Column(
+      builder: (context, vm) => DefaultTabController(
+        // Above the shell, so the header's actions see the shown tab too.
+        // Keyed by the requested tab: a new ?tab= on the same route has to
+        // start a new controller, or the old tab would stay selected.
+        key: ValueKey(requestedTab(context)),
+        initialIndex: initialTabIndex(context, tabs),
+        length: tabs.length,
+        child: ModelDetailShell(
+          entry: NavigationEntry.items,
+          title: vm.title,
+          actions: [
+            ModelDetailActions<ItemModel>(
+              entry: NavigationEntry.items,
+              selectModel: (state) => state.selectedItem,
+              nameSelector: (model) => model.uiName,
+              keySelector: (model) => model.key ?? '',
+              deleteTitle: context.l10n.dialog_item_delete_title,
+              deleteWarning: context.l10n.delete_dialog_related_item,
+              removeAction: (model) => RemoveModelAction(itemKind, model),
+              readNotes: (model) => model.comment,
+              tabs: tabs,
+            ),
+          ],
+          body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ModelDetailTabBar(
