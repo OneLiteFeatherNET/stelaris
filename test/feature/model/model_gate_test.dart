@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/api_service.dart';
+import 'package:stelaris/api/state/actions/model_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/model_kinds.dart';
 import 'package:stelaris/feature/model/model_gate.dart';
@@ -188,5 +189,68 @@ void main() {
     );
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
     expect(find.text(l10n.snackbar_model_not_found), findsOneWidget);
+  });
+
+  /// Goes to the detail of a1 with its load held open, so a test can act
+  /// while it is under way.
+  Future<(GoRouter, Store<AppState>, HeldHttpClientAdapter)> pumpWhileLoading(
+    WidgetTester tester,
+  ) async {
+    final held = HeldHttpClientAdapter();
+    ApiService().itemApi.apiClient.dio.httpClientAdapter = held;
+    final (router, store) = await pumpAt(tester, '$listLocation/a1');
+    await tester.pump();
+    return (router, store, held);
+  }
+
+  /// Lets the held load of a1 answer, see [pumpWhileLoading].
+  Future<void> finishLoad(WidgetTester tester, HeldHttpClientAdapter held) {
+    held.release(
+      const AttributeModel(uiName: 'A', id: 'a1', projectId: 'p').toJson(),
+    );
+    return settleRequest(tester);
+  }
+
+  testWidgets('a load that ends late keeps a model chosen meanwhile', (
+    tester,
+  ) async {
+    final (_, store, held) = await pumpWhileLoading(tester);
+    // Picked from the palette, say, while the linked one still loads.
+    store.dispatch(
+      SelectModelAction(
+        attributeKind,
+        const AttributeModel(uiName: 'B', id: 'b1', projectId: 'p'),
+      ),
+    );
+    await tester.pump();
+
+    await finishLoad(tester, held);
+
+    expect(store.state.selectedAttribute?.id, 'b1');
+  });
+
+  testWidgets('a second ask for a model that still loads is no failure', (
+    tester,
+  ) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    final (router, _, held) = await pumpWhileLoading(tester);
+    // Away and back while the first load is under way: the new gate asks
+    // again, and that ask is dropped as the same model loads already.
+    router.go(listLocation);
+    await tester.pumpAndSettle();
+    router.go('$listLocation/a1');
+    // The spinner never stands still, so pump past the page transition.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text(l10n.snackbar_model_not_found), findsNothing);
+    expect(
+      router.routerDelegate.currentConfiguration.uri.toString(),
+      '$listLocation/a1',
+    );
+
+    await finishLoad(tester, held);
+
+    expect(find.text('Detail'), findsOneWidget);
   });
 }

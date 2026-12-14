@@ -152,4 +152,71 @@ void main() {
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
     expect(find.text(l10n.snackbar_project_not_found), findsOneWidget);
   });
+
+  testWidgets('a failure for a project the gate no longer shows is ignored', (
+    tester,
+  ) async {
+    final held = HeldHttpClientAdapter();
+    (ApiService().projectApi as BaseApi<Project>)
+            .apiClient
+            .dio
+            .httpClientAdapter =
+        held;
+    // As in the app, the gate sits in a shell and stays when the route
+    // moves to another project.
+    final router = GoRouter(
+      initialLocation: '/projects/missing/attributes',
+      routes: [
+        GoRoute(
+          path: '/projects',
+          builder: (context, state) => const Scaffold(body: Text('Projects')),
+        ),
+        ShellRoute(
+          builder: (context, state, child) => Scaffold(
+            body: ProjectGate(
+              projectId: state.pathParameters['projectId']!,
+              child: child,
+            ),
+          ),
+          routes: [
+            GoRoute(
+              path: '/projects/:projectId/attributes',
+              builder: (context, state) => const Text('List'),
+            ),
+          ],
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      StoreProvider<AppState>(
+        store: Store<AppState>(
+          initialState: const AppState(projects: [projectA]),
+        ),
+        child: MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // On to a known project while the lookup of the first still runs.
+    router.go('/projects/A/attributes');
+    await tester.pumpAndSettle();
+    expect(find.text('List'), findsOneWidget);
+
+    held.release(const <String, Object>{}, statusCode: 404);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    expect(find.text(l10n.snackbar_project_not_found), findsNothing);
+    expect(
+      router.routerDelegate.currentConfiguration.uri.toString(),
+      '/projects/A/attributes',
+    );
+  });
 }

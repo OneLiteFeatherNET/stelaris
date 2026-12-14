@@ -11,9 +11,10 @@ import 'fake_http_client_adapter.dart';
 class HeldHttpClientAdapter implements HttpClientAdapter {
   final Completer<ResponseBody> _response = Completer<ResponseBody>();
 
-  /// Answers the held requests with [json].
-  void release(Object? json) =>
-      _response.complete(FakeHttpClientAdapter.response(json));
+  /// Answers the held requests with [json] and [statusCode].
+  void release(Object? json, {int statusCode = 200}) => _response.complete(
+    FakeHttpClientAdapter.response(json, statusCode: statusCode),
+  );
 
   @override
   Future<ResponseBody> fetch(
