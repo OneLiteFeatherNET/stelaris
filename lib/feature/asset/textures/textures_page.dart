@@ -199,7 +199,7 @@ class _TexturesBodyState extends State<_TexturesBody> {
   void _openFont(FontModel font) {
     if (!mounted) return;
     context.dispatch(SelectModelAction(fontKind, font));
-    widget.openLocation(detailLocation(NavigationEntry.font.route));
+    widget.openLocation(detailLocation(NavigationEntry.font.route, font.id));
   }
 
   /// Asks before deleting [texture], naming every use, then deletes it and

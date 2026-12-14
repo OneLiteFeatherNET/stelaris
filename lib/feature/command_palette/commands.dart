@@ -136,7 +136,7 @@ StelarisCommand _deleteThis<E extends DataModel>(
     group: CommandGroup.interface,
     icon: Icons.delete_outline,
     isAvailable: (context) =>
-        context.location == detailLocation(spec.entry.route) &&
+        isDetailLocation(spec.entry.route, context.location) &&
         spec.selected(context.state) != null,
     run: (context) async {
       final E? model = spec.selected(

@@ -181,7 +181,7 @@ void main() {
 
     expect(find.byType(CommandPanel), findsNothing);
     expect(store.state.selectedItem?.uiName, 'Diamond Sword');
-    expect(router.state.uri.toString(), '/items/detail?tab=lore');
+    expect(router.state.uri.toString(), '/items/i1?tab=lore');
   });
 
   group('marker and hints', () {

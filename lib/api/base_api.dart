@@ -34,9 +34,19 @@ class BaseApi<T extends DataModel> implements ClientAPI<T> {
 
   String _buildPath({String? projectId, String? suffix}) {
     final base = projectId != null && projectId.isNotEmpty
-        ? 'project/$projectId/$endpoint'
+        ? 'project/${pathSegment(projectId)}/$endpoint'
         : endpoint;
     return suffix != null ? '$base/$suffix' : base;
+  }
+
+  /// [id] as one segment of a request path. An id can come from a link, so
+  /// it must not be able to name another endpoint: a `/` in it is escaped,
+  /// and `.` or `..`, which would step out of the path, is refused.
+  static String pathSegment(String? id) {
+    if (id == null || id == '.' || id == '..') {
+      throw ArgumentError.value(id, 'id', 'is no valid id');
+    }
+    return Uri.encodeComponent(id);
   }
 
   /// The project [model] belongs to, or null for a model that is no
@@ -53,7 +63,7 @@ class BaseApi<T extends DataModel> implements ClientAPI<T> {
 
   @override
   Future<T> getById(String id, {String? projectId}) async {
-    final path = _buildPath(projectId: projectId, suffix: id);
+    final path = _buildPath(projectId: projectId, suffix: pathSegment(id));
     final uri = apiClient.uri(path);
     final result = await apiClient.dio.getUri(uri);
     return fromJson(result.data!);
@@ -80,7 +90,10 @@ class BaseApi<T extends DataModel> implements ClientAPI<T> {
   @override
   Future<T> remove(T model) async {
     final projectId = _extractProjectId(model);
-    final path = _buildPath(projectId: projectId, suffix: 'delete/${model.id}');
+    final path = _buildPath(
+      projectId: projectId,
+      suffix: 'delete/${pathSegment(model.id)}',
+    );
     final uri = apiClient.uri(path);
     final result = await apiClient.dio.deleteUri(uri);
     return fromJson(result.data!);
@@ -95,7 +108,10 @@ class BaseApi<T extends DataModel> implements ClientAPI<T> {
     Set<String> relations = const {},
   }) async {
     final projectId = _extractProjectId(model);
-    final path = _buildPath(projectId: projectId, suffix: '${model.id}/copy');
+    final path = _buildPath(
+      projectId: projectId,
+      suffix: '${pathSegment(model.id)}/copy',
+    );
     final uri = apiClient.uri(path);
     final result = await apiClient.dio.postUri(
       uri,

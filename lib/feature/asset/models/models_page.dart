@@ -29,11 +29,9 @@ import 'package:stelaris/feature/model/model_grid.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/util/constants.dart';
 import 'package:stelaris/util/l10n_ext.dart';
-import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris/util/relative_time.dart';
 import 'package:stelaris/util/bytes.dart';
 import 'package:stelaris_models/stelaris_models.dart';
-import 'package:stelaris/api/state/actions/model_actions.dart';
 import 'package:stelaris/api/state/model_kinds.dart';
 
 /// Shows the models of the selected project as a grid of cards with how many
@@ -259,8 +257,7 @@ class _ModelsBodyState extends State<_ModelsBody> {
       });
 
   void _openItem(ItemModel item) {
-    context.dispatch(SelectModelAction(itemKind, item));
-    context.goToPage(detailLocation(NavigationEntry.items.route));
+    context.openModelDetail(itemKind, item);
   }
 
   void _select(String? id) {

@@ -10,7 +10,6 @@ import 'package:stelaris/feature/model/model_notes.dart';
 import 'package:stelaris/feature/model/model_page.dart';
 import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
-import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 import 'package:stelaris/api/state/actions/model_actions.dart';
 import 'package:stelaris/api/state/actions/paginated_loading.dart';
@@ -66,8 +65,7 @@ class BlockStatePage extends StatelessWidget {
           matchesFilter: (_, _) => true,
           onAdd: () => openBlockStateCreateDialog(context),
           onModelTap: (model) {
-            context.dispatch(SelectModelAction(blockStateKind, model));
-            context.goToPage(detailLocation(NavigationEntry.blockstates.route));
+            context.openModelDetail(blockStateKind, model);
           },
           onRefresh: () =>
               context.dispatchListLoad(() => RefreshListAction(blockStateKind)),

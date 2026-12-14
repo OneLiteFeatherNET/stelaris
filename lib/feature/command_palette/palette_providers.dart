@@ -402,8 +402,7 @@ class EntityProvider implements PaletteProvider {
       ),
       final AdvancementModel model when kind == EntityKind.advancement =>
         _entity(kind, model.id, model.uiName, (context) async {
-          context.dispatch(SelectModelAction(advancementKind, model));
-          context.goToPage(detailLocation(NavigationEntry.advancements.route));
+          context.openModelDetail(advancementKind, model);
         }, children: _childrenOf(actionsFor(model, advancementDelete))),
       final ExpressionModel model when kind == EntityKind.expression =>
         _withTabs(
@@ -431,8 +430,7 @@ class EntityProvider implements PaletteProvider {
         model.id,
         model.uiName,
         (context) async {
-          context.dispatch(SelectModelAction(attributeKind, model));
-          context.goToPage(detailLocation(NavigationEntry.attributes.route));
+          context.openModelDetail(attributeKind, model);
         },
         children: _childrenOf(actionsFor(model, attributeDelete)),
       ),
@@ -487,7 +485,7 @@ class EntityProvider implements PaletteProvider {
       name,
       (context) async {
         select(context);
-        context.goToPage(detailLocation(route));
+        context.goToPage(detailLocation(route, id));
       },
       children: () => [
         for (final DetailTab tab in tabs)
@@ -500,7 +498,7 @@ class EntityProvider implements PaletteProvider {
             modes: const {PaletteMode.entities},
             run: (context) async {
               select(context);
-              context.goToPage(detailLocation(route, tab));
+              context.goToPage(detailLocation(route, id, tab));
             },
           ),
         ...actions,

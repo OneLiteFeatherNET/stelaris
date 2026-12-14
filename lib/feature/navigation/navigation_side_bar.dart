@@ -92,7 +92,7 @@ class NavigationSideBar extends StatelessWidget {
   }
 
   /// The rail index of the destination showing [location], or -1 if none does.
-  /// Nested routes (e.g. a model's `/detail` route) share the parent entry's
+  /// Nested routes (e.g. a model's `/<id>` route) share the parent entry's
   /// highlight rather than falling back to the first entry.
   int _indexForLocation(String location) {
     final destination = destinationForLocation(

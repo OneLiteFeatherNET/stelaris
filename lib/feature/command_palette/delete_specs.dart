@@ -48,7 +48,7 @@ class DeleteSpec<E extends DataModel> {
     );
     final AppLocalizations l10n = context.l10n;
     final bool onOwnDetail =
-        context.shownPageLocation == detailLocation(entry.route) &&
+        isDetailLocation(entry.route, context.shownPageLocation) &&
         selected(state)?.id == model.id;
     return confirmAndDeleteModel<E>(
       context,

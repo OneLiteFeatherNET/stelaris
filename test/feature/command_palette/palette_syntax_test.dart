@@ -86,7 +86,7 @@ void main() {
       await pressKey(tester, LogicalKeyboardKey.enter);
 
       expect(find.byType(CommandPanel), findsNothing);
-      expect(pagePath(router.state.matchedLocation), '/items/detail');
+      expect(pagePath(router.state.matchedLocation), '/items/i1');
       expect(store.state.selectedItem?.uiName, 'Diamond Sword');
       expect(find.text('item detail'), findsOneWidget);
     });
@@ -100,7 +100,7 @@ void main() {
       await pressKey(tester, LogicalKeyboardKey.enter);
 
       expect(find.byType(CommandPanel), findsNothing);
-      expect(pagePath(router.state.matchedLocation), '/attributes/detail');
+      expect(pagePath(router.state.matchedLocation), '/attributes/a1');
       expect(store.state.selectedAttribute?.uiName, 'Max Mana');
       expect(find.text('attribute detail'), findsOneWidget);
     });
@@ -371,7 +371,7 @@ void main() {
       tester,
     ) async {
       final (_, router) = await _pump(tester);
-      router.go(projectLocation('/items/detail', _eldoria.id));
+      router.go(projectLocation('/items/i1', _eldoria.id));
       await tester.pumpAndSettle();
       await pressCtrlK(tester);
       expect(markOn('Go to Items'), findsOneWidget);

@@ -35,7 +35,7 @@ class CommandContext {
 
   final AppState state;
 
-  /// The matched route, e.g. `/items` or `/items/detail`.
+  /// The matched route, e.g. `/items` or `/items/<id>`.
   final String location;
 }
 
