@@ -22,6 +22,7 @@ import 'package:stelaris/feature/model/model_create.dart';
 import 'package:stelaris/feature/settings/settings_dialog.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/util/l10n_ext.dart';
+import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris/util/routes.dart';
 import 'package:stelaris/util/stelaris_icons.dart';
 import 'package:stelaris_models/stelaris_models.dart';
@@ -86,7 +87,7 @@ StelarisCommand _goTo(NavigationEntry entry) {
         context.location == entry.route ||
         context.location.startsWith('${entry.route}/'),
     currentIcon: entry.selected,
-    run: (context) async => context.go(entry.route),
+    run: (context) async => context.goToPage(entry.route),
   );
 }
 
@@ -122,8 +123,8 @@ StelarisCommand _create(NavigationEntry entry) {
       if (!created || !context.mounted) {
         return;
       }
-      if (GoRouter.of(context).state.matchedLocation != entry.route) {
-        context.go(entry.route);
+      if (context.shownPageLocation != entry.route) {
+        context.goToPage(entry.route);
       }
     },
   );
@@ -211,7 +212,8 @@ final StelarisCommand _openBuild = StelarisCommand(
   keywords: (l10n) => _split(l10n.command_open_build_keywords),
   group: CommandGroup.interface,
   icon: StelarisIcons.anvilOutlined,
-  run: (context) async => context.go(BuildNavigationEntry.generator.route),
+  run: (context) async =>
+      context.goToPage(BuildNavigationEntry.generator.route),
 );
 
 /// The action each list page's refresh button dispatches.
@@ -237,8 +239,7 @@ final StelarisCommand _reloadList = StelarisCommand(
   isAvailable: (context) => listPageAt(context.location) != null,
   run: (context) {
     final AppLocalizations l10n = context.l10n;
-    final String location = GoRouter.of(context).state.matchedLocation;
-    final NavigationEntry? entry = listPageAt(location);
+    final NavigationEntry? entry = listPageAt(context.shownPageLocation);
     if (entry == null) {
       return Future<void>.value();
     }

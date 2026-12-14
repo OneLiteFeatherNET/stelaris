@@ -1,5 +1,4 @@
 import 'package:async_redux/async_redux.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/state/actions/attribute_actions.dart';
 import 'package:stelaris/api/state/actions/font/font_actions.dart';
@@ -14,6 +13,7 @@ import 'package:stelaris/feature/model/detail_tabs.dart';
 import 'package:stelaris/feature/model/model_delete.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/util/l10n_ext.dart';
+import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
 /// How the palette deletes one kind of model: the same title, warning and
@@ -52,8 +52,7 @@ class DeleteSpec<E extends DataModel> {
     );
     final AppLocalizations l10n = context.l10n;
     final bool onOwnDetail =
-        GoRouter.of(context).state.matchedLocation ==
-            detailLocation(entry.route) &&
+        context.shownPageLocation == detailLocation(entry.route) &&
         selected(state)?.id == model.id;
     return confirmAndDeleteModel<E>(
       context,

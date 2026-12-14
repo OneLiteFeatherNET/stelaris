@@ -14,6 +14,7 @@ import 'package:stelaris/feature/base/base_page.dart';
 import 'package:stelaris/feature/base/unsaved/unsaved_changes_guard.dart';
 import 'package:stelaris/feature/project/project_selection_page.dart';
 import 'package:stelaris/util/deferred_widget.dart';
+import 'package:stelaris/util/page_navigation.dart';
 
 import 'package:stelaris/feature/attributes/attribute_page.dart'
     deferred as attribute_page;
@@ -139,10 +140,11 @@ String? Function(BuildContext, GoRouterState) detailRedirect(
 ) => (context, state) {
   try {
     final appState = StoreProvider.state<AppState>(context);
-    final isAtDetail = state.matchedLocation == '${entry.route}/detail';
+    final isAtDetail =
+        pagePath(state.matchedLocation) == '${entry.route}/detail';
 
     if (isAtDetail && !isSelected(appState)) {
-      return entry.route;
+      return projectLocation(entry.route, appState.selectedProject?.id);
     }
   } on StoreException catch (_) {}
   return null;
@@ -377,7 +379,7 @@ final GoRouter router = GoRouter(
           builder: (context, state) => models_page.ModelsPage(
             // The selection is in the URL, so a reload keeps it.
             selectedId: state.uri.queryParameters['id'],
-            onSelected: (id) => context.go(
+            onSelected: (id) => context.goToPage(
               Uri(
                 path: AssetNavigationEntry.models.route,
                 queryParameters: id == null ? null : {'id': id},

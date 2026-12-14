@@ -2,7 +2,6 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/factory/navigation_vm_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
@@ -10,6 +9,7 @@ import 'package:stelaris/feature/settings/settings_dialog.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/util/color_scheme_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
+import 'package:stelaris/util/page_navigation.dart';
 
 const double maxXOffset = 208;
 
@@ -60,8 +60,7 @@ class NavigationSideBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final routerUri = GoRouterState.of(context).matchedLocation;
-    final selectedIndex = _indexForLocation(routerUri);
+    final selectedIndex = _indexForLocation(context.pageLocation);
 
     return StoreConnector<AppState, NavigationViewModel>(
       vm: () => NavigationStateFactory(),
@@ -109,7 +108,7 @@ class NavigationSideBar extends StatelessWidget {
   void _onDestinationSelected(BuildContext context, int index) {
     final destination = railDestinations[index];
     if (destination != null) {
-      context.go(destination.route);
+      context.goToPage(destination.route);
     }
   }
 

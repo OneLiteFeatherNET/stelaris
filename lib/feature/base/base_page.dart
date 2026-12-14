@@ -1,6 +1,5 @@
 import 'package:stelaris/feature/auth/session_indicator.dart';
 import 'package:async_redux/async_redux.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
@@ -11,6 +10,7 @@ import 'package:stelaris/feature/navigation/navigation_side_bar.dart';
 import 'package:stelaris/feature/project/badge/project_app_bar_badge.dart';
 import 'package:stelaris/util/constants.dart';
 import 'package:stelaris/util/color_scheme_ext.dart';
+import 'package:stelaris/util/page_navigation.dart';
 
 /// A base page layout that provides a consistent structure across the application.
 ///
@@ -53,9 +53,7 @@ class BasePage extends StatelessWidget {
               // and drops a query still waiting in the debounce.
               title: AppBarSearch(
                 key: ValueKey(
-                  searchSectionForLocation(
-                    GoRouterState.of(context).matchedLocation,
-                  ),
+                  searchSectionForLocation(context.pageLocation),
                 ),
               ),
               centerTitle: true,

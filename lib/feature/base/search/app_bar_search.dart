@@ -21,6 +21,7 @@ import 'package:stelaris/feature/model/model_sort_option.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/util/app_shapes.dart';
+import 'package:stelaris/util/page_navigation.dart';
 
 List<(SortField, SortDirection, String)> _sortOptions(AppLocalizations l10n) {
   return [
@@ -182,7 +183,7 @@ class _AppBarSearchState extends State<AppBarSearch> {
     palette.configure(
       CommandContext(
         state: StoreProvider.state<AppState>(context, notify: false),
-        location: GoRouter.of(context).state.matchedLocation,
+        location: context.shownPageLocation,
       ),
       context.l10n,
     );
@@ -355,7 +356,7 @@ class _AppBarSearchState extends State<AppBarSearch> {
       final query = _controller.text;
       _syncedQuery = query;
       context.dispatch(UpdateSearchQueryAction(query));
-      context.go(entry.route);
+      context.goToPage(entry.route);
     } finally {
       _leavingDetail = false;
     }
@@ -363,7 +364,7 @@ class _AppBarSearchState extends State<AppBarSearch> {
 
   @override
   Widget build(BuildContext context) {
-    final location = GoRouterState.of(context).matchedLocation;
+    final location = context.pageLocation;
     final entry = searchSectionForLocation(location);
     if (entry == null) return const SizedBox.shrink();
     _entry = entry;

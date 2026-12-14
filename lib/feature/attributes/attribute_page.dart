@@ -1,11 +1,11 @@
 import 'package:async_redux/async_redux.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 import 'package:stelaris/api/state/actions/attribute_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/api/state/factory/attribute/attribute_vm_state.dart';
+import 'package:stelaris/feature/model/detail_tabs.dart';
 import 'package:stelaris/feature/model/filter_option.dart';
 import 'package:stelaris/feature/model/model_card_content.dart';
 import 'package:stelaris/feature/model/model_create.dart';
@@ -14,6 +14,7 @@ import 'package:stelaris/feature/model/model_page.dart';
 import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/feature/model/model_copy.dart';
+import 'package:stelaris/util/page_navigation.dart';
 
 /// A widget that represents the attribute management page.
 ///
@@ -85,7 +86,7 @@ class AttributePage extends StatelessWidget {
           ),
           onModelTap: (model) {
             context.dispatch(SelectAttributeAction(model));
-            context.go('${NavigationEntry.attributes.route}/detail');
+            context.goToPage(detailLocation(NavigationEntry.attributes.route));
           },
           onRefresh: () => context.dispatchListLoad(RefreshAttributeAction.new),
           loadAction: InitAttributeAction,

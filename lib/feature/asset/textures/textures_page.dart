@@ -1,6 +1,5 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:dio/dio.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/api/model/problem_detail.dart';
@@ -32,6 +31,7 @@ import 'package:stelaris/feature/model/model_grid.dart';
 import 'package:stelaris/util/constants.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/util/bytes.dart';
+import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
 /// The insets of the other list pages (see `ModelPage`): the header sits
@@ -101,7 +101,7 @@ class TexturesPage extends StatelessWidget {
           pickFile: pickFile,
           saveFile: saveFile,
           loadUsageSources: loadUsageSources,
-          openLocation: openLocation ?? context.go,
+          openLocation: openLocation ?? context.goToPage,
         );
       },
     );
