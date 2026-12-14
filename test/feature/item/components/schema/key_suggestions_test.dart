@@ -1,9 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stelaris/feature/base/input/registry_autocomplete.dart';
 import 'package:stelaris/feature/item/components/schema/schema_field.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/l10n/app_localizations_delegates.dart';
 import 'package:vulpes_data/component.dart';
+
+import '../../../../support/rebuilds.dart';
 
 void main() {
   Future<GlobalKey<FormState>> pumpKeyField(
@@ -223,6 +226,38 @@ void main() {
       await type(tester, 'diamond');
 
       expect(find.byType(MenuItemButton), findsNothing);
+    });
+  });
+
+  group('suggestion list', () {
+    testWidgets('typing on with the same matches keeps the suggestions', (
+      tester,
+    ) async {
+      // Both queries match the same entries, as often while typing a word.
+      expect(
+        suggestRegistry('sound_event', 'zombie hurt'),
+        orderedEquals(suggestRegistry('sound_event', 'zombie hur')),
+      );
+      await pumpKeyField(tester, registry: 'sound_event', changes: []);
+      await type(tester, 'zombie hur');
+      expect(find.byType(MenuItemButton), findsWidgets);
+
+      final rebuilds = await rebuildsOf<MenuItemButton>(
+        () => type(tester, 'zombie hurt'),
+      );
+
+      expect(rebuilds, 0);
+      expect(find.text('minecraft:entity.zombie.hurt'), findsOneWidget);
+    });
+
+    testWidgets('shows the new matches when they change', (tester) async {
+      await pumpKeyField(tester, registry: 'sound_event', changes: []);
+      await type(tester, 'zombie hurt');
+
+      await type(tester, 'creeper hurt');
+
+      expect(find.text('minecraft:entity.zombie.hurt'), findsNothing);
+      expect(find.text('minecraft:entity.creeper.hurt'), findsOneWidget);
     });
   });
 }
