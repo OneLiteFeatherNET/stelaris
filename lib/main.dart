@@ -1,4 +1,5 @@
 import 'package:async_redux/async_redux.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:web/web.dart' as web;
 import 'package:material_ui/material_ui.dart';
 import 'package:localstorage/localstorage.dart';
@@ -12,6 +13,12 @@ import 'package:stelaris/app.dart';
 import 'package:stelaris/feature/asset/preview/asset_preview_view.dart';
 
 Future<void> main() async {
+  // Routes live in the path (`/projects/42/items`), not behind a `#`. Links
+  // stay readable and survive tools that cut a URL at the fragment, and the
+  // sign-in return address - built as a path by AuthSession.returnUriFor -
+  // reaches the router. Relies on the server answering an unknown path with
+  // index.html, which the image's nginx does (docker/nginx/conf.d).
+  usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
 
   // A hot restart runs main again on the same page: the 3D viewers of the run
