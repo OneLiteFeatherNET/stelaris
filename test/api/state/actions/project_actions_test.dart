@@ -409,5 +409,20 @@ void main() {
       expect(store.state.selectedProject, projectB);
       expect(store.state.selectedAttribute, attribute);
     });
+
+    test('keeps another project chosen while its lookup ran', () async {
+      final adapter = _HeldAdapter(projectB.toJson());
+      ApiService().projectApi.apiClient.dio.httpClientAdapter = adapter;
+      const projectA = Project(id: 'A', displayName: 'A', key: 'A');
+      final store = Store<AppState>(initialState: const AppState());
+
+      final late = store.dispatchAndWait(EnsureProjectSelectedAction('B'));
+      await Future<void>.delayed(Duration.zero);
+      store.dispatch(SelectProjectAction(projectA));
+      adapter.release.complete();
+      await late;
+
+      expect(store.state.selectedProject, projectA);
+    });
   });
 }

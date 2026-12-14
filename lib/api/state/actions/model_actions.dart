@@ -266,7 +266,9 @@ class ModelNotesUpdateAction<T extends ProjectContent<T>>
 /// [SelectModelAction].
 ///
 /// A failed load throws, so whoever dispatched it can tell the person. A
-/// load that ends after another project opened is dropped.
+/// load that ends after another project opened, or after another model of
+/// this kind was selected meanwhile, is dropped: selecting it then would
+/// replace the newer choice and throw away its unsaved edits.
 class OpenModelAction<T extends ProjectContent<T>> extends ReduxAction<AppState>
     with NonReentrant {
   OpenModelAction(this.kind, this.id);
@@ -280,8 +282,10 @@ class OpenModelAction<T extends ProjectContent<T>> extends ReduxAction<AppState>
   @override
   Future<AppState?> reduce() async {
     final String? projectId = state.selectedProject?.id;
+    final String? selectedId = kind.selectedOf(state)?.id;
     final T model = await kind.api().getById(id, projectId: projectId);
     if (state.selectedProject?.id != projectId) return null;
+    if (kind.selectedOf(state)?.id != selectedId) return null;
     return kind
         .resetSelectionState(kind.withSelected(state, model))
         .clearUnsavedChanges(kind.entry);

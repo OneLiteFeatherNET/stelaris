@@ -67,8 +67,12 @@ class _ModelGateState extends State<ModelGate> {
   Future<void> _open() async {
     if (!mounted) return;
     if (_isOpen(StoreProvider.state<AppState>(context, notify: false))) return;
-    final outcome = await context.dispatchAndCatch(widget.kind.open(widget.id));
-    if (!mounted || outcome.ok) return;
+    final String id = widget.id;
+    final outcome = await context.dispatchAndCatch(widget.kind.open(id));
+    // Only a load that failed means the model is out of reach. One that was
+    // dropped, because the same model is loading already, is not; nor is a
+    // failure for an id this gate no longer shows.
+    if (!mounted || outcome.error == null || widget.id != id) return;
     context.showWarningSnackBar(context.l10n.snackbar_model_not_found);
     context.go(widget.listLocation);
   }

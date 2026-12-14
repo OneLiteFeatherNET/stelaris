@@ -50,10 +50,15 @@ class _ProjectGateState extends State<ProjectGate> {
       notify: false,
     );
     if (_isSelected(state)) return;
+    final String projectId = widget.projectId;
     final outcome = await context.dispatchAndCatch(
-      EnsureProjectSelectedAction(widget.projectId),
+      EnsureProjectSelectedAction(projectId),
     );
-    if (!mounted || outcome.ok) return;
+    // The gate stays when the route moves to another project, so a failure
+    // for the one it showed before is no longer its concern.
+    if (!mounted || outcome.error == null || widget.projectId != projectId) {
+      return;
+    }
     context.showWarningSnackBar(context.l10n.snackbar_project_not_found);
     context.go(projectSelectionRoute);
   }
