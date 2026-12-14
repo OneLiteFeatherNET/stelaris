@@ -1,7 +1,6 @@
 import 'package:stelaris/feature/auth/session_indicator.dart';
 import 'package:async_redux/async_redux.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 import 'package:stelaris/api/state/actions/project/project_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/factory/project/project_vm_state.dart';
@@ -9,6 +8,7 @@ import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/util/constants.dart';
 import 'package:stelaris/feature/base/snackbar/info_bar.dart';
 import 'package:stelaris/util/l10n_ext.dart';
+import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
 import 'dialog/project_create_dialog.dart';
@@ -220,6 +220,6 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
     // An offer to set up the pack only works on this page.
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     vm.onSelectProject(selected);
-    context.go(NavigationEntry.attributes.route);
+    context.goToPage(NavigationEntry.attributes.route);
   }
 }

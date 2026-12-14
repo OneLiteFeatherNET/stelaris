@@ -1,11 +1,11 @@
 import 'package:async_redux/async_redux.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 import 'package:stelaris/api/state/actions/font/font_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/factory/font/font_vm_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
+import 'package:stelaris/feature/model/detail_tabs.dart';
 import 'package:stelaris/feature/model/model_card_content.dart';
 import 'package:stelaris/feature/model/model_create.dart';
 import 'package:stelaris/feature/model/model_notes.dart';
@@ -13,6 +13,7 @@ import 'package:stelaris/feature/model/model_page.dart';
 import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/feature/model/model_copy.dart';
+import 'package:stelaris/util/page_navigation.dart';
 
 /// A widget that represents the font management page.
 ///
@@ -62,7 +63,7 @@ class FontPage extends StatelessWidget {
           ),
           onModelTap: (model) {
             context.dispatch(SelectFontAction(model));
-            context.go('${NavigationEntry.font.route}/detail');
+            context.goToPage(detailLocation(NavigationEntry.font.route));
           },
           onRefresh: () => context.dispatchListLoad(RefreshFontAction.new),
           loadAction: InitFontAction,

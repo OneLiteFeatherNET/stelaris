@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:async_redux/async_redux.dart';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/api/model/problem_detail.dart';
 import 'package:stelaris/api/state/actions/item_actions.dart';
@@ -31,6 +30,7 @@ import 'package:stelaris/feature/model/model_grid.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/util/constants.dart';
 import 'package:stelaris/util/l10n_ext.dart';
+import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris/util/relative_time.dart';
 import 'package:stelaris/util/bytes.dart';
 import 'package:stelaris_models/stelaris_models.dart';
@@ -259,7 +259,7 @@ class _ModelsBodyState extends State<_ModelsBody> {
 
   void _openItem(ItemModel item) {
     context.dispatch(SelectedItemAction(item));
-    context.go(detailLocation(NavigationEntry.items.route));
+    context.goToPage(detailLocation(NavigationEntry.items.route));
   }
 
   void _select(String? id) {

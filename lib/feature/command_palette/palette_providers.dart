@@ -1,5 +1,4 @@
 import 'package:async_redux/async_redux.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/state/actions/attribute_actions.dart';
 import 'package:stelaris/api/state/actions/font/font_actions.dart';
@@ -24,6 +23,7 @@ import 'package:stelaris/feature/model/detail_tabs.dart';
 import 'package:stelaris/feature/sound/sound_detail_page.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/feature/project/switch_to_project.dart';
+import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
 /// Turns a parsed query into the entries one palette mode offers.
@@ -408,7 +408,7 @@ class EntityProvider implements PaletteProvider {
       final AdvancementModel model when kind == EntityKind.advancement =>
         _entity(kind, model.id, model.uiName, (context) async {
           context.dispatch(SelectedAdvancementAction(model));
-          context.go(detailLocation(NavigationEntry.advancements.route));
+          context.goToPage(detailLocation(NavigationEntry.advancements.route));
         }, children: _childrenOf(actionsFor(model, advancementDelete))),
       final ExpressionModel model when kind == EntityKind.expression =>
         _withTabs(
@@ -434,7 +434,7 @@ class EntityProvider implements PaletteProvider {
         model.uiName,
         (context) async {
           context.dispatch(SelectAttributeAction(model));
-          context.go(detailLocation(NavigationEntry.attributes.route));
+          context.goToPage(detailLocation(NavigationEntry.attributes.route));
         },
         children: _childrenOf(actionsFor(model, attributeDelete)),
       ),
@@ -489,7 +489,7 @@ class EntityProvider implements PaletteProvider {
       name,
       (context) async {
         select(context);
-        context.go(detailLocation(route));
+        context.goToPage(detailLocation(route));
       },
       children: () => [
         for (final DetailTab tab in tabs)
@@ -502,7 +502,7 @@ class EntityProvider implements PaletteProvider {
             modes: const {PaletteMode.entities},
             run: (context) async {
               select(context);
-              context.go(detailLocation(route, tab));
+              context.goToPage(detailLocation(route, tab));
             },
           ),
         ...actions,

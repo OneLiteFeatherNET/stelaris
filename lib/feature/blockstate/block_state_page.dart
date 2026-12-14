@@ -1,16 +1,17 @@
 import 'package:async_redux/async_redux.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/api/state/actions/block_state_actions.dart';
 import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/factory/blockstate/block_state_vm_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/feature/blockstate/block_state_create_dialog.dart';
+import 'package:stelaris/feature/model/detail_tabs.dart';
 import 'package:stelaris/feature/model/model_card_content.dart';
 import 'package:stelaris/feature/model/model_notes.dart';
 import 'package:stelaris/feature/model/model_page.dart';
 import 'package:stelaris/util/dispatch_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
+import 'package:stelaris/util/page_navigation.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
 /// The namespace of every block a blockstate can be made for. The cards show
@@ -63,7 +64,7 @@ class BlockStatePage extends StatelessWidget {
           onAdd: () => openBlockStateCreateDialog(context),
           onModelTap: (model) {
             context.dispatch(SelectBlockStateAction(model));
-            context.go('${NavigationEntry.blockstates.route}/detail');
+            context.goToPage(detailLocation(NavigationEntry.blockstates.route));
           },
           onRefresh: () => context.dispatchListLoad(RefreshBlockStateAction.new),
           loadAction: InitBlockStateAction,
