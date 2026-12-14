@@ -9,6 +9,7 @@ import 'package:stelaris/auth/claim_source.dart';
 import 'package:stelaris/auth/provider_support.dart';
 import 'package:stelaris/auth/role_mapper.dart';
 import 'package:stelaris/auth/token_source.dart';
+import 'package:stelaris/util/share/base_href.dart';
 
 /// The signed-in person, and everything it takes to get and keep one.
 ///
@@ -43,11 +44,6 @@ class AuthSession implements TokenSource {
   /// produce the right redirect with nobody maintaining a list.
   final Uri _baseHref;
 
-  /// A base href always denotes a directory, so make sure it reads as one -
-  /// `https://host/ui` and `https://host/ui/` have to resolve alike.
-  @visibleForTesting
-  static Uri asDirectory(Uri base) =>
-      base.path.endsWith('/') ? base : base.replace(path: '${base.path}/');
 
   final AuthConfig config;
 
@@ -240,12 +236,8 @@ class AuthSession implements TokenSource {
     );
   }
 
-  /// Where to come back to after signing in.
-  ///
-  /// A go_router location is written from the app's root (`/items`), while the
-  /// deployment may sit under a prefix (`/ui/`). Stripping the leading slash is
-  /// what makes the two compose: `/ui/` resolving `items` is `/ui/items`, while
-  /// resolving `/items` would land on the host root, outside the app.
+  /// Where to come back to after signing in: [location] in the app, see
+  /// [resolveInApp].
   ///
   /// [location] comes from the sign-in link, which anybody can write, so
   /// anything that would leave the app - another host, such as
@@ -257,10 +249,7 @@ class AuthSession implements TokenSource {
     if (location == null || location.isEmpty || location == '/') {
       return _baseHref;
     }
-    final String relative = location.startsWith('/')
-        ? location.substring(1)
-        : location;
-    final Uri resolved = _baseHref.resolve(relative);
+    final Uri resolved = resolveInApp(_baseHref, location);
     final bool insideApp =
         resolved.scheme == _baseHref.scheme &&
         resolved.host == _baseHref.host &&

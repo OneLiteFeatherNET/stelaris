@@ -1,6 +1,5 @@
 import 'package:async_redux/async_redux.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
-import 'package:web/web.dart' as web;
 import 'package:material_ui/material_ui.dart';
 import 'package:localstorage/localstorage.dart';
 import 'package:stelaris/api/state/app_persistor.dart';
@@ -11,6 +10,7 @@ import 'package:stelaris/auth/auth_sessions.dart';
 import 'package:stelaris/env/runtime_config.dart';
 import 'package:stelaris/app.dart';
 import 'package:stelaris/feature/asset/preview/asset_preview_view.dart';
+import 'package:stelaris/util/share/base_href.dart';
 
 Future<void> main() async {
   // Routes live in the path (`/projects/42/items`), not behind a `#`. Links
@@ -37,7 +37,7 @@ Future<void> main() async {
   //
   // The base href, not the current page: the redirect URI is registered with
   // the provider and has to be the same whichever route was deep-linked into.
-  await AuthSessions.start(baseHref: Uri.parse(web.document.baseURI));
+  await AuthSessions.start(baseHref: appBaseHref());
 
   await initLocalStorage();
 

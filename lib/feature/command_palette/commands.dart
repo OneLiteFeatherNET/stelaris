@@ -15,6 +15,7 @@ import 'package:stelaris/feature/settings/settings_dialog.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/util/page_navigation.dart';
+import 'package:stelaris/util/share/share_link.dart';
 import 'package:stelaris/util/stelaris_icons.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 import 'package:stelaris/api/state/actions/paginated_loading.dart';
@@ -34,6 +35,7 @@ List<StelarisCommand> pocCommands() => [
   _openBuild,
   _reloadList,
   _reloadBranches,
+  _copyLink,
   _deleteThis(itemDelete, (l10n) => l10n.command_delete_this_item),
   _deleteThis(fontDelete, (l10n) => l10n.command_delete_this_font),
   _deleteThis(soundDelete, (l10n) => l10n.command_delete_this_sound),
@@ -122,6 +124,20 @@ StelarisCommand _create(NavigationEntry entry) {
     },
   );
 }
+
+/// "Copy link to this page" on any model's detail page: the header's
+/// button, without a tab, as the palette does not know which one is shown.
+final StelarisCommand _copyLink = StelarisCommand(
+  id: 'ui.copy-link',
+  title: (l10n) => l10n.command_copy_link,
+  keywords: (l10n) => _split(l10n.command_copy_link_keywords),
+  group: CommandGroup.interface,
+  icon: Icons.link,
+  isAvailable: (context) => allModelKinds.any(
+    (kind) => isDetailLocation(kind.entry.route, context.location),
+  ),
+  run: copyPageLink,
+);
 
 /// "Delete this item…" on an item's detail page: the page's own delete, with
 /// the same confirmation and the way back to the list.

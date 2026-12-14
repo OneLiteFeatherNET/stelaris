@@ -2174,6 +2174,18 @@ abstract class AppLocalizations {
   /// **'This link points to something that no longer exists or that you can\'t access.'**
   String get snackbar_model_not_found;
 
+  /// No description provided for @snackbar_link_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get snackbar_link_copied;
+
+  /// No description provided for @action_copy_link.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get action_copy_link;
+
   /// No description provided for @gate_opening_project.
   ///
   /// In en, this message translates to:
@@ -2761,6 +2773,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'delete remove'**
   String get command_delete_keywords;
+
+  /// No description provided for @command_copy_link.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link to this page'**
+  String get command_copy_link;
+
+  /// No description provided for @command_copy_link_keywords.
+  ///
+  /// In en, this message translates to:
+  /// **'share url address clipboard'**
+  String get command_copy_link_keywords;
 
   /// No description provided for @command_delete_this_item.
   ///
