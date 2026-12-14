@@ -15,6 +15,7 @@ import 'package:stelaris/util/constants.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 import 'package:stelaris/util/notes.dart';
 import 'package:stelaris/feature/model/model_delete.dart';
+import 'package:stelaris/util/share/share_link.dart';
 
 /// The Notes / Info / Delete / Save actions of a detail page's [PageHeader].
 /// Notes only appear when [readNotes] is given, Delete only when
@@ -67,6 +68,15 @@ class ModelDetailActions<E extends DataModel> extends StatelessWidget {
 
   String _namespacedKey(AppState state, E model) =>
       '${namespace ?? state.selectedProject?.key ?? ''}:${keySelector(model)}';
+
+  /// The tab shown now, which a copied link opens on. The address names
+  /// only the tab the page was opened on, so it is read from the tabs.
+  DetailTab? _currentTab(BuildContext context) {
+    final List<DetailTab>? tabs = this.tabs;
+    final int? index = DefaultTabController.maybeOf(context)?.index;
+    if (tabs == null || index == null || index >= tabs.length) return null;
+    return tabs[index];
+  }
 
   void _openInfo(BuildContext context) {
     final state = StoreProvider.state<AppState>(context);
@@ -147,6 +157,13 @@ class ModelDetailActions<E extends DataModel> extends StatelessWidget {
           ),
           const SizedBox(width: 8),
         ],
+        PageHeaderAction(
+          key: const Key('model_detail_copy_link'),
+          icon: const Icon(Icons.link),
+          label: l10n.action_copy_link,
+          onPressed: () => copyPageLink(context, tab: _currentTab(context)),
+        ),
+        const SizedBox(width: 8),
         PageHeaderAction(
           icon: const Icon(Icons.info_outline),
           label: l10n.menu_item_info,
