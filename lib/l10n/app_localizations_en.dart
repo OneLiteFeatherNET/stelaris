@@ -1152,6 +1152,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'This link points to something that no longer exists or that you can\'t access.';
 
   @override
+  String get snackbar_link_copied => 'Link copied';
+
+  @override
+  String get action_copy_link => 'Copy link';
+
+  @override
   String get gate_opening_project => 'Opening project…';
 
   @override
@@ -1471,6 +1477,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get command_delete_keywords => 'delete remove';
+
+  @override
+  String get command_copy_link => 'Copy link to this page';
+
+  @override
+  String get command_copy_link_keywords => 'share url address clipboard';
 
   @override
   String get command_delete_this_item => 'Delete this item…';
