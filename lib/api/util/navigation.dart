@@ -2,13 +2,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/util/stelaris_icons.dart';
 
-/// A page the AppBar search filters: its name titles the hint and the
-/// palette's filter entry, its route is where a search from a detail goes.
-abstract interface class SearchSection {
+/// A page the sidebar leads to.
+abstract interface class SidebarDestination {
   /// The name of the page, in the language of the app.
   String label(AppLocalizations l10n);
+
+  /// Where the page lives; the pages nested below it share its entry.
   String get route;
 
+  /// The icon of the entry, and the one it shows while selected.
+  IconData get data;
+  IconData get selected;
+}
+
+/// A page the AppBar search filters: its name titles the hint and the
+/// palette's filter entry, its route is where a search from a detail goes.
+abstract interface class SearchSection implements SidebarDestination {
   /// Whether the AppBar offers sorting and filters here; the asset pages
   /// only search.
   bool get sortable;
@@ -55,7 +64,9 @@ enum NavigationEntry implements SearchSection {
 
   @override
   final String route;
+  @override
   final IconData data;
+  @override
   final IconData selected;
 
   /// Creates a new enum entry with the given value
@@ -99,7 +110,9 @@ enum AssetNavigationEntry implements SearchSection {
 
   @override
   final String route;
+  @override
   final IconData data;
+  @override
   final IconData selected;
 
   /// Creates a new enum entry with the given value
@@ -117,21 +130,24 @@ enum AssetNavigationEntry implements SearchSection {
 
 /// The enum class contains the build pages, listed under the "Build" heading
 /// of the sidebar, below the runtime entries.
-enum BuildNavigationEntry {
+enum BuildNavigationEntry implements SidebarDestination {
   generator(
     '/generator',
     StelarisIcons.anvilOutlined,
     StelarisIcons.anvil,
   );
 
+  @override
   final String route;
+  @override
   final IconData data;
+  @override
   final IconData selected;
 
   /// Creates a new enum entry with the given value
   const BuildNavigationEntry(this.route, this.data, this.selected);
 
-  /// The name of the page, in the language of the app.
+  @override
   String label(AppLocalizations l10n) => switch (this) {
     generator => l10n.navigation_generator,
   };
@@ -143,36 +159,32 @@ const Set<NavigationEntry> runtimeEntries = {
   NavigationEntry.function,
 };
 
-/// The section [location] belongs to — its own route or one nested below
-/// it (e.g. `/items/detail`) — or null outside the sections.
-NavigationEntry? entryForLocation(String location) {
-  for (final entry in NavigationEntry.values) {
-    if (location == entry.route || location.startsWith('${entry.route}/')) {
-      return entry;
+/// The one of [destinations] that [location] belongs to - its own route or
+/// one nested below it (e.g. `/items/detail`) - or null when none is.
+T? destinationForLocation<T extends SidebarDestination>(
+  Iterable<T> destinations,
+  String location,
+) {
+  for (final destination in destinations) {
+    final String route = destination.route;
+    if (location == route || location.startsWith('$route/')) {
+      return destination;
     }
   }
   return null;
 }
+
+/// The section [location] belongs to, or null outside the sections.
+NavigationEntry? entryForLocation(String location) =>
+    destinationForLocation(NavigationEntry.values, location);
 
 /// The asset page [location] belongs to, or null outside the asset pages.
-AssetNavigationEntry? assetEntryForLocation(String location) {
-  for (final entry in AssetNavigationEntry.values) {
-    if (location == entry.route || location.startsWith('${entry.route}/')) {
-      return entry;
-    }
-  }
-  return null;
-}
+AssetNavigationEntry? assetEntryForLocation(String location) =>
+    destinationForLocation(AssetNavigationEntry.values, location);
 
 /// The build page [location] belongs to, or null outside the build pages.
-BuildNavigationEntry? buildEntryForLocation(String location) {
-  for (final entry in BuildNavigationEntry.values) {
-    if (location == entry.route || location.startsWith('${entry.route}/')) {
-      return entry;
-    }
-  }
-  return null;
-}
+BuildNavigationEntry? buildEntryForLocation(String location) =>
+    destinationForLocation(BuildNavigationEntry.values, location);
 
 /// The page the AppBar search filters at [location]: a section or an asset
 /// page, null elsewhere.

@@ -38,6 +38,31 @@ void main() {
     expect(entryForLocation('/projects'), isNull);
   });
 
+  test('tells a section apart from one whose route starts with its own', () {
+    expect(
+      entryForLocation('/expression-function/detail'),
+      NavigationEntry.function,
+    );
+    expect(entryForLocation('/expression/detail'), NavigationEntry.expression);
+  });
+
+  test('finds a page among destinations of different kinds', () {
+    final List<SidebarDestination> destinations = [
+      ...NavigationEntry.values,
+      ...AssetNavigationEntry.values,
+      ...BuildNavigationEntry.values,
+    ];
+    expect(
+      destinationForLocation(destinations, '/assets/models'),
+      AssetNavigationEntry.models,
+    );
+    expect(
+      destinationForLocation(destinations, '/generator'),
+      BuildNavigationEntry.generator,
+    );
+    expect(destinationForLocation(destinations, '/projects'), isNull);
+  });
+
   group('icons', () {
     test('each section has distinct outline and filled icons', () {
       for (final entry in NavigationEntry.values) {

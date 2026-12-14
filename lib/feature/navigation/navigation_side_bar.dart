@@ -7,6 +7,7 @@ import 'package:stelaris/api/state/app_state.dart';
 import 'package:stelaris/api/state/factory/navigation_vm_state.dart';
 import 'package:stelaris/api/util/navigation.dart';
 import 'package:stelaris/feature/settings/settings_dialog.dart';
+import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris/util/color_scheme_ext.dart';
 import 'package:stelaris/util/l10n_ext.dart';
 
@@ -23,6 +24,31 @@ final List<NavigationEntry> runtimeNavigationEntries = [
   for (final entry in NavigationEntry.values)
     if (entry.isRuntime) entry,
 ];
+
+/// A group of the rail: the title of the disabled heading above it, if it
+/// has one, and the pages listed below it.
+typedef RailGroup = (
+  String Function(AppLocalizations l10n)? heading,
+  List<SidebarDestination> destinations,
+);
+
+/// The groups of the rail, in order: the sections without a heading, then the
+/// asset pages, the runtime entries and the build pages.
+final List<RailGroup> railGroups = [
+  (null, sectionEntries),
+  ((l10n) => l10n.navigation_group_assets, AssetNavigationEntry.values),
+  ((l10n) => l10n.navigation_group_runtime, runtimeNavigationEntries),
+  ((l10n) => l10n.navigation_group_build, BuildNavigationEntry.values),
+];
+
+/// What each index of the rail shows, in order; null at a group heading.
+final List<SidebarDestination?> railDestinations = [
+  for (final (heading, destinations) in railGroups) ...[
+    if (heading != null) null,
+    ...destinations,
+  ],
+];
+
 const TextStyle navigationEntryTextStyle = TextStyle(fontSize: 16);
 
 /// A widget that represents a navigation sidebar for the application.
@@ -66,69 +92,24 @@ class NavigationSideBar extends StatelessWidget {
     );
   }
 
-  /// The rail index of the asset entry at [assetIndex] in
-  /// [AssetNavigationEntry.values]. One slot after the sections is the
-  /// "Assets" heading.
-  static int _assetRailIndex(int assetIndex) =>
-      sectionEntries.length + 1 + assetIndex;
-
-  /// The rail index of the runtime entry at [runtimeIndex] in
-  /// [runtimeNavigationEntries]. After the asset pages is the "Runtime"
-  /// heading.
-  static int _runtimeRailIndex(int runtimeIndex) =>
-      _assetRailIndex(AssetNavigationEntry.values.length) + 1 + runtimeIndex;
-
-  /// The rail index of the build entry at [buildIndex] in
-  /// [BuildNavigationEntry.values]. After the runtime entries is the "Build"
-  /// heading.
-  static int _buildRailIndex(int buildIndex) =>
-      _runtimeRailIndex(runtimeNavigationEntries.length) + 1 + buildIndex;
-
   /// The rail index of the destination showing [location], or -1 if none does.
   /// Nested routes (e.g. a model's `/detail` route) share the parent entry's
   /// highlight rather than falling back to the first entry.
   int _indexForLocation(String location) {
-    final currentEntry = entryForLocation(location);
-    if (currentEntry != null) {
-      if (currentEntry.isRuntime) {
-        return _runtimeRailIndex(
-          runtimeNavigationEntries.indexOf(currentEntry),
-        );
-      }
-      return sectionEntries.indexOf(currentEntry);
-    }
-    final currentAssetEntry = assetEntryForLocation(location);
-    if (currentAssetEntry != null) {
-      return _assetRailIndex(currentAssetEntry.index);
-    }
-    final currentBuildEntry = buildEntryForLocation(location);
-    if (currentBuildEntry != null) {
-      return _buildRailIndex(currentBuildEntry.index);
-    }
-    return -1;
+    final destination = destinationForLocation(
+      railDestinations.nonNulls,
+      location,
+    );
+    return destination == null ? -1 : railDestinations.indexOf(destination);
   }
 
   /// Handles the selection of a navigation destination. Leaving a detail
   /// page with unsaved edits is guarded by the detail route's `onExit`.
+  /// The headings are disabled and never reach here.
   void _onDestinationSelected(BuildContext context, int index) {
-    if (index < sectionEntries.length) {
-      context.go(sectionEntries[index].route);
-      return;
-    }
-    // The headings themselves are disabled and never reach here.
-    final assetIndex = index - _assetRailIndex(0);
-    if (assetIndex >= 0 && assetIndex < AssetNavigationEntry.values.length) {
-      context.go(AssetNavigationEntry.values[assetIndex].route);
-      return;
-    }
-    final runtimeIndex = index - _runtimeRailIndex(0);
-    if (runtimeIndex >= 0 && runtimeIndex < runtimeNavigationEntries.length) {
-      context.go(runtimeNavigationEntries[runtimeIndex].route);
-      return;
-    }
-    final buildIndex = index - _buildRailIndex(0);
-    if (buildIndex >= 0 && buildIndex < BuildNavigationEntry.values.length) {
-      context.go(BuildNavigationEntry.values[buildIndex].route);
+    final destination = railDestinations[index];
+    if (destination != null) {
+      context.go(destination.route);
     }
   }
 
@@ -137,34 +118,17 @@ class NavigationSideBar extends StatelessWidget {
   /// "Runtime" heading, the runtime entries, the disabled "Build" heading,
   /// then the build pages.
   List<NavigationRailDestination> _buildNavigationView(BuildContext context) {
+    final l10n = context.l10n;
     return [
-      for (final navigationValue in sectionEntries)
-        _destination(
-          display: navigationValue.label(context.l10n),
-          icon: navigationValue.data,
-          selectedIcon: navigationValue.selected,
-        ),
-      _groupHeading(context, context.l10n.navigation_group_assets),
-      for (final assetValue in AssetNavigationEntry.values)
-        _destination(
-          display: assetValue.label(context.l10n),
-          icon: assetValue.data,
-          selectedIcon: assetValue.selected,
-        ),
-      _groupHeading(context, context.l10n.navigation_group_runtime),
-      for (final runtimeValue in runtimeNavigationEntries)
-        _destination(
-          display: runtimeValue.label(context.l10n),
-          icon: runtimeValue.data,
-          selectedIcon: runtimeValue.selected,
-        ),
-      _groupHeading(context, context.l10n.navigation_group_build),
-      for (final buildValue in BuildNavigationEntry.values)
-        _destination(
-          display: buildValue.label(context.l10n),
-          icon: buildValue.data,
-          selectedIcon: buildValue.selected,
-        ),
+      for (final (heading, destinations) in railGroups) ...[
+        if (heading != null) _groupHeading(context, heading(l10n)),
+        for (final destination in destinations)
+          _destination(
+            display: destination.label(l10n),
+            icon: destination.data,
+            selectedIcon: destination.selected,
+          ),
+      ],
     ];
   }
 
