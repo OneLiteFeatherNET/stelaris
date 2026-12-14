@@ -2174,6 +2174,60 @@ abstract class AppLocalizations {
   /// **'This link points to something that no longer exists or that you can\'t access.'**
   String get snackbar_model_not_found;
 
+  /// No description provided for @gate_opening_project.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening project…'**
+  String get gate_opening_project;
+
+  /// No description provided for @gate_opening_attribute.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening attribute…'**
+  String get gate_opening_attribute;
+
+  /// No description provided for @gate_opening_item.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening item…'**
+  String get gate_opening_item;
+
+  /// No description provided for @gate_opening_advancement.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening advancement…'**
+  String get gate_opening_advancement;
+
+  /// No description provided for @gate_opening_font.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening font…'**
+  String get gate_opening_font;
+
+  /// No description provided for @gate_opening_sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening sound…'**
+  String get gate_opening_sound;
+
+  /// No description provided for @gate_opening_blockstate.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening blockstate…'**
+  String get gate_opening_blockstate;
+
+  /// No description provided for @gate_opening_expression.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening expression…'**
+  String get gate_opening_expression;
+
+  /// No description provided for @gate_opening_function.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening function…'**
+  String get gate_opening_function;
+
   /// No description provided for @command_bar_search_tooltip.
   ///
   /// In en, this message translates to:

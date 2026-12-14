@@ -10,6 +10,7 @@ import 'package:stelaris/l10n/app_localizations.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
 import '../../support/fake_http_client_adapter.dart';
+import '../../support/held_http_client_adapter.dart';
 
 void main() {
   const projectA = Project(id: 'A', displayName: 'A', key: 'A');
@@ -81,6 +82,30 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(store.state.selectedProject, projectB);
+    expect(find.text('List'), findsOneWidget);
+  });
+
+  testWidgets('says that a project opens while it loads', (tester) async {
+    final held = HeldHttpClientAdapter();
+    (ApiService().projectApi as BaseApi<Project>)
+            .apiClient
+            .dio
+            .httpClientAdapter =
+        held;
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+
+    await pumpAt(tester, '/projects/B/attributes');
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text(l10n.gate_opening_project), findsOneWidget);
+
+    held.release(projectB.toJson());
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.gate_opening_project), findsNothing);
     expect(find.text('List'), findsOneWidget);
   });
 

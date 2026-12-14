@@ -1152,6 +1152,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'This link points to something that no longer exists or that you can\'t access.';
 
   @override
+  String get gate_opening_project => 'Opening project…';
+
+  @override
+  String get gate_opening_attribute => 'Opening attribute…';
+
+  @override
+  String get gate_opening_item => 'Opening item…';
+
+  @override
+  String get gate_opening_advancement => 'Opening advancement…';
+
+  @override
+  String get gate_opening_font => 'Opening font…';
+
+  @override
+  String get gate_opening_sound => 'Opening sound…';
+
+  @override
+  String get gate_opening_blockstate => 'Opening blockstate…';
+
+  @override
+  String get gate_opening_expression => 'Opening expression…';
+
+  @override
+  String get gate_opening_function => 'Opening function…';
+
+  @override
   String get command_bar_search_tooltip => 'Focus search';
 
   @override
