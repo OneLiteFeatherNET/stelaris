@@ -8,6 +8,7 @@ import 'package:stelaris_models/stelaris_models.dart';
 ///
 /// For example, it expects the following endpoint structure for each model type:
 ///   - GET    `/endpoint`
+///   - GET    `/endpoint/{id}`
 ///   - POST   `/endpoint`
 ///   - GET    `/endpoint/all`
 ///   - POST   `/endpoint/update`
@@ -46,6 +47,14 @@ class BaseApi<T extends DataModel> implements ClientAPI<T> {
   @override
   Future<T> get() async {
     final uri = apiClient.uri(endpoint);
+    final result = await apiClient.dio.getUri(uri);
+    return fromJson(result.data!);
+  }
+
+  @override
+  Future<T> getById(String id, {String? projectId}) async {
+    final path = _buildPath(projectId: projectId, suffix: id);
+    final uri = apiClient.uri(path);
     final result = await apiClient.dio.getUri(uri);
     return fromJson(result.data!);
   }
