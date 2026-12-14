@@ -128,6 +128,37 @@ class _KeyedSuggestionListState<T extends Keyed>
   final ScrollController _controller = ScrollController();
   ValueNotifier<int>? _highlighted;
 
+  /// The built suggestions, kept while the options stay the same: every
+  /// keystroke hands in a new list, yet typing on in a word often matches the
+  /// same entries, and an unchanged widget lets Flutter skip its rebuild.
+  late List<_Suggestion<T>> _suggestions = _build();
+
+  List<_Suggestion<T>> _build() => [
+    for (final (index, entry) in widget.options.indexed)
+      _Suggestion<T>(index: index, entry: entry, onSelected: widget.onSelected),
+  ];
+
+  @override
+  void didUpdateWidget(KeyedSuggestionList<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.onSelected != oldWidget.onSelected ||
+        !_sameEntries(widget.options, _suggestions)) {
+      _suggestions = _build();
+    }
+  }
+
+  static bool _sameEntries<T extends Keyed>(
+    Iterable<T> options,
+    List<_Suggestion<T>> suggestions,
+  ) {
+    if (options.length != suggestions.length) return false;
+    var index = 0;
+    for (final entry in options) {
+      if (!identical(entry, suggestions[index++].entry)) return false;
+    }
+    return true;
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -185,12 +216,8 @@ class _KeyedSuggestionListState<T extends Keyed>
         shrinkWrap: true,
         padding: const EdgeInsets.symmetric(vertical: _panelPadding),
         itemExtent: _suggestionExtent,
-        itemCount: widget.options.length,
-        itemBuilder: (context, index) => _Suggestion<T>(
-          index: index,
-          entry: widget.options.elementAt(index),
-          onSelected: widget.onSelected,
-        ),
+        itemCount: _suggestions.length,
+        itemBuilder: (context, index) => _suggestions[index],
       ),
     );
   }
