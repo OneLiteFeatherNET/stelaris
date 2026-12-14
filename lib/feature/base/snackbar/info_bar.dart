@@ -188,6 +188,14 @@ extension ScaffoldMessengerContextExtension on BuildContext {
         ));
   }
 
+  /// Shows a floating warning [SnackBar] in the warning color with a
+  /// warning icon.
+  void showWarningSnackBar(String text) {
+    ScaffoldMessenger.of(this)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(InfoBarFactory().createWarning(Theme.of(this), text));
+  }
+
   /// Shows a floating info [SnackBar].
   void showInfoSnackBar(String text) {
     ScaffoldMessenger.of(this)
