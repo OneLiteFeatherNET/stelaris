@@ -219,6 +219,60 @@ Widget buildDetailSlideTransition(
   );
 }
 
+/// A page that fades in, as the project list and the pages of the sidebar
+/// do; only a detail page slides in, see [buildDetailSlideTransition].
+CustomTransitionPage<void> _fadePage(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    child: child,
+    key: state.pageKey,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+        FadeTransition(opacity: animation, child: child),
+  );
+}
+
+/// The detail page below a list: shown only while [redirect] finds its model
+/// selected, it asks before unsaved edits are left behind and slides in over
+/// the list.
+typedef DetailPage = ({
+  GoRouterRedirect redirect,
+  LibraryLoader loader,
+  DeferredWidgetBuilder builder,
+});
+
+/// The route of [destination]'s page, whose library [loader] loads on the
+/// first visit before [builder] builds it from the route's state, with its
+/// [detail] page below it when it has one.
+GoRoute _pageRoute(
+  SidebarDestination destination, {
+  required LibraryLoader loader,
+  required Widget Function(BuildContext context, GoRouterState state) builder,
+  DetailPage? detail,
+}) {
+  return GoRoute(
+    path: destination.route,
+    pageBuilder: (context, state) => _fadePage(
+      state,
+      DeferredWidget(loader: loader, builder: () => builder(context, state)),
+    ),
+    routes: [
+      if (detail != null)
+        GoRoute(
+          path: 'detail',
+          redirect: detail.redirect,
+          onExit: detailExitGuard,
+          pageBuilder: (context, state) => CustomTransitionPage<void>(
+            child: DeferredWidget(
+              loader: detail.loader,
+              builder: detail.builder,
+            ),
+            key: state.pageKey,
+            transitionsBuilder: buildDetailSlideTransition,
+          ),
+        ),
+    ],
+  );
+}
+
 /// Re-runs the guards whenever the session changes.
 ///
 /// Without this a session that expires while the app is open would leave the
@@ -251,321 +305,116 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: projectSelectionRoute,
-      pageBuilder: (context, state) => CustomTransitionPage(
-        child: const ProjectSelectionPage(),
-        key: state.pageKey,
-        transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-            FadeTransition(opacity: animation, child: child),
-      ),
+      pageBuilder: (context, state) =>
+          _fadePage(state, const ProjectSelectionPage()),
     ),
     ShellRoute(
       builder: (context, state, child) => BasePage(child: child),
       routes: [
-        GoRoute(
-          path: NavigationEntry.attributes.route,
-          pageBuilder: (context, state) => CustomTransitionPage(
-            child: DeferredWidget(
-              loader: attribute_page.loadLibrary,
-              builder: () => attribute_page.AttributePage(),
-            ),
-            key: state.pageKey,
-            transitionsBuilder: (
-              context,
-              animation,
-              secondaryAnimation,
-              child,
-            ) => FadeTransition(opacity: animation, child: child),
-          ),
-          routes: [
-            GoRoute(
-              path: 'detail',
-              redirect: attributeDetailRedirect,
-              onExit: detailExitGuard,
-              pageBuilder: (context, state) => CustomTransitionPage(
-                child: DeferredWidget(
-                  loader: attribute_detail_page.loadLibrary,
-                  builder: () => attribute_detail_page.AttributeDetailPage(),
-                ),
-                key: state.pageKey,
-                transitionsBuilder: buildDetailSlideTransition,
-              ),
-            ),
-          ],
-        ),
-        GoRoute(
-          path: NavigationEntry.items.route,
-          pageBuilder: (context, state) => CustomTransitionPage(
-            child: DeferredWidget(
-              loader: item_page.loadLibrary,
-              builder: () => item_page.ItemPage(),
-            ),
-            key: state.pageKey,
-            transitionsBuilder: (
-              context,
-              animation,
-              secondaryAnimation,
-              child,
-            ) => FadeTransition(opacity: animation, child: child),
-          ),
-          routes: [
-            GoRoute(
-              path: 'detail',
-              redirect: itemDetailRedirect,
-              onExit: detailExitGuard,
-              pageBuilder: (context, state) => CustomTransitionPage(
-                child: DeferredWidget(
-                  loader: item_detail_page.loadLibrary,
-                  builder: () => item_detail_page.ItemDetailPage(),
-                ),
-                key: state.pageKey,
-                transitionsBuilder: buildDetailSlideTransition,
-              ),
-            ),
-          ],
-        ),
-        GoRoute(
-          path: NavigationEntry.advancements.route,
-          pageBuilder: (context, state) => CustomTransitionPage(
-            child: DeferredWidget(
-              loader: advancement_page.loadLibrary,
-              builder: () => advancement_page.AdvancementPage(),
-            ),
-            key: state.pageKey,
-            transitionsBuilder: (
-              context,
-              animation,
-              secondaryAnimation,
-              child,
-            ) => FadeTransition(opacity: animation, child: child),
-          ),
-          routes: [
-            GoRoute(
-              path: 'detail',
-              redirect: advancementDetailRedirect,
-              onExit: detailExitGuard,
-              pageBuilder: (context, state) => CustomTransitionPage(
-                child: DeferredWidget(
-                  loader: advancement_detail_page.loadLibrary,
-                  builder: () => advancement_detail_page.AdvancementDetailPage(),
-                ),
-                key: state.pageKey,
-                transitionsBuilder: buildDetailSlideTransition,
-              ),
-            ),
-          ],
-        ),
-        GoRoute(
-          path: NavigationEntry.font.route,
-          pageBuilder: (context, state) => CustomTransitionPage(
-            child: DeferredWidget(
-              loader: font_page.loadLibrary,
-              builder: () => font_page.FontPage(),
-            ),
-            key: state.pageKey,
-            transitionsBuilder: (
-              context,
-              animation,
-              secondaryAnimation,
-              child,
-            ) => FadeTransition(opacity: animation, child: child),
-          ),
-          routes: [
-            GoRoute(
-              path: 'detail',
-              redirect: fontDetailRedirect,
-              onExit: detailExitGuard,
-              pageBuilder: (context, state) => CustomTransitionPage(
-                child: DeferredWidget(
-                  loader: font_detail_page.loadLibrary,
-                  builder: () => font_detail_page.FontDetailPage(),
-                ),
-                key: state.pageKey,
-                transitionsBuilder: buildDetailSlideTransition,
-              ),
-            ),
-          ],
-        ),
-        GoRoute(
-          path: NavigationEntry.sound.route,
-          pageBuilder: (context, state) => CustomTransitionPage(
-            child: DeferredWidget(
-              loader: sound_page.loadLibrary,
-              builder: () => sound_page.SoundPage(),
-            ),
-            key: state.pageKey,
-            transitionsBuilder: (
-              context,
-              animation,
-              secondaryAnimation,
-              child,
-            ) => FadeTransition(opacity: animation, child: child),
-          ),
-          routes: [
-            GoRoute(
-              path: 'detail',
-              redirect: soundDetailRedirect,
-              onExit: detailExitGuard,
-              pageBuilder: (context, state) => CustomTransitionPage(
-                child: DeferredWidget(
-                  loader: sound_detail_page.loadLibrary,
-                  builder: () => sound_detail_page.SoundDetailPage(),
-                ),
-                key: state.pageKey,
-                transitionsBuilder: buildDetailSlideTransition,
-              ),
-            ),
-          ],
-        ),
-        GoRoute(
-          path: NavigationEntry.blockstates.route,
-          pageBuilder: (context, state) => CustomTransitionPage(
-            child: DeferredWidget(
-              loader: block_state_page.loadLibrary,
-              builder: () => block_state_page.BlockStatePage(),
-            ),
-            key: state.pageKey,
-            transitionsBuilder: (
-              context,
-              animation,
-              secondaryAnimation,
-              child,
-            ) => FadeTransition(opacity: animation, child: child),
-          ),
-          routes: [
-            GoRoute(
-              path: 'detail',
-              redirect: blockStateDetailRedirect,
-              onExit: detailExitGuard,
-              pageBuilder: (context, state) => CustomTransitionPage(
-                child: DeferredWidget(
-                  loader: block_state_detail_page.loadLibrary,
-                  builder: () => block_state_detail_page.BlockStateDetailPage(),
-                ),
-                key: state.pageKey,
-                transitionsBuilder: buildDetailSlideTransition,
-              ),
-            ),
-          ],
-        ),
-        GoRoute(
-          path: AssetNavigationEntry.models.route,
-          pageBuilder: (context, state) => CustomTransitionPage(
-            child: DeferredWidget(
-              loader: models_page.loadLibrary,
-              builder: () => models_page.ModelsPage(
-                // The selection is in the URL, so a reload keeps it.
-                selectedId: state.uri.queryParameters['id'],
-                onSelected: (id) => context.go(
-                  Uri(
-                    path: AssetNavigationEntry.models.route,
-                    queryParameters: id == null ? null : {'id': id},
-                  ).toString(),
-                ),
-              ),
-            ),
-            key: state.pageKey,
-            transitionsBuilder: (
-              context,
-              animation,
-              secondaryAnimation,
-              child,
-            ) => FadeTransition(opacity: animation, child: child),
+        _pageRoute(
+          NavigationEntry.attributes,
+          loader: attribute_page.loadLibrary,
+          builder: (_, _) => attribute_page.AttributePage(),
+          detail: (
+            redirect: attributeDetailRedirect,
+            loader: attribute_detail_page.loadLibrary,
+            builder: () => attribute_detail_page.AttributeDetailPage(),
           ),
         ),
-        GoRoute(
-          path: AssetNavigationEntry.textures.route,
-          pageBuilder: (context, state) => CustomTransitionPage(
-            child: DeferredWidget(
-              loader: textures_page.loadLibrary,
-              builder: () => textures_page.TexturesPage(),
-            ),
-            key: state.pageKey,
-            transitionsBuilder: (
-              context,
-              animation,
-              secondaryAnimation,
-              child,
-            ) => FadeTransition(opacity: animation, child: child),
+        _pageRoute(
+          NavigationEntry.items,
+          loader: item_page.loadLibrary,
+          builder: (_, _) => item_page.ItemPage(),
+          detail: (
+            redirect: itemDetailRedirect,
+            loader: item_detail_page.loadLibrary,
+            builder: () => item_detail_page.ItemDetailPage(),
           ),
         ),
-        GoRoute(
-          path: NavigationEntry.expression.route,
-          pageBuilder: (context, state) => CustomTransitionPage(
-            child: DeferredWidget(
-              loader: expression_page.loadLibrary,
-              builder: () => expression_page.ExpressionPage(),
-            ),
-            key: state.pageKey,
-            transitionsBuilder: (
-              context,
-              animation,
-              secondaryAnimation,
-              child,
-            ) => FadeTransition(opacity: animation, child: child),
-          ),
-          routes: [
-            GoRoute(
-              path: 'detail',
-              redirect: expressionDetailRedirect,
-              onExit: detailExitGuard,
-              pageBuilder: (context, state) => CustomTransitionPage(
-                child: DeferredWidget(
-                  loader: expression_detail_page.loadLibrary,
-                  builder: () => expression_detail_page.ExpressionDetailPage(),
-                ),
-                key: state.pageKey,
-                transitionsBuilder: buildDetailSlideTransition,
-              ),
-            ),
-          ],
-        ),
-        GoRoute(
-          path: BuildNavigationEntry.generator.route,
-          pageBuilder: (context, state) => CustomTransitionPage(
-            child: DeferredWidget(
-              loader: generator_page.loadLibrary,
-              builder: () => generator_page.GeneratorPage(),
-            ),
-            key: state.pageKey,
-            transitionsBuilder: (
-              context,
-              animation,
-              secondaryAnimation,
-              child,
-            ) => FadeTransition(opacity: animation, child: child),
+        _pageRoute(
+          NavigationEntry.advancements,
+          loader: advancement_page.loadLibrary,
+          builder: (_, _) => advancement_page.AdvancementPage(),
+          detail: (
+            redirect: advancementDetailRedirect,
+            loader: advancement_detail_page.loadLibrary,
+            builder: () => advancement_detail_page.AdvancementDetailPage(),
           ),
         ),
-        GoRoute(
-          path: NavigationEntry.function.route,
-          pageBuilder: (context, state) => CustomTransitionPage(
-            child: DeferredWidget(
-              loader: expression_function_page.loadLibrary,
-              builder: () => expression_function_page.ExpressionFunctionPage(),
-            ),
-            key: state.pageKey,
-            transitionsBuilder: (
-              context,
-              animation,
-              secondaryAnimation,
-              child,
-            ) => FadeTransition(opacity: animation, child: child),
+        _pageRoute(
+          NavigationEntry.font,
+          loader: font_page.loadLibrary,
+          builder: (_, _) => font_page.FontPage(),
+          detail: (
+            redirect: fontDetailRedirect,
+            loader: font_detail_page.loadLibrary,
+            builder: () => font_detail_page.FontDetailPage(),
           ),
-          routes: [
-            GoRoute(
-              path: 'detail',
-              redirect: expressionFunctionDetailRedirect,
-              onExit: detailExitGuard,
-              pageBuilder: (context, state) => CustomTransitionPage(
-                child: DeferredWidget(
-                  loader: expression_function_detail_page.loadLibrary,
-                  builder: () => expression_function_detail_page
-                      .ExpressionFunctionDetailPage(),
-                ),
-                key: state.pageKey,
-                transitionsBuilder: buildDetailSlideTransition,
-              ),
+        ),
+        _pageRoute(
+          NavigationEntry.sound,
+          loader: sound_page.loadLibrary,
+          builder: (_, _) => sound_page.SoundPage(),
+          detail: (
+            redirect: soundDetailRedirect,
+            loader: sound_detail_page.loadLibrary,
+            builder: () => sound_detail_page.SoundDetailPage(),
+          ),
+        ),
+        _pageRoute(
+          NavigationEntry.blockstates,
+          loader: block_state_page.loadLibrary,
+          builder: (_, _) => block_state_page.BlockStatePage(),
+          detail: (
+            redirect: blockStateDetailRedirect,
+            loader: block_state_detail_page.loadLibrary,
+            builder: () => block_state_detail_page.BlockStateDetailPage(),
+          ),
+        ),
+        _pageRoute(
+          AssetNavigationEntry.models,
+          loader: models_page.loadLibrary,
+          builder: (context, state) => models_page.ModelsPage(
+            // The selection is in the URL, so a reload keeps it.
+            selectedId: state.uri.queryParameters['id'],
+            onSelected: (id) => context.go(
+              Uri(
+                path: AssetNavigationEntry.models.route,
+                queryParameters: id == null ? null : {'id': id},
+              ).toString(),
             ),
-          ],
+          ),
+        ),
+        _pageRoute(
+          AssetNavigationEntry.textures,
+          loader: textures_page.loadLibrary,
+          builder: (_, _) => textures_page.TexturesPage(),
+        ),
+        _pageRoute(
+          NavigationEntry.expression,
+          loader: expression_page.loadLibrary,
+          builder: (_, _) => expression_page.ExpressionPage(),
+          detail: (
+            redirect: expressionDetailRedirect,
+            loader: expression_detail_page.loadLibrary,
+            builder: () => expression_detail_page.ExpressionDetailPage(),
+          ),
+        ),
+        _pageRoute(
+          BuildNavigationEntry.generator,
+          loader: generator_page.loadLibrary,
+          builder: (_, _) => generator_page.GeneratorPage(),
+        ),
+        _pageRoute(
+          NavigationEntry.function,
+          loader: expression_function_page.loadLibrary,
+          builder: (_, _) => expression_function_page.ExpressionFunctionPage(),
+          detail: (
+            redirect: expressionFunctionDetailRedirect,
+            loader: expression_function_detail_page.loadLibrary,
+            builder: () =>
+                expression_function_detail_page.ExpressionFunctionDetailPage(),
+          ),
         ),
       ],
     ),
