@@ -96,6 +96,24 @@ void main() {
     });
   });
 
+  group('copy link', () {
+    test('is available on the detail page of every kind of model', () {
+      for (final entry in NavigationEntry.values) {
+        expect(
+          _availableAt('${entry.route}/m1'),
+          contains('ui.copy-link'),
+          reason: entry.name,
+        );
+      }
+    });
+
+    test('is not available on a list or anywhere else', () {
+      expect(_availableAt('/items'), isNot(contains('ui.copy-link')));
+      expect(_availableAt('/projects'), isNot(contains('ui.copy-link')));
+      expect(_availableAt('/textures'), isNot(contains('ui.copy-link')));
+    });
+  });
+
   group('backend outcomes', () {
     test('branches reload fails when the branch request failed', () {
       const before = AppState();
