@@ -47,7 +47,7 @@ class _ProjectSelectionPageState extends State<ProjectSelectionPage> {
   Future<ProjectPackIcon?>? _packIconOf(Project project) {
     final id = project.id;
     if (id == null) return null;
-    return _packIcons.putIfAbsent(id, () => widget.loadPackIcon(id));
+    return _packIcons.putIfAbsent(id, () => widget.loadPackIcon(project));
   }
 
   @override

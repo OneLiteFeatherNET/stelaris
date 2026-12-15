@@ -1,3 +1,4 @@
+import 'package:async_redux/async_redux.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -360,7 +361,15 @@ class _EditProjectDialogState extends State<EditProjectDialog>
       context.showErrorSnackBar(error);
       return;
     }
-    if (mounted) Navigator.of(context).pop(updatedProject);
+    if (!mounted) return;
+    var saved = updatedProject;
+    // Without a loaded pack meta the icon stays as it was.
+    if (_metaLoad == _MetaLoad.loaded) {
+      final iconAssetId = _existingMeta?.iconAssetId;
+      saved = saved.copyWith(packIconAssetId: iconAssetId);
+      context.dispatch(SetProjectPackIconAction(saved.id!, iconAssetId));
+    }
+    Navigator.of(context).pop(saved);
   }
 
   /// Stores the pack meta tab: creates or replaces the pack meta when it is

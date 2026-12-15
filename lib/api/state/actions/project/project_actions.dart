@@ -137,6 +137,28 @@ class UpdateProjectAction extends ReduxAction<AppState> with NonReentrant {
 }
 
 /// Action to remove a project from the backend API and state.
+/// Sets the pack icon of the project [projectId] to [iconAssetId] once its
+/// pack meta is stored. The project itself was saved before and answered the
+/// icon it had then.
+class SetProjectPackIconAction extends ReduxAction<AppState> {
+  final String projectId;
+  final String? iconAssetId;
+
+  SetProjectPackIconAction(this.projectId, this.iconAssetId);
+
+  @override
+  AppState reduce() {
+    Project update(Project project) => project.id == projectId
+        ? project.copyWith(packIconAssetId: iconAssetId)
+        : project;
+    final selected = state.selectedProject;
+    return state.copyWith(
+      projects: state.projects.map(update).toList(),
+      selectedProject: selected == null ? null : update(selected),
+    );
+  }
+}
+
 class RemoveProjectAction extends ReduxAction<AppState> with NonReentrant {
   final Project project;
 
