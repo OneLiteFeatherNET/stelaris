@@ -148,22 +148,7 @@ void main() {
           pageSize: 50,
         ).toJson((p) => p.toJson()),
       );
-      final icon = ProjectPackIcon(
-        asset: AssetModel(
-          id: 'icon-1',
-          projectId: 'test_id_a',
-          displayName: 'pack.png',
-          key: 'test_key_a:pack',
-          kind: AssetKind.TEXTURE,
-          fileName: 'pack.png',
-          contentType: 'image/png',
-          size: png16.length,
-          sha1: 'sha-icon',
-          width: 16,
-          height: 16,
-        ),
-        bytes: Future.value(png16),
-      );
+      final icon = ProjectPackIcon(png16);
       final loaded = <String>[];
 
       await tester.pumpWidget(
@@ -175,9 +160,9 @@ void main() {
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: ProjectSelectionPage(
-              loadPackIcon: (projectId) async {
-                loaded.add(projectId);
-                return projectId == 'test_id_a' ? icon : null;
+              loadPackIcon: (project) async {
+                loaded.add(project.id!);
+                return project.id == 'test_id_a' ? icon : null;
               },
             ),
           ),
@@ -399,8 +384,8 @@ void main() {
       final loaded = <String>[];
       await pumpPage(
         tester,
-        loadPackIcon: (id) async {
-          loaded.add(id);
+        loadPackIcon: (project) async {
+          loaded.add(project.id!);
           return null;
         },
       );
