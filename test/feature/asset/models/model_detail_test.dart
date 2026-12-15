@@ -246,7 +246,8 @@ void main() {
       matching: find.byType(TextureThumbnail),
     );
     expect(thumbnail, findsOneWidget);
-    expect(tester.widget<TextureThumbnail>(thumbnail).asset, _gem);
+    final shown = tester.widget<TextureThumbnail>(thumbnail);
+    expect((shown.width, shown.height), (_gem.width, _gem.height));
     expect(
       find.descendant(
         of: present,

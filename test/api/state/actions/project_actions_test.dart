@@ -324,6 +324,37 @@ void main() {
     });
   });
 
+  group('SetProjectPackIconAction', () {
+    const p1 = Project(id: 'p1', displayName: 'P1', key: 'k1');
+    const p2 = Project(id: 'p2', displayName: 'P2', key: 'k2');
+
+    test('sets the icon of the project in the list and the selection', () {
+      final store = Store<AppState>(
+        initialState: const AppState(projects: [p1, p2], selectedProject: p1),
+      );
+
+      store.dispatch(SetProjectPackIconAction('p1', 'icon-1'));
+
+      expect(store.state.projects, [
+        p1.copyWith(packIconAssetId: 'icon-1'),
+        p2,
+      ]);
+      expect(store.state.selectedProject?.packIconAssetId, 'icon-1');
+    });
+
+    test('removes the icon and leaves another selection alone', () {
+      final withIcon = p1.copyWith(packIconAssetId: 'icon-1');
+      final store = Store<AppState>(
+        initialState: AppState(projects: [withIcon, p2], selectedProject: p2),
+      );
+
+      store.dispatch(SetProjectPackIconAction('p1', null));
+
+      expect(store.state.projects.first.packIconAssetId, isNull);
+      expect(store.state.selectedProject, p2);
+    });
+  });
+
   group('RemoveProjectAction', () {
     test(
       'removes project from list and unselects if currently selected',

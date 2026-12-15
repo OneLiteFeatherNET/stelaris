@@ -30,6 +30,8 @@ void main() {
   );
   final iconAsset = FakeAssetClientApi.texture('icon-1');
   final withIcon = existing.copyWith(iconAssetId: iconAsset.id);
+  final projectWithIcon = project.copyWith(packIconAssetId: iconAsset.id);
+  late Store<AppState> store;
 
   setUp(() {
     // The project save echoes the sent project.
@@ -48,15 +50,14 @@ void main() {
     FakeAssetClientApi assetApi, {
     Uint8List? picked,
     void Function(Object? result)? onResult,
+    Project shown = project,
   }) async {
+    store = Store<AppState>(
+      initialState: AppState(projects: [shown], selectedProject: shown),
+    );
     await tester.pumpWidget(
       StoreProvider<AppState>(
-        store: Store<AppState>(
-          initialState: const AppState(
-            projects: [project],
-            selectedProject: project,
-          ),
-        ),
+        store: store,
         child: MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -67,7 +68,7 @@ void main() {
                   final result = await showDialog<Object>(
                     context: context,
                     builder: (_) => EditProjectDialog(
-                      project: project,
+                      project: shown,
                       packMetaApi: packMetaApi,
                       assetApi: assetApi,
                       pickIcon: () async => picked == null
@@ -178,6 +179,10 @@ void main() {
     expect(uploaded.fileName, 'pack.png');
     expect(assetApi.contents[uploaded.id], png32);
     expect(packMetaApi.puts.single.iconAssetId, uploaded.id);
+    // The project overview shows the new icon without loading the project.
+    expect((result! as Project).packIconAssetId, uploaded.id);
+    expect(store.state.projects.single.packIconAssetId, uploaded.id);
+    expect(store.state.selectedProject?.packIconAssetId, uploaded.id);
   });
 
   testWidgets('a changed icon replaces the content of the stored asset', (
@@ -234,6 +239,7 @@ void main() {
       packMetaApi,
       assetApi,
       onResult: (value) => result = value,
+      shown: projectWithIcon,
     );
 
     await tapRemove(tester);
@@ -241,6 +247,8 @@ void main() {
 
     expect(packMetaApi.puts, [existing]);
     expect(assetApi.deletes, [iconAsset.id]);
+    expect((result! as Project).packIconAssetId, isNull);
+    expect(store.state.projects.single.packIconAssetId, isNull);
   });
 
   testWidgets('clearing the pack meta also deletes its icon', (tester) async {
@@ -323,6 +331,7 @@ void main() {
       packMetaApi,
       assetApi,
       onResult: (value) => result = value,
+      shown: projectWithIcon,
     );
 
     expect(find.text('The pack.mcmeta could not be loaded'), findsOneWidget);
@@ -330,5 +339,8 @@ void main() {
     await save(tester, () => result != null);
     expect(packMetaApi.puts, isEmpty);
     expect(assetApi.deletes, isEmpty);
+    // Nothing is known about the icon, so the project keeps the one it had.
+    expect((result! as Project).packIconAssetId, iconAsset.id);
+    expect(store.state.projects.single.packIconAssetId, iconAsset.id);
   });
 }

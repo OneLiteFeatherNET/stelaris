@@ -205,9 +205,25 @@ Widget _pixelArt(
 /// Without [checkerboard] the texture stands on what is behind it, for a
 /// place that shows it as a picture and not to judge its transparency.
 class TextureThumbnail extends StatelessWidget {
-  const TextureThumbnail({
-    required this.asset,
+  TextureThumbnail({
+    required AssetModel asset,
+    required Future<Uint8List> bytes,
+    bool checkerboard = true,
+    Key? key,
+  }) : this.sized(
+         bytes: bytes,
+         width: asset.width,
+         height: asset.height,
+         checkerboard: checkerboard,
+         key: key,
+       );
+
+  /// A thumbnail of [bytes] of a known [width] and [height], for a texture
+  /// without its asset at hand.
+  const TextureThumbnail.sized({
     required this.bytes,
+    this.width,
+    this.height,
     this.checkerboard = true,
     super.key,
   });
@@ -215,8 +231,11 @@ class TextureThumbnail extends StatelessWidget {
   /// The width and height of the thumbnail.
   static const double size = 40;
 
-  final AssetModel asset;
   final Future<Uint8List> bytes;
+
+  /// The size of the texture in pixels, null when unknown.
+  final int? width;
+  final int? height;
 
   /// Whether the squares that show transparent pixels are painted.
   final bool checkerboard;
@@ -248,8 +267,8 @@ class TextureThumbnail extends StatelessWidget {
                 child: _pixelArt(
                   bytes,
                   const Size.square(size),
-                  width: asset.width,
-                  height: asset.height,
+                  width: width,
+                  height: height,
                   errorBuilder: failed,
                   tooLargeBuilder: (context, _, _) => failed(context),
                 ),

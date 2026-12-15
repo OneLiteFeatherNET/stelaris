@@ -1,27 +1,15 @@
 import 'dart:async';
-import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stelaris/api/api_service.dart';
 import 'package:stelaris/feature/asset/preview/texture_preview.dart';
 import 'package:stelaris/feature/project/parts/project_pack_icon.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 
+import '../../../support/fake_http_client_adapter.dart';
 import '../../../support/pack_icon_pngs.dart';
-
-final _asset = AssetModel(
-  id: 'icon-1',
-  projectId: 'p-1',
-  displayName: 'pack.png',
-  key: 'vulpes:pack',
-  kind: AssetKind.TEXTURE,
-  fileName: 'pack.png',
-  contentType: 'image/png',
-  size: png16.length,
-  sha1: 'sha-icon',
-  width: 16,
-  height: 16,
-);
 
 Future<void> _pump(
   WidgetTester tester,
@@ -41,19 +29,63 @@ Future<void> _pump(
 }
 
 void main() {
+  group('loadProjectPackIcon', () {
+    const project = Project(id: 'p-1', displayName: 'Pack', key: 'pack');
+    late List<Uri> requests;
+
+    void serve(ResponseBody Function() answer) {
+      requests = [];
+      ApiService().assetApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter((options) {
+            requests.add(options.uri);
+            return answer();
+          });
+    }
+
+    test('requests nothing for a project without an icon', () async {
+      serve(() => ResponseBody.fromBytes(png16, 200));
+
+      expect(await loadProjectPackIcon(project), isNull);
+      expect(requests, isEmpty);
+    });
+
+    test('requests only the content and reads its size', () async {
+      serve(() => ResponseBody.fromBytes(png16, 200));
+
+      final icon = await loadProjectPackIcon(
+        project.copyWith(packIconAssetId: 'icon-1'),
+      );
+
+      expect(requests.map((uri) => uri.path), [
+        endsWith('project/p-1/asset/icon-1/content'),
+      ]);
+      expect(await icon!.bytes, png16);
+      expect(icon.size, (width: 16, height: 16));
+    });
+
+    test('answers null when the content fails', () async {
+      serve(() => ResponseBody.fromString('', 500));
+
+      final icon = await loadProjectPackIcon(
+        project.copyWith(packIconAssetId: 'icon-1'),
+      );
+
+      expect(icon, isNull);
+    });
+  });
+
   testWidgets('shows the pack icon as a thumbnail', (tester) async {
     await _pump(
       tester,
-      Future.value(
-        ProjectPackIcon(asset: _asset, bytes: Future<Uint8List>.value(png16)),
-      ),
+      Future.value(ProjectPackIcon(png16)),
     );
     await tester.pump();
 
     final thumbnail = tester.widget<TextureThumbnail>(
       find.byType(TextureThumbnail),
     );
-    expect(thumbnail.asset, _asset);
+    // The size comes from the PNG header, there is no asset to ask.
+    expect((thumbnail.width, thumbnail.height), (16, 16));
     // The icon stands for the project, without the transparency squares.
     expect(thumbnail.checkerboard, isFalse);
     expect(find.byIcon(Icons.folder_outlined), findsNothing);
@@ -94,9 +126,7 @@ void main() {
 
     await _pump(
       tester,
-      Future.value(
-        ProjectPackIcon(asset: _asset, bytes: Future<Uint8List>.value(png16)),
-      ),
+      Future.value(ProjectPackIcon(png16)),
     );
     await tester.pump();
 
