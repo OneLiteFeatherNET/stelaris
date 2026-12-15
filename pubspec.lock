@@ -1071,7 +1071,7 @@ packages:
     description:
       path: "."
       ref: main
-      resolved-ref: cbf1b5a3507868eee31a95232718fb0724902408
+      resolved-ref: "046a9dcb3dcd95c5d7b4997f750502058fc77c14"
       url: "https://github.com/OneLiteFeatherNET/stelaris-model.git"
     source: git
     version: "0.0.1"
