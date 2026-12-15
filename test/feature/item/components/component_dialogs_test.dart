@@ -264,6 +264,10 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     final sizeBefore = tester.getSize(find.byType(Dialog));
+    // The first of the category, so it is built whatever vulpes_data adds.
+    final String property = componentCatalog
+        .firstWhere((spec) => spec.category == ComponentCategory.properties)
+        .key;
     final filter = find.byKey(const Key('component_category_filter'));
     bool filterSelected() =>
         tester.widget<IconButton>(filter).isSelected ?? false;
@@ -276,7 +280,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(filterSelected(), isTrue);
     expect(find.text('Search in Properties'), findsOneWidget);
-    expect(find.text('minecraft:max_stack_size'), findsOneWidget);
+    expect(find.text(property), findsOneWidget);
     expect(find.text('minecraft:food'), findsNothing);
 
     // The filter menu switches to another category and back to all.
@@ -301,7 +305,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('minecraft:food'), findsOneWidget);
-    expect(find.text('minecraft:max_stack_size'), findsNothing);
+    expect(find.text(property), findsNothing);
 
     await tester.tap(filter);
     await tester.pumpAndSettle();
