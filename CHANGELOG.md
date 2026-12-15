@@ -1,5 +1,35 @@
 # Changelog
 
+## [1.14.0](https://github.com/OneLiteFeatherNET/stelaris/compare/v1.13.1...v1.14.0) (2026-12-15)
+
+
+### Features
+
+* **api:** add get by id to the client api ([#388](https://github.com/OneLiteFeatherNET/stelaris/issues/388)) ([9d344e8](https://github.com/OneLiteFeatherNET/stelaris/commit/9d344e8cae4507fcb34499f49dbc1262e12e8390))
+* **gates:** say what a link opens while it loads ([#401](https://github.com/OneLiteFeatherNET/stelaris/issues/401)) ([020e80d](https://github.com/OneLiteFeatherNET/stelaris/commit/020e80df958737956ac58e0888425937190995f8))
+* **project:** add a gate that selects the project named by the route ([#389](https://github.com/OneLiteFeatherNET/stelaris/issues/389)) ([d8d3215](https://github.com/OneLiteFeatherNET/stelaris/commit/d8d321588deb10c011a195e735d60f26a0427e18))
+* **routes:** move the pages below their project ([#395](https://github.com/OneLiteFeatherNET/stelaris/issues/395)) ([f192ef2](https://github.com/OneLiteFeatherNET/stelaris/commit/f192ef202563ff08ac3d20fc50c19293f980da9a))
+* **routes:** open a model's detail page by its id ([#399](https://github.com/OneLiteFeatherNET/stelaris/issues/399)) ([499560b](https://github.com/OneLiteFeatherNET/stelaris/commit/499560ba3625c5c8fba09aa9e777486bd8d53b0f))
+* **routes:** use path URLs instead of hash URLs ([#396](https://github.com/OneLiteFeatherNET/stelaris/issues/396)) ([d1c0351](https://github.com/OneLiteFeatherNET/stelaris/commit/d1c035153d88d00c0ad2871255e2317b35aee9d6))
+* **share:** copy a link to a model ([#403](https://github.com/OneLiteFeatherNET/stelaris/issues/403)) ([5dfcaa4](https://github.com/OneLiteFeatherNET/stelaris/commit/5dfcaa4687d1d9e6d0d6606efc4a6ebfbec61ae1))
+
+
+### Bug Fixes
+
+* **auth:** keep the query of a link through sign-in ([#405](https://github.com/OneLiteFeatherNET/stelaris/issues/405)) ([95124f7](https://github.com/OneLiteFeatherNET/stelaris/commit/95124f70ce70102da090036de7b918cad0900769))
+* **auth:** return only inside the app after signing in ([#400](https://github.com/OneLiteFeatherNET/stelaris/issues/400)) ([2127ac3](https://github.com/OneLiteFeatherNET/stelaris/commit/2127ac3223f19c82d7e41c96a4093ef810ed3ff1))
+* **gates:** keep a newer choice when a load ends late ([#406](https://github.com/OneLiteFeatherNET/stelaris/issues/406)) ([490e37b](https://github.com/OneLiteFeatherNET/stelaris/commit/490e37b6ac04342c825b5c25daf592b25ea16877))
+* **item:** keep the shown tab in a copied link ([#404](https://github.com/OneLiteFeatherNET/stelaris/issues/404)) ([dab69b9](https://github.com/OneLiteFeatherNET/stelaris/commit/dab69b9db595fcbdfb436f52861beddbfffc920d))
+* **project:** ask about unsaved edits on every project switch ([#392](https://github.com/OneLiteFeatherNET/stelaris/issues/392)) ([f4c7327](https://github.com/OneLiteFeatherNET/stelaris/commit/f4c732765ca94723085a3d9313093e4821e2edde))
+* **state:** stop rebuilding pages on unrelated changes ([#402](https://github.com/OneLiteFeatherNET/stelaris/issues/402)) ([cefa106](https://github.com/OneLiteFeatherNET/stelaris/commit/cefa106025754628f2f7d0ece2531123d1deb196))
+
+
+### Performance Improvements
+
+* **assets:** cache one project at a time ([#409](https://github.com/OneLiteFeatherNET/stelaris/issues/409)) ([de6f348](https://github.com/OneLiteFeatherNET/stelaris/commit/de6f34819adc1a8a289cab16cb1d4bcc9c5cf011))
+* **project:** load pack icons from the project ([#411](https://github.com/OneLiteFeatherNET/stelaris/issues/411)) ([109767b](https://github.com/OneLiteFeatherNET/stelaris/commit/109767b98b57b40a9395d5cfd249f521bc6f3f28))
+* **upload:** hash files in the browser ([#410](https://github.com/OneLiteFeatherNET/stelaris/issues/410)) ([7fd529c](https://github.com/OneLiteFeatherNET/stelaris/commit/7fd529c974e43e702a52f45af206ea5070c9e453))
+
 ## [1.13.1](https://github.com/OneLiteFeatherNET/stelaris/compare/v1.13.0...v1.13.1) (2026-12-13)
 
 
