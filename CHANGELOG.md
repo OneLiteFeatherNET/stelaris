@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.14.1](https://github.com/OneLiteFeatherNET/stelaris/compare/v1.14.0...v1.14.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **base:** avoid loops when loading the next page of a list fails ([#412](https://github.com/OneLiteFeatherNET/stelaris/issues/412)) ([3fca649](https://github.com/OneLiteFeatherNET/stelaris/commit/3fca64983cd41ec06dded38fbaf0b0a81840758c))
+* **item:** load the enchantments and lore tabs page by page correctly ([#414](https://github.com/OneLiteFeatherNET/stelaris/issues/414)) ([f9655ae](https://github.com/OneLiteFeatherNET/stelaris/commit/f9655ae40850ed904e89b161dff6f8e85c2992ca))
+
+
+### Performance Improvements
+
+* **asset:** load the asset lists in fewer and parallel requests ([#415](https://github.com/OneLiteFeatherNET/stelaris/issues/415)) ([96dbe1e](https://github.com/OneLiteFeatherNET/stelaris/commit/96dbe1e8aa11f5f87e6a4a95d090dddea66f22d9))
+
 ## [1.14.0](https://github.com/OneLiteFeatherNET/stelaris/compare/v1.13.1...v1.14.0) (2026-12-15)
 
 
