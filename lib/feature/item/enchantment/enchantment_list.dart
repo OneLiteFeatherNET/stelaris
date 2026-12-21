@@ -61,6 +61,9 @@ class _EnchantmentListState extends State<EnchantmentList>
   bool isLoadingMore() => widget.view.isLoadingMore;
 
   @override
+  int loadedItemCount() => widget.view.selected.enchantments.items.length;
+
+  @override
   void onLoadMore() {
     context.dispatch(ItemEnchantmentLoadMoreAction());
   }

@@ -14,6 +14,9 @@ mixin InfiniteScrollMixin<T extends StatefulWidget> on State<T> {
 
   Timer? _debounce;
 
+  /// The loaded items at the last build, to see whether a page arrived
+  int _lastCount = 0;
+
   /// Threshold in pixels from the bottom to trigger loading.
   /// Defaults to 500 pixels (approx 1-2 screen heights).
   double get loadMoreThreshold => 500;
@@ -24,16 +27,25 @@ mixin InfiniteScrollMixin<T extends StatefulWidget> on State<T> {
   @override
   void initState() {
     super.initState();
+    _lastCount = loadedItemCount();
     scrollController.addListener(_onScroll);
   }
 
   @override
   void didUpdateWidget(covariant T oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Only a change of the items can leave room for more. Checking on every
+    // rebuild would ask again and again for a page that keeps failing
+    final count = loadedItemCount();
+    if (count == _lastCount) return;
+    _lastCount = count;
+    _checkAfterFrame();
+  }
+
+  /// Checks once laid out whether the items still end within reach
+  void _checkAfterFrame() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _onScroll();
-      }
+      if (mounted) _onScroll();
     });
   }
 
@@ -70,6 +82,9 @@ mixin InfiniteScrollMixin<T extends StatefulWidget> on State<T> {
 
   /// Whether the view is currently loading more data.
   bool isLoadingMore();
+
+  /// How many items are loaded, to see when a page arrived
+  int loadedItemCount();
 
   /// Whether there is more data to load.
   bool canLoadMore();

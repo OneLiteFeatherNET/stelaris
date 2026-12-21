@@ -94,6 +94,89 @@ void main() {
     expect(asked, 1);
   });
 
+  testWidgets('asks only once when loading more brings nothing', (
+    tester,
+  ) async {
+    var asked = 0;
+    var count = 4;
+    var loading = false;
+    late StateSetter setLoading;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) {
+              setLoading = setState;
+              return ModelGrid<int>(
+                items: List.generate(count, (index) => index),
+                itemBuilder: (context, item) => Text('card $item'),
+                hasMore: true,
+                isLoadingMore: loading,
+                onLoadMore: () {
+                  asked++;
+                  // A load that fails: it runs, then ends without items
+                  setLoading(() => loading = true);
+                  Future<void>.delayed(const Duration(milliseconds: 50), () {
+                    setLoading(() => loading = false);
+                  });
+                },
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    // A page arrives, and the items still fit on screen
+    setLoading(() => count++);
+
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(asked, 1);
+  });
+
+  testWidgets('keeps asking while loading more brings items', (tester) async {
+    var asked = 0;
+    var count = 1;
+    var loading = false;
+    late StateSetter setLoading;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) {
+              setLoading = setState;
+              return ModelGrid<int>(
+                items: List.generate(count, (index) => index),
+                itemBuilder: (context, item) => Text('card $item'),
+                hasMore: count < 6,
+                isLoadingMore: loading,
+                onLoadMore: () {
+                  asked++;
+                  setLoading(() => loading = true);
+                  Future<void>.delayed(const Duration(milliseconds: 50), () {
+                    setLoading(() {
+                      loading = false;
+                      count += 2;
+                    });
+                  });
+                },
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    setLoading(() => count++);
+
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(asked, 2);
+  });
+
   testWidgets('asks for nothing without more items', (tester) async {
     var asked = 0;
     await pumpGrid(tester, width: 700, count: 60, onLoadMore: () => asked++);
