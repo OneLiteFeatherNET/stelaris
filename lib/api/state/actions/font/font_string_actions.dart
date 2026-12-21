@@ -80,12 +80,7 @@ class FontStringAddAction extends ReduxAction<AppState> {
     final api = ApiService().fontApi;
     final added = await api.addFontEntry(selected.id!, dto);
 
-    final updatedChars = selected.chars.copyWith(
-      totalItems: selected.chars.totalItems + 1,
-      items: [...selected.chars.items, added],
-    );
-
-    final updated = selected.copyWith(chars: updatedChars);
+    final updated = selected.copyWith(chars: selected.chars.adding(added));
 
     return state.copyWith(selectedFont: updated);
   }
@@ -131,17 +126,8 @@ class FontStringDelete extends ReduxAction<AppState> {
 
     final removed = await ApiService().fontApi.deleteFontEntry(id, dto);
 
-    final chars = selected.chars;
-
-    // CLONE the list before mutation
-    final updatedItems = List<FontStringDTO>.from(chars.items)
-      ..removeWhere((element) => element.id == removed.id);
-
     final updated = selected.copyWith(
-      chars: chars.copyWith(
-        totalItems: chars.totalItems - 1,
-        items: updatedItems,
-      ),
+      chars: selected.chars.removingWhere((char) => char.id == removed.id),
     );
 
     return state.copyWith(selectedFont: updated);

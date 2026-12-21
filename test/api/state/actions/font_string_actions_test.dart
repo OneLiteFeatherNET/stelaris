@@ -231,4 +231,32 @@ void main() {
       expect(store.state.selectedFont!.chars.items, isEmpty);
     });
   });
+  group('FontStringAddAction', () {
+    test('appends the created char and counts it', () async {
+      const font = FontModel(
+        id: 'font-1',
+        uiName: 'Default',
+        chars: PaginatedResult<FontStringDTO>(
+          items: [FontStringDTO(id: 'c1', line: 'a')],
+          totalItems: 1,
+          totalPages: 1,
+          currentPage: 1,
+          pageSize: 10,
+        ),
+      );
+      final store = Store<AppState>(
+        initialState: const AppState(selectedFont: font),
+      );
+      ApiService().fontApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter.json({'id': 'c2', 'line': 'b'});
+
+      await store.dispatchAndWait(
+        FontStringAddAction(const FontStringDTO(line: 'b')),
+      );
+
+      final chars = store.state.selectedFont!.chars;
+      expect(chars.items.map((c) => c.id), ['c1', 'c2']);
+      expect(chars.totalItems, 2);
+    });
+  });
 }
