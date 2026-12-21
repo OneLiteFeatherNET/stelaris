@@ -62,17 +62,10 @@ class ItemEnchantmentLoadMoreAction extends ReduxAction<AppState>
       return null;
     }
 
-    final updatedEnchantments = enchantments.copyWith(
-      items: [...enchantments.items, ...next.items],
-      totalItems: next.totalItems,
-      totalPages: next.totalPages,
-      currentPage: next.currentPage,
-    );
-
     // Built on the current item, so form edits made while the page loaded
     // are kept.
     return state.copyWith(
-      selectedItem: item.copyWith(enchantments: updatedEnchantments),
+      selectedItem: item.copyWith(enchantments: enchantments.append(next)),
     );
   }
 }
