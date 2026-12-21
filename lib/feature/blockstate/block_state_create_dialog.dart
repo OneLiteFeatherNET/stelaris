@@ -143,42 +143,47 @@ class _BlockStateCreateDialogState extends State<BlockStateCreateDialog> {
     final theme = Theme.of(context);
     final block = _block;
     final contexts = block == null ? 0 : _contexts[block.key] ?? 0;
-    return FormDialog(
-      title: l10n.blockstate_create_title,
-      actionLabel: l10n.button_add,
-      busy: context.isWaiting(AddModelAction<BlockStateModel>),
-      onSubmit: _complete ? _create : null,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _name,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: '${l10n.blockstate_create_name} *',
-              prefixIcon: const Icon(Icons.title),
-            ),
-            onSubmitted: (_) => _create(),
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: _name,
+          autofocus: true,
+          decoration: InputDecoration(
+            labelText: '${l10n.blockstate_create_name} *',
+            prefixIcon: const Icon(Icons.title),
           ),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: () => setState(() => _picking = true),
-            icon: const Icon(Icons.view_in_ar_outlined),
-            label: Text(
-              block == null
-                  ? l10n.blockstate_picker_title
-                  : '${block.displayName} (${block.key})',
-            ),
+          onSubmitted: (_) => _create(),
+        ),
+        const SizedBox(height: 16),
+        OutlinedButton.icon(
+          onPressed: () => setState(() => _picking = true),
+          icon: const Icon(Icons.view_in_ar_outlined),
+          label: Text(
+            block == null
+                ? l10n.blockstate_picker_title
+                : '${block.displayName} (${block.key})',
           ),
-          const SizedBox(height: 6),
-          Text(
-            contexts == 0
-                ? l10n.blockstate_create_fixed
-                : l10n.blockstate_create_shared(contexts),
-            style: theme.textTheme.bodySmall,
-          ),
-        ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          contexts == 0
+              ? l10n.blockstate_create_fixed
+              : l10n.blockstate_create_shared(contexts),
+          style: theme.textTheme.bodySmall,
+        ),
+      ],
+    );
+    // Only the dialog's frame listens to the store, for whether it adds
+    return StoreConnector<AppState, bool>(
+      converter: (store) => store.isWaiting(AddModelAction<BlockStateModel>),
+      builder: (context, busy) => FormDialog(
+        title: l10n.blockstate_create_title,
+        actionLabel: l10n.button_add,
+        busy: busy,
+        onSubmit: _complete ? _create : null,
+        content: content,
       ),
     );
   }
