@@ -48,6 +48,10 @@ class _BlockStateCreateDialogState extends State<BlockStateCreateDialog> {
   BlockSpec? _block;
   bool _picking = false;
 
+  /// Whether a name is entered: only a change of it rebuilds the dialog, not
+  /// every keystroke
+  bool _named = false;
+
   Map<String, int> get _contexts => contextCountsOf(
     StoreProvider.state<AppState>(context, notify: false).blockStates.items,
   );
@@ -55,7 +59,10 @@ class _BlockStateCreateDialogState extends State<BlockStateCreateDialog> {
   @override
   void initState() {
     super.initState();
-    _name.addListener(() => setState(() {}));
+    _name.addListener(() {
+      final named = _name.text.trim().isNotEmpty;
+      if (named != _named) setState(() => _named = named);
+    });
     // The counts need every context of a block, also those on a page the
     // list hasn't loaded.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -71,7 +78,7 @@ class _BlockStateCreateDialogState extends State<BlockStateCreateDialog> {
     super.dispose();
   }
 
-  bool get _complete => _name.text.trim().isNotEmpty && _block != null;
+  bool get _complete => _named && _block != null;
 
   void _pick(BlockSpec block) => setState(() {
     _block = block;
