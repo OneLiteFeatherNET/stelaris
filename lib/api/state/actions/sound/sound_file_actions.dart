@@ -123,13 +123,22 @@ class SoundFileSourceDeleteAction extends ReduxAction<AppState> {
       model.id!,
       soundFile,
     );
+    final reloadedPage = await reloadLastPage(
+      model.files,
+      (page, size) => soundClient.getFiles(model.id!, page, size),
+    );
 
     final SoundEventModel? current = _stillSelected(state, model);
     if (current == null) return null;
 
+    final remaining = current.files.removingWhere(
+      (file) => file.id == deletedFile.id,
+    );
     return state.copyWith(
       selectedSoundEvent: current.copyWith(
-        files: current.files.removingWhere((file) => file.id == deletedFile.id),
+        files: reloadedPage == null
+            ? remaining
+            : remaining.refilled(reloadedPage, idOf: (file) => file.id),
       ),
     );
   }
