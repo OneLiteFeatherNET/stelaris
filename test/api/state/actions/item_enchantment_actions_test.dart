@@ -18,6 +18,61 @@ class _SelectItem extends ReduxAction<AppState> {
 }
 
 void main() {
+  group('ItemEnchantmentFetchAction', () {
+    test('starts over at the first page when more pages were loaded '
+        '(regression)', () async {
+      const item = ItemModel(
+        id: 'item-1',
+        uiName: 'item',
+        enchantments: PaginatedResult(
+          items: [
+            ItemEnchantmentDto(id: 'e1', name: 'sharpness', level: 1),
+            ItemEnchantmentDto(id: 'e2', name: 'unbreaking', level: 2),
+            ItemEnchantmentDto(id: 'e3', name: 'mending', level: 1),
+          ],
+          totalItems: 3,
+          totalPages: 2,
+          currentPage: 2,
+          pageSize: 2,
+        ),
+      );
+      final store = Store<AppState>(
+        initialState: const AppState(selectedItem: item),
+      );
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter(
+            (options) => FakeHttpClientAdapter.response(
+              options.uri.queryParameters['page'] == '0'
+                  ? {
+                      'items': [
+                        {'id': 'e1', 'name': 'sharpness', 'level': 1},
+                        {'id': 'e2', 'name': 'unbreaking', 'level': 2},
+                      ],
+                      'totalItems': 3,
+                      'totalPages': 2,
+                      'currentPage': 1,
+                      'pageSize': 2,
+                    }
+                  : {
+                      'items': [
+                        {'id': 'e3', 'name': 'mending', 'level': 1},
+                      ],
+                      'totalItems': 3,
+                      'totalPages': 2,
+                      'currentPage': 2,
+                      'pageSize': 2,
+                    },
+            ),
+          );
+
+      await store.dispatchAndWait(ItemEnchantmentFetchAction());
+
+      final enchantments = store.state.selectedItem!.enchantments;
+      expect(enchantments.items.map((e) => e.id), ['e1', 'e2']);
+      expect(enchantments.currentPage, 1);
+    });
+  });
+
   group('ItemEnchantmentLoadMoreAction', () {
     const item = ItemModel(
       id: 'item-1',

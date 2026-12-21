@@ -6,6 +6,9 @@ import 'package:stelaris/api/state/actions/paginated_loading.dart';
 import 'package:stelaris_models/stelaris_models.dart';
 import 'package:stelaris/api/state/app_state.dart';
 
+/// Loads the first page of enchantments of the selected item when its tab
+/// opens. It starts over at the first page even when more were loaded, or
+/// the tab would show only the last of them
 class ItemEnchantmentFetchAction extends ReduxAction<AppState> {
   @override
   Future<AppState?> reduce() async {
@@ -16,7 +19,7 @@ class ItemEnchantmentFetchAction extends ReduxAction<AppState> {
 
     final result = await ApiService().itemApi.getEnchantments(
       selectedItem.id!,
-      page: current.currentPage,
+      page: 1,
       size: current.pageSize == 0 ? 5 : current.pageSize,
     );
 
