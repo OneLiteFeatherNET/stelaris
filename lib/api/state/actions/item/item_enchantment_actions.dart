@@ -50,7 +50,7 @@ class ItemEnchantmentLoadMoreAction extends ReduxAction<AppState>
     final next = await ApiService().itemApi.getEnchantments(
       selectedItem.id!,
       page: enchantments.currentPage + 1,
-      size: enchantments.pageSize,
+      size: enchantments.requestSize,
     );
 
     // Another item was selected, or the enchantments of this one changed,

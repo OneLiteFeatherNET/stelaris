@@ -134,6 +134,23 @@ void main() {
       ]);
     });
 
+    test('asks for a page of 10 when the page size is unknown '
+        '(regression)', () async {
+      final store = storeWith(
+        item.copyWith(enchantments: item.enchantments.copyWith(pageSize: 0)),
+      );
+      String? size;
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter((options) {
+            size = options.uri.queryParameters['size'];
+            return FakeHttpClientAdapter.response(nextPage);
+          });
+
+      await store.dispatchAndWait(ItemEnchantmentLoadMoreAction());
+
+      expect(size, '10');
+    });
+
     test('counts as waiting while the next enchantments load', () async {
       final store = storeWith(item);
       bool? waitingDuringRequest;
