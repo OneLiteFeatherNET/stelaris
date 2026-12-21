@@ -126,8 +126,13 @@ class FontStringDelete extends ReduxAction<AppState> {
 
     final removed = await ApiService().fontApi.deleteFontEntry(id, dto);
 
-    final updated = selected.copyWith(
-      chars: selected.chars.removingWhere((char) => char.id == removed.id),
+    // Built on the font as it is now, so form edits made while the char was
+    // deleted are kept. Another font selected meanwhile is left alone
+    final current = state.selectedFont;
+    if (current == null || current.id != selected.id) return null;
+
+    final updated = current.copyWith(
+      chars: current.chars.removingWhere((char) => char.id == removed.id),
     );
 
     return state.copyWith(selectedFont: updated);
