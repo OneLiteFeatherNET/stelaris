@@ -71,6 +71,24 @@ void main() {
       expect(enchantments.items.map((e) => e.id), ['e1', 'e2']);
       expect(enchantments.currentPage, 1);
     });
+
+    test('asks for the first page in the size of the other lists', () async {
+      final store = Store<AppState>(
+        initialState: const AppState(
+          selectedItem: ItemModel(id: 'item-1', uiName: 'item'),
+        ),
+      );
+      String? size;
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter((options) {
+            size = options.uri.queryParameters['size'];
+            return FakeHttpClientAdapter.response(const {'items': []});
+          });
+
+      await store.dispatchAndWait(ItemEnchantmentFetchAction());
+
+      expect(size, '10');
+    });
   });
 
   group('ItemEnchantmentLoadMoreAction', () {

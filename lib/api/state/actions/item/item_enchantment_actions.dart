@@ -20,7 +20,7 @@ class ItemEnchantmentFetchAction extends ReduxAction<AppState> {
     final result = await ApiService().itemApi.getEnchantments(
       selectedItem.id!,
       page: 1,
-      size: current.pageSize == 0 ? 5 : current.pageSize,
+      size: current.requestSize,
     );
 
     // Apply to the item as it is now: the group may have been changed while
