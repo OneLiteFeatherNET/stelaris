@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.14.2](https://github.com/OneLiteFeatherNET/stelaris/compare/v1.14.1...v1.14.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **list:** stop paged lists from skipping or repeating items after changes ([#416](https://github.com/OneLiteFeatherNET/stelaris/issues/416)) ([b2cd9f6](https://github.com/OneLiteFeatherNET/stelaris/commit/b2cd9f61b4c30ba3f97eee853a497a36dcff99c5))
+
+
+### Performance Improvements
+
+* stop lists and the blockstate dialog from rebuilding on every dispatch ([#418](https://github.com/OneLiteFeatherNET/stelaris/issues/418)) ([8af17c6](https://github.com/OneLiteFeatherNET/stelaris/commit/8af17c6542f406a9e37098b6aa660f7599e8aa1e))
+
 ## [1.14.1](https://github.com/OneLiteFeatherNET/stelaris/compare/v1.14.0...v1.14.1) (2026-12-21)
 
 
