@@ -56,16 +56,11 @@ class ItemLoreLoadNextPageAction extends ReduxAction<AppState>
       return null;
     }
 
-    final updatedLore = lore.copyWith(
-      items: [...lore.items, ...nextResult.items],
-      totalItems: nextResult.totalItems,
-      totalPages: nextResult.totalPages,
-      currentPage: nextResult.currentPage,
-    );
-
     // Built on the current item, so form edits made while the page loaded
     // are kept.
-    return state.copyWith(selectedItem: item.copyWith(lore: updatedLore));
+    return state.copyWith(
+      selectedItem: item.copyWith(lore: lore.append(nextResult)),
+    );
   }
 }
 
