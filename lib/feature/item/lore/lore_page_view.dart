@@ -42,6 +42,9 @@ class _LorePageViewState extends State<LorePageView>
   bool isLoadingMore() => widget.view.isLoadingMore;
 
   @override
+  int loadedItemCount() => widget.view.selected.lore.items.length;
+
+  @override
   void onLoadMore() {
     context.dispatch(ItemLoreLoadNextPageAction());
   }

@@ -83,6 +83,9 @@ class _CharListViewState extends State<CharListView>
   bool isLoadingMore() => widget.fontModel.isLoadingMore;
 
   @override
+  int loadedItemCount() => widget.fontModel.selected.chars.items.length;
+
+  @override
   void onLoadMore() {
     context.dispatchListLoad(FontCharLoadMoreAction.new);
   }

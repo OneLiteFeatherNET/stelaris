@@ -54,6 +54,9 @@ class _ModelGridState<T> extends State<ModelGrid<T>>
   bool canLoadMore() => widget.hasMore;
 
   @override
+  int loadedItemCount() => widget.items.length;
+
+  @override
   bool isLoadingMore() => widget.isLoadingMore;
 
   @override
