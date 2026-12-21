@@ -48,20 +48,31 @@ class _BlockStateCreateDialogState extends State<BlockStateCreateDialog> {
   BlockSpec? _block;
   bool _picking = false;
 
-  Map<String, int> get _contexts => contextCountsOf(
+  /// Whether a name is entered: only a change of it rebuilds the dialog, not
+  /// every keystroke
+  bool _named = false;
+
+  /// How many blockstates use each block, counted again only once all are
+  /// loaded instead of on every build
+  late Map<String, int> _contexts = _countContexts();
+
+  Map<String, int> _countContexts() => contextCountsOf(
     StoreProvider.state<AppState>(context, notify: false).blockStates.items,
   );
 
   @override
   void initState() {
     super.initState();
-    _name.addListener(() => setState(() {}));
+    _name.addListener(() {
+      final named = _name.text.trim().isNotEmpty;
+      if (named != _named) setState(() => _named = named);
+    });
     // The counts need every context of a block, also those on a page the
     // list hasn't loaded.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       await context.dispatchAndWait(LoadAllBlockStatesAction());
-      if (mounted) setState(() {});
+      if (mounted) setState(() => _contexts = _countContexts());
     });
   }
 
@@ -71,7 +82,7 @@ class _BlockStateCreateDialogState extends State<BlockStateCreateDialog> {
     super.dispose();
   }
 
-  bool get _complete => _name.text.trim().isNotEmpty && _block != null;
+  bool get _complete => _named && _block != null;
 
   void _pick(BlockSpec block) => setState(() {
     _block = block;
@@ -132,42 +143,47 @@ class _BlockStateCreateDialogState extends State<BlockStateCreateDialog> {
     final theme = Theme.of(context);
     final block = _block;
     final contexts = block == null ? 0 : _contexts[block.key] ?? 0;
-    return FormDialog(
-      title: l10n.blockstate_create_title,
-      actionLabel: l10n.button_add,
-      busy: context.isWaiting(AddModelAction<BlockStateModel>),
-      onSubmit: _complete ? _create : null,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _name,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: '${l10n.blockstate_create_name} *',
-              prefixIcon: const Icon(Icons.title),
-            ),
-            onSubmitted: (_) => _create(),
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: _name,
+          autofocus: true,
+          decoration: InputDecoration(
+            labelText: '${l10n.blockstate_create_name} *',
+            prefixIcon: const Icon(Icons.title),
           ),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: () => setState(() => _picking = true),
-            icon: const Icon(Icons.view_in_ar_outlined),
-            label: Text(
-              block == null
-                  ? l10n.blockstate_picker_title
-                  : '${block.displayName} (${block.key})',
-            ),
+          onSubmitted: (_) => _create(),
+        ),
+        const SizedBox(height: 16),
+        OutlinedButton.icon(
+          onPressed: () => setState(() => _picking = true),
+          icon: const Icon(Icons.view_in_ar_outlined),
+          label: Text(
+            block == null
+                ? l10n.blockstate_picker_title
+                : '${block.displayName} (${block.key})',
           ),
-          const SizedBox(height: 6),
-          Text(
-            contexts == 0
-                ? l10n.blockstate_create_fixed
-                : l10n.blockstate_create_shared(contexts),
-            style: theme.textTheme.bodySmall,
-          ),
-        ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          contexts == 0
+              ? l10n.blockstate_create_fixed
+              : l10n.blockstate_create_shared(contexts),
+          style: theme.textTheme.bodySmall,
+        ),
+      ],
+    );
+    // Only the dialog's frame listens to the store, for whether it adds
+    return StoreConnector<AppState, bool>(
+      converter: (store) => store.isWaiting(AddModelAction<BlockStateModel>),
+      builder: (context, busy) => FormDialog(
+        title: l10n.blockstate_create_title,
+        actionLabel: l10n.button_add,
+        busy: busy,
+        onSubmit: _complete ? _create : null,
+        content: content,
       ),
     );
   }

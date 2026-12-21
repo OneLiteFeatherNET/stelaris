@@ -17,6 +17,13 @@ class _FailingLoad extends ReduxAction<AppState> {
       throw UserException(reason).withDialog(false);
 }
 
+/// Changes the state in a way the list doesn't care about
+class _UnrelatedChange extends ReduxAction<AppState> {
+  @override
+  AppState reduce() =>
+      state.copyWith(openTexturePreview: !state.openTexturePreview);
+}
+
 void main() {
   Future<void> pump(
     WidgetTester tester,
@@ -30,11 +37,10 @@ void main() {
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: Builder(
-              builder: (context) =>
-                  ListLoadFailure.failed(context, _FailingLoad)
-                  ? ListLoadFailure(loadAction: _FailingLoad, onRetry: onRetry)
-                  : const Text('list'),
+            body: ListLoadFailure(
+              loadAction: _FailingLoad,
+              onRetry: onRetry,
+              child: const Text('list'),
             ),
           ),
         ),
@@ -69,6 +75,42 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Try again'), findsNothing);
+  });
+
+  testWidgets('leaves the list around it alone on other dispatches', (
+    tester,
+  ) async {
+    final store = Store<AppState>(initialState: const AppState());
+    var builds = 0;
+    await tester.pumpWidget(
+      StoreProvider<AppState>(
+        store: store,
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) {
+                builds++;
+                return const ListLoadFailure(
+                  loadAction: _FailingLoad,
+                  child: Text('list'),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    final before = builds;
+
+    await store.dispatchAndWait(_UnrelatedChange());
+    await tester.pump();
+    await store.dispatchAndWait(_FailingLoad('The database is down'));
+    await tester.pump();
+
+    expect(builds, before);
+    expect(find.text('The database is down'), findsOneWidget);
   });
 
   testWidgets('is not shown when the load went through', (tester) async {
