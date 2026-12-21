@@ -88,6 +88,52 @@ void main() {
     });
   });
 
+  group('refilled', () {
+    test('takes the new items and the counts of the last page asked for '
+        'again', () {
+      // Two pages of 2 were loaded, then 'b' was removed: 'e' moved up from
+      // the third page onto the second one
+      final removed = page(
+        const ['a', 'c', 'd'],
+        totalItems: 6,
+        totalPages: 4,
+        currentPage: 2,
+        pageSize: 2,
+      );
+      final reloadedPage = page(
+        const ['d', 'e'],
+        totalItems: 6,
+        totalPages: 3,
+        currentPage: 2,
+        pageSize: 2,
+      );
+
+      final refilled = removed.refilled(reloadedPage, idOf: idOf);
+
+      expect(refilled.items, ['a', 'c', 'd', 'e']);
+      expect(refilled.totalItems, 6);
+      expect(refilled.totalPages, 3);
+      expect(refilled.currentPage, 2);
+      expect(refilled.pageSize, 2);
+    });
+
+    test('keeps the loaded counts where the page left them out', () {
+      final removed = page(
+        const ['a', 'c'],
+        totalItems: 6,
+        totalPages: 4,
+        currentPage: 1,
+        pageSize: 2,
+      );
+
+      final refilled = removed.refilled(page(const ['c', 'd']), idOf: idOf);
+
+      expect(refilled.items, ['a', 'c', 'd']);
+      expect(refilled.totalItems, 6);
+      expect(refilled.totalPages, 4);
+    });
+  });
+
   final loaded = page(
     const ['a', 'b', 'c'],
     totalItems: 7,

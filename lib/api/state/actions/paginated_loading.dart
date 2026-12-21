@@ -119,6 +119,26 @@ class RefreshListAction<T extends DataModel>
   Future<AppState?> reduce() => list.replaceWithFirstPage(() => state);
 }
 
+/// Asks [fetch] once more for the page [list] ends on, after one of its
+/// items was removed in the backend, to hand it to
+/// [PaginatedLoading.refilled].
+///
+/// Null when no page follows, so no item moved up, or when asking failed,
+/// for whatever reason, an unreadable answer included: the removal itself
+/// worked and isn't reported as failed, loading more then only skips one
+/// item
+Future<PaginatedResult<T>?> reloadLastPage<T>(
+  PaginatedResult<T> list,
+  Future<PaginatedResult<T>> Function(int page, int size) fetch,
+) async {
+  if (!list.hasNextPage) return null;
+  try {
+    return await fetch(list.currentPage, list.requestSize);
+  } catch (_) {
+    return null;
+  }
+}
+
 /// What the list actions share when loading a [PaginatedResult] page by page.
 extension PaginatedLoading<T> on PaginatedResult<T> {
   /// The size to request further pages in: the size of the loaded pages, or
@@ -141,6 +161,26 @@ extension PaginatedLoading<T> on PaginatedResult<T> {
     totalPages: next.totalPages != 0 ? next.totalPages : totalPages,
     currentPage: next.currentPage != 0 ? next.currentPage : currentPage + 1,
     pageSize: next.pageSize != 0 ? next.pageSize : requestSize,
+  );
+
+  /// Takes the items of [reloadedPage], the page [currentPage] asked for once
+  /// more after an item was removed, that aren't loaded yet, and its counts
+  /// where it has them
+  ///
+  /// Removing an item moves every item behind it one place up in the
+  /// backend, so the first item of the next page moves onto the last loaded
+  /// one. Without asking for that page again, loading more would skip it
+  PaginatedResult<T> refilled(
+    PaginatedResult<T> reloadedPage, {
+    required Object? Function(T item) idOf,
+  }) => copyWith(
+    items: [...items, ..._notLoaded(reloadedPage.items, idOf)],
+    totalItems: reloadedPage.totalItems != 0
+        ? reloadedPage.totalItems
+        : totalItems,
+    totalPages: reloadedPage.totalPages != 0
+        ? reloadedPage.totalPages
+        : totalPages,
   );
 
   /// The items of [page] whose id, read by [idOf], isn't loaded

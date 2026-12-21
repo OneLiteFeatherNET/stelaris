@@ -187,13 +187,27 @@ class RemoveModelAction<T extends ProjectContent<T>>
 
   @override
   Future<AppState?> reduce() async {
+    final String? projectId = state.selectedProject?.id;
     await kind.api().remove(kind.inOpenProject(model, state));
+    final PaginatedResult<T>? reloadedPage = await reloadLastPage(
+      kind.of(state),
+      (page, size) =>
+          kind.api().getPage(page: page, size: size, projectId: projectId),
+    );
+
     // The selection stays: when deleting from the detail page, that page is
     // still mounted during its exit transition and reads it. The page's
     // onDispose clears it.
+    final PaginatedResult<T> removed = kind
+        .of(state)
+        .removingWhere((element) => element.id == model.id);
+    // A page of the project that was left doesn't continue the list
+    final bool sameProject = state.selectedProject?.id == projectId;
     return kind.withList(
       state,
-      kind.of(state).removingWhere((element) => element.id == model.id),
+      reloadedPage == null || !sameProject
+          ? removed
+          : removed.refilled(reloadedPage, idOf: (element) => element.id),
     );
   }
 }
