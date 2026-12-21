@@ -123,13 +123,21 @@ class SoundFileSourceDeleteAction extends ReduxAction<AppState> {
       model.id!,
       soundFile,
     );
+    final reloadedPage = await reloadLastPage(
+      model.files,
+      (page, size) => soundClient.getFiles(model.id!, page, size),
+    );
 
     final SoundEventModel? current = _stillSelected(state, model);
     if (current == null) return null;
 
     return state.copyWith(
       selectedSoundEvent: current.copyWith(
-        files: current.files.removingWhere((file) => file.id == deletedFile.id),
+        files: current.files.removing(
+          deletedFile.id,
+          idOf: (file) => file.id,
+          reloadedPage: reloadedPage,
+        ),
       ),
     );
   }
@@ -166,15 +174,8 @@ class LoadMoreSoundFiles extends ReduxAction<AppState>
       return null;
     }
 
-    final PaginatedResult<SoundFileSource> entries = model.files;
-
     final updatedSoundEvent = current.copyWith(
-      files: entries.copyWith(
-        items: List.of(entries.items, growable: true)..addAll(files.items),
-        currentPage: files.currentPage,
-        totalPages: files.totalPages,
-        totalItems: files.totalItems,
-      ),
+      files: model.files.append(files, idOf: (file) => file.id),
     );
 
     return state.copyWith(selectedSoundEvent: updatedSoundEvent);

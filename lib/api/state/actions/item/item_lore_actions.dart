@@ -59,7 +59,9 @@ class ItemLoreLoadNextPageAction extends ReduxAction<AppState>
     // Built on the current item, so form edits made while the page loaded
     // are kept.
     return state.copyWith(
-      selectedItem: item.copyWith(lore: lore.append(nextResult)),
+      selectedItem: item.copyWith(
+        lore: lore.append(nextResult, idOf: (line) => line.id),
+      ),
     );
   }
 }
@@ -83,14 +85,7 @@ class ItemLoreAddAction extends ReduxAction<AppState> with NonReentrant {
     final ItemModel? current = _stillSelected(state, itemModel);
     if (current == null) return null;
 
-    final loreLines = current.lore;
-
-    final updatedLines = loreLines.copyWith(
-      items: [...loreLines.items, addedLore],
-      totalItems: loreLines.totalItems + 1,
-    );
-
-    final updatedModel = current.copyWith(lore: updatedLines);
+    final updatedModel = current.copyWith(lore: current.lore.adding(addedLore));
 
     return state.copyWith(selectedItem: updatedModel);
   }
@@ -108,18 +103,22 @@ class ItemLoreDeleteAction extends ReduxAction<AppState> with NonReentrant {
     final itemModel = state.selectedItem!;
 
     await ApiService().itemApi.deleteLore(itemModel.id!, itemLoreDto);
+    final reloadedPage = await reloadLastPage(
+      itemModel.lore,
+      (page, size) =>
+          ApiService().itemApi.getLore(itemModel.id!, page: page, size: size),
+    );
 
     final ItemModel? current = _stillSelected(state, itemModel);
     if (current == null) return null;
 
-    final loreLines = current.lore;
-
-    final updatedLines = loreLines.copyWith(
-      items: loreLines.items.where((l) => l.id != itemLoreDto.id).toList(),
-      totalItems: loreLines.totalItems - 1,
+    final updatedModel = current.copyWith(
+      lore: current.lore.removing(
+        itemLoreDto.id,
+        idOf: (l) => l.id,
+        reloadedPage: reloadedPage,
+      ),
     );
-
-    final updatedModel = current.copyWith(lore: updatedLines);
 
     return state.copyWith(selectedItem: updatedModel);
   }

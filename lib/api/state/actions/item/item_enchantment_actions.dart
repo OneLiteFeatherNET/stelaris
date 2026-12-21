@@ -65,7 +65,12 @@ class ItemEnchantmentLoadMoreAction extends ReduxAction<AppState>
     // Built on the current item, so form edits made while the page loaded
     // are kept.
     return state.copyWith(
-      selectedItem: item.copyWith(enchantments: enchantments.append(next)),
+      selectedItem: item.copyWith(
+        enchantments: enchantments.append(
+          next,
+          idOf: (enchantment) => enchantment.id,
+        ),
+      ),
     );
   }
 }
@@ -127,10 +132,26 @@ class ItemEnchantmentDeleteAction extends ReduxAction<AppState> {
       selectedItem.id!,
       enchantmentDto,
     );
+    final reloadedPage = await reloadLastPage(
+      selectedItem.enchantments,
+      (page, size) => ApiService().itemApi.getEnchantments(
+        selectedItem.id!,
+        page: page,
+        size: size,
+      ),
+    );
 
-    final updated = selectedItem.copyWith(
-      enchantments: selectedItem.enchantments.removingWhere(
-        (x) => x.id == removed.id,
+    // Built on the item as it is now, so form edits made while the
+    // enchantment was deleted are kept. Another item selected meanwhile is
+    // left alone
+    final current = state.selectedItem;
+    if (current == null || current.id != selectedItem.id) return null;
+
+    final updated = current.copyWith(
+      enchantments: current.enchantments.removing(
+        removed.id,
+        idOf: (x) => x.id,
+        reloadedPage: reloadedPage,
       ),
     );
 

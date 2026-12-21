@@ -231,4 +231,118 @@ void main() {
       expect(store.state.selectedFont!.chars.items, isEmpty);
     });
   });
+  group('FontStringAddAction', () {
+    test('appends the created char and counts it', () async {
+      const font = FontModel(
+        id: 'font-1',
+        uiName: 'Default',
+        chars: PaginatedResult<FontStringDTO>(
+          items: [FontStringDTO(id: 'c1', line: 'a')],
+          totalItems: 1,
+          totalPages: 1,
+          currentPage: 1,
+          pageSize: 10,
+        ),
+      );
+      final store = Store<AppState>(
+        initialState: const AppState(selectedFont: font),
+      );
+      ApiService().fontApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter.json({'id': 'c2', 'line': 'b'});
+
+      await store.dispatchAndWait(
+        FontStringAddAction(const FontStringDTO(line: 'b')),
+      );
+
+      final chars = store.state.selectedFont!.chars;
+      expect(chars.items.map((c) => c.id), ['c1', 'c2']);
+      expect(chars.totalItems, 2);
+    });
+  });
+
+  group('FontStringDelete', () {
+    const c1 = FontStringDTO(id: 'c1', line: 'a');
+    const c2 = FontStringDTO(id: 'c2', line: 'b');
+    const font = FontModel(
+      id: 'font-1',
+      uiName: 'Default',
+      chars: PaginatedResult<FontStringDTO>(
+        items: [c1, c2],
+        totalItems: 6,
+        totalPages: 3,
+        currentPage: 1,
+        pageSize: 2,
+      ),
+    );
+
+    /// Answers the delete with [c1] and a page request with [reloadedPage],
+    /// after running [meanwhile]
+    void respond({Object? reloadedPage, void Function()? meanwhile}) {
+      ApiService().fontApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter((options) {
+            meanwhile?.call();
+            return FakeHttpClientAdapter.response(
+              options.method == 'DELETE'
+                  ? c1.toJson()
+                  : reloadedPage ?? const {},
+            );
+          });
+    }
+
+    List<String?> charIds(Store<AppState> store) =>
+        store.state.selectedFont!.chars.items.map((c) => c.id).toList();
+
+    test('brings in the char that moved up onto the loaded page, which '
+        'loading more would skip', () async {
+      final store = Store<AppState>(
+        initialState: const AppState(selectedFont: font),
+      );
+      respond(
+        reloadedPage: {
+          'items': [
+            c2.toJson(),
+            {'id': 'c3', 'line': 'c'},
+          ],
+          'totalItems': 5,
+          'totalPages': 3,
+          'currentPage': 1,
+          'pageSize': 2,
+        },
+      );
+
+      await store.dispatchAndWait(FontStringDelete('font-1', c1));
+
+      expect(charIds(store), ['c2', 'c3']);
+      expect(store.state.selectedFont!.chars.totalItems, 5);
+    });
+
+    test('keeps form edits made while the char is deleted '
+        '(regression)', () async {
+      final store = Store<AppState>(
+        initialState: const AppState(selectedFont: font),
+      );
+      respond(
+        meanwhile: () => store.dispatchSync(
+          _SelectFont(store.state.selectedFont!.copyWith(uiName: 'Renamed')),
+        ),
+      );
+
+      await store.dispatchAndWait(FontStringDelete('font-1', c1));
+
+      expect(store.state.selectedFont!.uiName, 'Renamed');
+      expect(charIds(store), ['c2']);
+    });
+
+    test('leaves another selected font alone (regression)', () async {
+      const other = FontModel(id: 'font-2', uiName: 'Other');
+      final store = Store<AppState>(
+        initialState: const AppState(selectedFont: font),
+      );
+      respond(meanwhile: () => store.dispatchSync(_SelectFont(other)));
+
+      await store.dispatchAndWait(FontStringDelete('font-1', c1));
+
+      expect(store.state.selectedFont, other);
+    });
+  });
 }

@@ -344,6 +344,86 @@ void listActionTests<T extends ProjectContent<T>>({
       expect(listOf(store.state).items, isEmpty);
     });
 
+    /// Answers the delete with the deleted model, and a page request with
+    /// [reloadedPage] or, without it, with a 503
+    List<String> respondToRemoval(String id, {Object? reloadedPage}) {
+      final List<String> requests = [];
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter((options) {
+            requests.add('${options.method} ${options.uri}');
+            if (options.uri.path.contains('/delete/')) {
+              return FakeHttpClientAdapter.response(json(id));
+            }
+            return reloadedPage == null
+                ? FakeHttpClientAdapter.response(const {}, statusCode: 503)
+                : FakeHttpClientAdapter.response(reloadedPage);
+          });
+      return requests;
+    }
+
+    test('brings in the entry that moved up onto the loaded page, which '
+        'loading more would skip', () async {
+      final store = storeWith(
+        [model('page1-0'), model('page1-1')],
+        totalItems: 6,
+        totalPages: 3,
+        pageSize: 2,
+      );
+      final requests = respondToRemoval(
+        'page1-0',
+        reloadedPage: {
+          'items': [json('page1-1'), json('page2-0')],
+          'totalItems': 5,
+          'totalPages': 3,
+          'currentPage': 1,
+          'pageSize': 2,
+        },
+      );
+
+      await store.dispatchAndWait(remove(model('page1-0')));
+
+      expect(requests.last, contains('page=0'));
+      expect(listOf(store.state).items.map((m) => m.id), [
+        'page1-1',
+        'page2-0',
+      ]);
+      expect(listOf(store.state).totalItems, 5);
+      expect(listOf(store.state).currentPage, 1);
+    });
+
+    test('asks for no page again when every page is loaded', () async {
+      final store = storeWith([model('a'), model('b')]);
+      final requests = respondToRemoval('a');
+
+      await store.dispatchAndWait(remove(model('a')));
+
+      expect(requests, hasLength(1));
+      expect(listOf(store.state).items.map((m) => m.id), ['b']);
+    });
+
+    // Either way the removal itself worked
+    for (final (reason, reloadedPage) in [
+      ('fails', null),
+      ('is unreadable', const ['not', 'a', 'page']),
+    ]) {
+      test('keeps the removal when asking for the page again '
+          '$reason', () async {
+        final store = storeWith(
+          [model('page1-0'), model('page1-1')],
+          totalItems: 6,
+          totalPages: 3,
+          pageSize: 2,
+        );
+        respondToRemoval('page1-0', reloadedPage: reloadedPage);
+
+        await store.dispatchAndWait(remove(model('page1-0')));
+
+        expect(listOf(store.state).items.map((m) => m.id), ['page1-1']);
+        expect(listOf(store.state).totalItems, 5);
+        expect(store.isFailed(remove(model('x')).runtimeType), isFalse);
+      });
+    }
+
     test('removes the entry by its id, even when the given model differs '
         'from it (regression)', () async {
       // The detail page passes its selection, which may hold unsaved edits

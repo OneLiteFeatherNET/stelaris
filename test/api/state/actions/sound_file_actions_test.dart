@@ -205,6 +205,42 @@ void main() {
       },
     );
 
+    test('brings in the file that moved up onto the loaded page, which '
+        'loading more would skip', () async {
+      final store = storeWith(
+        sound.copyWith(
+          files: PaginatedResult(
+            items: [file('f1'), file('f2')],
+            totalItems: 4,
+            totalPages: 2,
+            currentPage: 1,
+            pageSize: 2,
+          ),
+        ),
+      );
+      (ApiService().soundApi as SoundClientApi)
+          .apiClient
+          .dio
+          .httpClientAdapter = FakeHttpClientAdapter(
+        (options) => FakeHttpClientAdapter.response(
+          options.method == 'DELETE'
+              ? json('f1')
+              : {
+                  'items': [json('f2'), json('f3')],
+                  'totalItems': 3,
+                  'totalPages': 2,
+                  'currentPage': 1,
+                  'pageSize': 2,
+                },
+        ),
+      );
+
+      await store.dispatchAndWait(SoundFileSourceDeleteAction(file('f1')));
+
+      expect(fileIds(store), ['f2', 'f3']);
+      expect(store.state.selectedSoundEvent!.files.totalItems, 3);
+    });
+
     test('leaves another selected sound event alone (regression)', () async {
       final store = storeWith(sound);
       respondAfterSelectingOther(store, json('f1'));
@@ -240,6 +276,22 @@ void main() {
 
       expect(fileIds(store), ['f1', 'f2']);
       expect(store.state.selectedSoundEvent!.files.currentPage, 2);
+    });
+
+    test('leaves out the files that are already loaded', () async {
+      // A linked file was added at the end and comes again with its page
+      final store = storeWith(sound);
+      (ApiService().soundApi as SoundClientApi)
+          .apiClient
+          .dio
+          .httpClientAdapter = FakeHttpClientAdapter.json({
+        ...nextPage,
+        'items': [json('f1'), json('f2')],
+      });
+
+      await store.dispatchAndWait(loadMore());
+
+      expect(fileIds(store), ['f1', 'f2']);
     });
 
     test('loads the next files only once when asked twice in a row',

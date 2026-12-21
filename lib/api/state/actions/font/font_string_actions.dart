@@ -60,7 +60,9 @@ class FontCharLoadMoreAction extends ReduxAction<AppState>
     // Built on the current font, so form edits made while the page loaded
     // are kept.
     return state.copyWith(
-      selectedFont: font.copyWith(chars: current.append(next)),
+      selectedFont: font.copyWith(
+        chars: current.append(next, idOf: (char) => char.id),
+      ),
     );
   }
 }
@@ -78,12 +80,7 @@ class FontStringAddAction extends ReduxAction<AppState> {
     final api = ApiService().fontApi;
     final added = await api.addFontEntry(selected.id!, dto);
 
-    final updatedChars = selected.chars.copyWith(
-      totalItems: selected.chars.totalItems + 1,
-      items: [...selected.chars.items, added],
-    );
-
-    final updated = selected.copyWith(chars: updatedChars);
+    final updated = selected.copyWith(chars: selected.chars.adding(added));
 
     return state.copyWith(selectedFont: updated);
   }
@@ -128,17 +125,22 @@ class FontStringDelete extends ReduxAction<AppState> {
     final selected = state.selectedFont!;
 
     final removed = await ApiService().fontApi.deleteFontEntry(id, dto);
+    final reloadedPage = await reloadLastPage(
+      selected.chars,
+      (page, size) =>
+          ApiService().fontApi.getChars(selected.id!, page: page, size: size),
+    );
 
-    final chars = selected.chars;
+    // Built on the font as it is now, so form edits made while the char was
+    // deleted are kept. Another font selected meanwhile is left alone
+    final current = state.selectedFont;
+    if (current == null || current.id != selected.id) return null;
 
-    // CLONE the list before mutation
-    final updatedItems = List<FontStringDTO>.from(chars.items)
-      ..removeWhere((element) => element.id == removed.id);
-
-    final updated = selected.copyWith(
-      chars: chars.copyWith(
-        totalItems: chars.totalItems - 1,
-        items: updatedItems,
+    final updated = current.copyWith(
+      chars: current.chars.removing(
+        removed.id,
+        idOf: (char) => char.id,
+        reloadedPage: reloadedPage,
       ),
     );
 
