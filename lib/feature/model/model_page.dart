@@ -226,25 +226,23 @@ class _ModelPageState<E extends DataModel> extends State<ModelPage<E>> {
       );
     }
 
-    final loadAction = widget.loadAction;
-    if (widget.models.isEmpty &&
-        loadAction != null &&
-        ListLoadFailure.failed(context, loadAction)) {
-      return ListLoadFailure(
-        key: const Key('model_page_load_failed'),
-        loadAction: loadAction,
-        onRetry: widget.onRetry,
-      );
-    }
-
     if (models.isEmpty) {
       // Reuse the same empty-state copy the other (unmigrated) pages
       // already use for their "nothing to show" case, instead of
       // inventing new strings just for the grid.
-      return EmptyDataWidget.standard(
+      final empty = EmptyDataWidget.standard(
         header: context.l10n.empty_data_header,
         subHeader: context.l10n.empty_data_subHeader,
       );
+      // Nothing is loaded here: a search that hides every model returned above
+      final loadAction = widget.loadAction;
+      return loadAction == null
+          ? empty
+          : ListLoadFailure(
+              loadAction: loadAction,
+              onRetry: widget.onRetry,
+              child: empty,
+            );
     }
 
     return ModelGrid<E>(

@@ -59,15 +59,12 @@ class FontCharPage extends StatelessWidget {
   }
 
   Widget _buildBodyContent(BuildContext context, SelectedFontCharView vm) {
-    if (!vm.hasChars &&
-        ListLoadFailure.failed(context, FontCharFetchAction)) {
+    if (!vm.hasChars) {
       return ListLoadFailure(
         loadAction: FontCharFetchAction,
         onRetry: () => context.dispatch(FontCharFetchAction()),
+        child: const EmptyDataWidget(),
       );
-    }
-    if (!vm.hasChars) {
-      return const EmptyDataWidget();
     } else if (vm.isLoadingMore) {
       return const SizedBox(
         width: 20,

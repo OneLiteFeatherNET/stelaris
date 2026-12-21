@@ -201,18 +201,12 @@ class _SoundFileEntriesState extends State<SoundFileEntryPage>
                     child: vm.hasNoFiles
                         ? Align(
                             alignment: Alignment.topCenter,
-                            child:
-                                ListLoadFailure.failed(
-                                  context,
-                                  InitSoundFileAction,
-                                )
-                                ? ListLoadFailure(
-                                    loadAction: InitSoundFileAction,
-                                    onRetry: () => context.dispatch(
-                                      InitSoundFileAction(),
-                                    ),
-                                  )
-                                : const EmptyDataWidget(),
+                            child: ListLoadFailure(
+                              loadAction: InitSoundFileAction,
+                              onRetry: () =>
+                                  context.dispatch(InitSoundFileAction()),
+                              child: const EmptyDataWidget(),
+                            ),
                           )
                         : _buildGrid(vm),
                   ),

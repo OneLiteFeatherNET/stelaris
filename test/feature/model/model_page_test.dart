@@ -708,7 +708,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('Kept'), findsOneWidget);
-      expect(find.byKey(const Key('model_page_load_failed')), findsNothing);
+      expect(find.byKey(const Key('list_load_failure')), findsNothing);
     });
   });
 }
