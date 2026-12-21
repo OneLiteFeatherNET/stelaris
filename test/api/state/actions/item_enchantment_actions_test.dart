@@ -311,6 +311,31 @@ void main() {
     List<String?> ids(Store<AppState> store) =>
         store.state.selectedItem!.enchantments.items.map((e) => e.id).toList();
 
+    test('brings in the enchantment that moved up onto the loaded page, '
+        'which loading more would skip', () async {
+      final store = Store<AppState>(
+        initialState: const AppState(selectedItem: item),
+      );
+      respond(
+        store,
+        reloadedPage: {
+          'items': [
+            e2.toJson(),
+            {'id': 'e3', 'name': 'mending', 'level': 1},
+          ],
+          'totalItems': 5,
+          'totalPages': 3,
+          'currentPage': 1,
+          'pageSize': 2,
+        },
+      );
+
+      await store.dispatchAndWait(ItemEnchantmentDeleteAction(e1));
+
+      expect(ids(store), ['e2', 'e3']);
+      expect(store.state.selectedItem!.enchantments.totalItems, 5);
+    });
+
     test('keeps form edits made while the enchantment is deleted '
         '(regression)', () async {
       final store = Store<AppState>(

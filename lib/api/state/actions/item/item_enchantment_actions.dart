@@ -132,6 +132,14 @@ class ItemEnchantmentDeleteAction extends ReduxAction<AppState> {
       selectedItem.id!,
       enchantmentDto,
     );
+    final reloadedPage = await reloadLastPage(
+      selectedItem.enchantments,
+      (page, size) => ApiService().itemApi.getEnchantments(
+        selectedItem.id!,
+        page: page,
+        size: size,
+      ),
+    );
 
     // Built on the item as it is now, so form edits made while the
     // enchantment was deleted are kept. Another item selected meanwhile is
@@ -139,10 +147,13 @@ class ItemEnchantmentDeleteAction extends ReduxAction<AppState> {
     final current = state.selectedItem;
     if (current == null || current.id != selectedItem.id) return null;
 
+    final remaining = current.enchantments.removingWhere(
+      (x) => x.id == removed.id,
+    );
     final updated = current.copyWith(
-      enchantments: current.enchantments.removingWhere(
-        (x) => x.id == removed.id,
-      ),
+      enchantments: reloadedPage == null
+          ? remaining
+          : remaining.refilled(reloadedPage, idOf: (x) => x.id),
     );
 
     return state.copyWith(selectedItem: updated);
