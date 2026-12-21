@@ -14,7 +14,7 @@ class ItemLoreFetchAction extends ReduxAction<AppState> {
     final PaginatedResult<ItemLoreDto> result = await ApiService().itemApi
         .getLore(
           selectedItem.id!,
-          page: selectedItem.lore.currentPage,
+          page: 1,
           size: selectedItem.lore.requestSize,
         );
 
@@ -29,9 +29,10 @@ class ItemLoreFetchAction extends ReduxAction<AppState> {
 /// Appends the next page of lore lines to the selected item, if there is one.
 ///
 /// While it loads, `isWaiting(ItemLoreLoadNextPageAction)` is true, and
-/// another one dispatched meanwhile is dropped.
+/// another one dispatched meanwhile is dropped. A failed load doesn't throw,
+/// see [ReportsListLoadFailure]
 class ItemLoreLoadNextPageAction extends ReduxAction<AppState>
-    with NonReentrant {
+    with NonReentrant, ReportsListLoadFailure {
   @override
   Future<AppState?> reduce() async {
     final selectedItem = state.selectedItem;
@@ -43,7 +44,7 @@ class ItemLoreLoadNextPageAction extends ReduxAction<AppState>
     final nextResult = await ApiService().itemApi.getLore(
       selectedItem.id!,
       page: lore.currentPage + 1,
-      size: lore.pageSize,
+      size: lore.requestSize,
     );
 
     // Another item was selected, or the lore of this one changed, while
@@ -55,16 +56,11 @@ class ItemLoreLoadNextPageAction extends ReduxAction<AppState>
       return null;
     }
 
-    final updatedLore = lore.copyWith(
-      items: [...lore.items, ...nextResult.items],
-      totalItems: nextResult.totalItems,
-      totalPages: nextResult.totalPages,
-      currentPage: nextResult.currentPage,
-    );
-
     // Built on the current item, so form edits made while the page loaded
     // are kept.
-    return state.copyWith(selectedItem: item.copyWith(lore: updatedLore));
+    return state.copyWith(
+      selectedItem: item.copyWith(lore: lore.append(nextResult)),
+    );
   }
 }
 

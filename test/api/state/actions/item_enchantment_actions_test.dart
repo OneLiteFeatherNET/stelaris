@@ -18,6 +18,79 @@ class _SelectItem extends ReduxAction<AppState> {
 }
 
 void main() {
+  group('ItemEnchantmentFetchAction', () {
+    test('starts over at the first page when more pages were loaded '
+        '(regression)', () async {
+      const item = ItemModel(
+        id: 'item-1',
+        uiName: 'item',
+        enchantments: PaginatedResult(
+          items: [
+            ItemEnchantmentDto(id: 'e1', name: 'sharpness', level: 1),
+            ItemEnchantmentDto(id: 'e2', name: 'unbreaking', level: 2),
+            ItemEnchantmentDto(id: 'e3', name: 'mending', level: 1),
+          ],
+          totalItems: 3,
+          totalPages: 2,
+          currentPage: 2,
+          pageSize: 2,
+        ),
+      );
+      final store = Store<AppState>(
+        initialState: const AppState(selectedItem: item),
+      );
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter(
+            (options) => FakeHttpClientAdapter.response(
+              options.uri.queryParameters['page'] == '0'
+                  ? {
+                      'items': [
+                        {'id': 'e1', 'name': 'sharpness', 'level': 1},
+                        {'id': 'e2', 'name': 'unbreaking', 'level': 2},
+                      ],
+                      'totalItems': 3,
+                      'totalPages': 2,
+                      'currentPage': 1,
+                      'pageSize': 2,
+                    }
+                  : {
+                      'items': [
+                        {'id': 'e3', 'name': 'mending', 'level': 1},
+                      ],
+                      'totalItems': 3,
+                      'totalPages': 2,
+                      'currentPage': 2,
+                      'pageSize': 2,
+                    },
+            ),
+          );
+
+      await store.dispatchAndWait(ItemEnchantmentFetchAction());
+
+      final enchantments = store.state.selectedItem!.enchantments;
+      expect(enchantments.items.map((e) => e.id), ['e1', 'e2']);
+      expect(enchantments.currentPage, 1);
+    });
+
+    test('asks for the first page in the size of the other lists', () async {
+      final store = Store<AppState>(
+        initialState: const AppState(
+          selectedItem: ItemModel(id: 'item-1', uiName: 'item'),
+        ),
+      );
+      String? size;
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter((options) {
+            size = options.uri.queryParameters['size'];
+            return FakeHttpClientAdapter.response(const {'items': []});
+          });
+
+      await store.dispatchAndWait(ItemEnchantmentFetchAction());
+
+      expect(size, '10');
+    });
+  });
+
   group('ItemEnchantmentLoadMoreAction', () {
     const item = ItemModel(
       id: 'item-1',
@@ -55,6 +128,45 @@ void main() {
         'e2',
       ]);
       expect(store.state.selectedItem!.enchantments.currentPage, 2);
+    });
+
+    test('counts failed next enchantments as failed and keeps the loaded '
+        'ones', () async {
+      final store = storeWith(item);
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter.json({
+            'title': 'Service Unavailable',
+            'status': 503,
+            'detail': 'The database is down',
+          }, statusCode: 503);
+
+      await store.dispatchAndWait(ItemEnchantmentLoadMoreAction());
+
+      expect(store.isFailed(ItemEnchantmentLoadMoreAction), isTrue);
+      expect(
+        store.exceptionFor(ItemEnchantmentLoadMoreAction)?.message,
+        'The database is down',
+      );
+      expect(store.state.selectedItem!.enchantments.items.map((e) => e.id), [
+        'e1',
+      ]);
+    });
+
+    test('asks for a page of 10 when the page size is unknown '
+        '(regression)', () async {
+      final store = storeWith(
+        item.copyWith(enchantments: item.enchantments.copyWith(pageSize: 0)),
+      );
+      String? size;
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter((options) {
+            size = options.uri.queryParameters['size'];
+            return FakeHttpClientAdapter.response(nextPage);
+          });
+
+      await store.dispatchAndWait(ItemEnchantmentLoadMoreAction());
+
+      expect(size, '10');
     });
 
     test('counts as waiting while the next enchantments load', () async {

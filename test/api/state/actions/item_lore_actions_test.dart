@@ -18,6 +18,61 @@ class _SelectItem extends ReduxAction<AppState> {
 }
 
 void main() {
+  group('ItemLoreFetchAction', () {
+    test('starts over at the first page when more pages were loaded '
+        '(regression)', () async {
+      const item = ItemModel(
+        id: 'item-1',
+        uiName: 'item',
+        lore: PaginatedResult(
+          items: [
+            ItemLoreDto(id: 'l1', text: 'a'),
+            ItemLoreDto(id: 'l2', text: 'b'),
+            ItemLoreDto(id: 'l3', text: 'c'),
+          ],
+          totalItems: 3,
+          totalPages: 2,
+          currentPage: 2,
+          pageSize: 2,
+        ),
+      );
+      final store = Store<AppState>(
+        initialState: const AppState(selectedItem: item),
+      );
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter(
+            (options) => FakeHttpClientAdapter.response(
+              options.uri.queryParameters['page'] == '0'
+                  ? {
+                      'items': [
+                        {'id': 'l1', 'text': 'a'},
+                        {'id': 'l2', 'text': 'b'},
+                      ],
+                      'totalItems': 3,
+                      'totalPages': 2,
+                      'currentPage': 1,
+                      'pageSize': 2,
+                    }
+                  : {
+                      'items': [
+                        {'id': 'l3', 'text': 'c'},
+                      ],
+                      'totalItems': 3,
+                      'totalPages': 2,
+                      'currentPage': 2,
+                      'pageSize': 2,
+                    },
+            ),
+          );
+
+      await store.dispatchAndWait(ItemLoreFetchAction());
+
+      final lore = store.state.selectedItem!.lore;
+      expect(lore.items.map((l) => l.id), ['l1', 'l2']);
+      expect(lore.currentPage, 1);
+    });
+  });
+
   group('ItemLoreLoadNextPageAction', () {
     const item = ItemModel(
       id: 'item-1',
@@ -55,6 +110,43 @@ void main() {
         'l2',
       ]);
       expect(store.state.selectedItem!.lore.currentPage, 2);
+    });
+
+    test('counts failed next lore lines as failed and keeps the loaded '
+        'ones', () async {
+      final store = storeWith(item);
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter.json({
+            'title': 'Service Unavailable',
+            'status': 503,
+            'detail': 'The database is down',
+          }, statusCode: 503);
+
+      await store.dispatchAndWait(ItemLoreLoadNextPageAction());
+
+      expect(store.isFailed(ItemLoreLoadNextPageAction), isTrue);
+      expect(
+        store.exceptionFor(ItemLoreLoadNextPageAction)?.message,
+        'The database is down',
+      );
+      expect(store.state.selectedItem!.lore.items.map((l) => l.id), ['l1']);
+    });
+
+    test('asks for a page of 10 when the page size is unknown '
+        '(regression)', () async {
+      final store = storeWith(
+        item.copyWith(lore: item.lore.copyWith(pageSize: 0)),
+      );
+      String? size;
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter((options) {
+            size = options.uri.queryParameters['size'];
+            return FakeHttpClientAdapter.response(nextPage);
+          });
+
+      await store.dispatchAndWait(ItemLoreLoadNextPageAction());
+
+      expect(size, '10');
     });
 
     test('counts as waiting while the next lore lines load', () async {
