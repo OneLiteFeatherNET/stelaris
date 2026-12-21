@@ -133,8 +133,14 @@ class ItemEnchantmentDeleteAction extends ReduxAction<AppState> {
       enchantmentDto,
     );
 
-    final updated = selectedItem.copyWith(
-      enchantments: selectedItem.enchantments.removingWhere(
+    // Built on the item as it is now, so form edits made while the
+    // enchantment was deleted are kept. Another item selected meanwhile is
+    // left alone
+    final current = state.selectedItem;
+    if (current == null || current.id != selectedItem.id) return null;
+
+    final updated = current.copyWith(
+      enchantments: current.enchantments.removingWhere(
         (x) => x.id == removed.id,
       ),
     );
