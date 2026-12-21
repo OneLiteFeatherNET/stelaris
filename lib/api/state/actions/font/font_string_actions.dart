@@ -136,13 +136,12 @@ class FontStringDelete extends ReduxAction<AppState> {
     final current = state.selectedFont;
     if (current == null || current.id != selected.id) return null;
 
-    final remaining = current.chars.removingWhere(
-      (char) => char.id == removed.id,
-    );
     final updated = current.copyWith(
-      chars: reloadedPage == null
-          ? remaining
-          : remaining.refilled(reloadedPage, idOf: (char) => char.id),
+      chars: current.chars.removing(
+        removed.id,
+        idOf: (char) => char.id,
+        reloadedPage: reloadedPage,
+      ),
     );
 
     return state.copyWith(selectedFont: updated);

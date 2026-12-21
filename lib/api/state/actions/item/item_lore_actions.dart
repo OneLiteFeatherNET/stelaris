@@ -112,11 +112,12 @@ class ItemLoreDeleteAction extends ReduxAction<AppState> with NonReentrant {
     final ItemModel? current = _stillSelected(state, itemModel);
     if (current == null) return null;
 
-    final remaining = current.lore.removingWhere((l) => l.id == itemLoreDto.id);
     final updatedModel = current.copyWith(
-      lore: reloadedPage == null
-          ? remaining
-          : remaining.refilled(reloadedPage, idOf: (l) => l.id),
+      lore: current.lore.removing(
+        itemLoreDto.id,
+        idOf: (l) => l.id,
+        reloadedPage: reloadedPage,
+      ),
     );
 
     return state.copyWith(selectedItem: updatedModel);

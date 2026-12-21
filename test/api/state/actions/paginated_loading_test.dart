@@ -88,52 +88,6 @@ void main() {
     });
   });
 
-  group('refilled', () {
-    test('takes the new items and the counts of the last page asked for '
-        'again', () {
-      // Two pages of 2 were loaded, then 'b' was removed: 'e' moved up from
-      // the third page onto the second one
-      final removed = page(
-        const ['a', 'c', 'd'],
-        totalItems: 6,
-        totalPages: 4,
-        currentPage: 2,
-        pageSize: 2,
-      );
-      final reloadedPage = page(
-        const ['d', 'e'],
-        totalItems: 6,
-        totalPages: 3,
-        currentPage: 2,
-        pageSize: 2,
-      );
-
-      final refilled = removed.refilled(reloadedPage, idOf: idOf);
-
-      expect(refilled.items, ['a', 'c', 'd', 'e']);
-      expect(refilled.totalItems, 6);
-      expect(refilled.totalPages, 3);
-      expect(refilled.currentPage, 2);
-      expect(refilled.pageSize, 2);
-    });
-
-    test('keeps the loaded counts where the page left them out', () {
-      final removed = page(
-        const ['a', 'c'],
-        totalItems: 6,
-        totalPages: 4,
-        currentPage: 1,
-        pageSize: 2,
-      );
-
-      final refilled = removed.refilled(page(const ['c', 'd']), idOf: idOf);
-
-      expect(refilled.items, ['a', 'c', 'd']);
-      expect(refilled.totalItems, 6);
-      expect(refilled.totalPages, 4);
-    });
-  });
-
   final loaded = page(
     const ['a', 'b', 'c'],
     totalItems: 7,
@@ -175,9 +129,9 @@ void main() {
     });
   });
 
-  group('removingWhere', () {
-    test('removes the matching item and counts one less', () {
-      final result = loaded.removingWhere((e) => e == 'b');
+  group('removing', () {
+    test('removes the item with the id and counts one less', () {
+      final result = loaded.removing('b', idOf: idOf);
 
       expect(result.items, ['a', 'c']);
       expect(result.totalItems, 6);
@@ -185,10 +139,63 @@ void main() {
     });
 
     test('counts one less even when the item was not loaded', () {
-      final result = loaded.removingWhere((e) => e == 'x');
+      final result = loaded.removing('x', idOf: idOf);
 
       expect(result.items, ['a', 'b', 'c']);
       expect(result.totalItems, 6);
+    });
+
+    test('takes the new items and the counts of the last page asked for '
+        'again', () {
+      // Two pages of 2 were loaded, then 'b' was removed: 'e' moved up from
+      // the third page onto the second one
+      final loaded = page(
+        const ['a', 'b', 'c', 'd'],
+        totalItems: 7,
+        totalPages: 4,
+        currentPage: 2,
+        pageSize: 2,
+      );
+      final reloadedPage = page(
+        const ['d', 'e'],
+        totalItems: 6,
+        totalPages: 3,
+        currentPage: 2,
+        pageSize: 2,
+      );
+
+      final result = loaded.removing(
+        'b',
+        idOf: idOf,
+        reloadedPage: reloadedPage,
+      );
+
+      expect(result.items, ['a', 'c', 'd', 'e']);
+      expect(result.totalItems, 6);
+      expect(result.totalPages, 3);
+      expect(result.currentPage, 2);
+      expect(result.pageSize, 2);
+    });
+
+    test('keeps its own counts where the page asked for again left them '
+        'out', () {
+      final loaded = page(
+        const ['a', 'b', 'c'],
+        totalItems: 7,
+        totalPages: 4,
+        currentPage: 1,
+        pageSize: 2,
+      );
+
+      final result = loaded.removing(
+        'b',
+        idOf: idOf,
+        reloadedPage: page(const ['c', 'd']),
+      );
+
+      expect(result.items, ['a', 'c', 'd']);
+      expect(result.totalItems, 6);
+      expect(result.totalPages, 4);
     });
   });
 }

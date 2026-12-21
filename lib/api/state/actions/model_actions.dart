@@ -195,19 +195,20 @@ class RemoveModelAction<T extends ProjectContent<T>>
           kind.api().getPage(page: page, size: size, projectId: projectId),
     );
 
+    // A page of the project that was left doesn't continue the list
+    final bool sameProject = state.selectedProject?.id == projectId;
+    final PaginatedResult<T> list = kind.of(state);
+
     // The selection stays: when deleting from the detail page, that page is
     // still mounted during its exit transition and reads it. The page's
     // onDispose clears it.
-    final PaginatedResult<T> removed = kind
-        .of(state)
-        .removingWhere((element) => element.id == model.id);
-    // A page of the project that was left doesn't continue the list
-    final bool sameProject = state.selectedProject?.id == projectId;
     return kind.withList(
       state,
-      reloadedPage == null || !sameProject
-          ? removed
-          : removed.refilled(reloadedPage, idOf: (element) => element.id),
+      list.removing(
+        model.id,
+        idOf: (element) => element.id,
+        reloadedPage: sameProject ? reloadedPage : null,
+      ),
     );
   }
 }

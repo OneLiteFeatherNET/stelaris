@@ -147,13 +147,12 @@ class ItemEnchantmentDeleteAction extends ReduxAction<AppState> {
     final current = state.selectedItem;
     if (current == null || current.id != selectedItem.id) return null;
 
-    final remaining = current.enchantments.removingWhere(
-      (x) => x.id == removed.id,
-    );
     final updated = current.copyWith(
-      enchantments: reloadedPage == null
-          ? remaining
-          : remaining.refilled(reloadedPage, idOf: (x) => x.id),
+      enchantments: current.enchantments.removing(
+        removed.id,
+        idOf: (x) => x.id,
+        reloadedPage: reloadedPage,
+      ),
     );
 
     return state.copyWith(selectedItem: updated);

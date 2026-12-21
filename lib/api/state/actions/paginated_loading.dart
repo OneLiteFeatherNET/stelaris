@@ -121,7 +121,7 @@ class RefreshListAction<T extends DataModel>
 
 /// Asks [fetch] once more for the page [list] ends on, after one of its
 /// items was removed in the backend, to hand it to
-/// [PaginatedLoading.refilled].
+/// [PaginatedLoading.removing].
 ///
 /// Null when no page follows, so no item moved up, or when asking failed,
 /// for whatever reason, an unreadable answer included: the removal itself
@@ -163,26 +163,6 @@ extension PaginatedLoading<T> on PaginatedResult<T> {
     pageSize: next.pageSize != 0 ? next.pageSize : requestSize,
   );
 
-  /// Takes the items of [reloadedPage], the page [currentPage] asked for once
-  /// more after an item was removed, that aren't loaded yet, and its counts
-  /// where it has them
-  ///
-  /// Removing an item moves every item behind it one place up in the
-  /// backend, so the first item of the next page moves onto the last loaded
-  /// one. Without asking for that page again, loading more would skip it
-  PaginatedResult<T> refilled(
-    PaginatedResult<T> reloadedPage, {
-    required Object? Function(T item) idOf,
-  }) => copyWith(
-    items: [...items, ..._notLoaded(reloadedPage.items, idOf)],
-    totalItems: reloadedPage.totalItems != 0
-        ? reloadedPage.totalItems
-        : totalItems,
-    totalPages: reloadedPage.totalPages != 0
-        ? reloadedPage.totalPages
-        : totalPages,
-  );
-
   /// The items of [page] whose id, read by [idOf], isn't loaded
   Iterable<T> _notLoaded(List<T> page, Object? Function(T item) idOf) {
     final Set<Object?> loaded = {for (final T item in items) idOf(item)};
@@ -199,14 +179,39 @@ extension PaginatedLoading<T> on PaginatedResult<T> {
         items: [for (final T entry in items) test(entry) ? item : entry],
       );
 
-  /// Removes the item [test] matches, which was just deleted in the backend,
-  /// and counts one less, even when it wasn't loaded: the backend has one
-  /// less either way.
-  PaginatedResult<T> removingWhere(bool Function(T item) test) => copyWith(
-    items: [
-      for (final T entry in items)
-        if (!test(entry)) entry,
-    ],
-    totalItems: totalItems - 1,
-  );
+  /// Removes the item with [id], read by [idOf], which was just deleted in
+  /// the backend, and counts one less, even when it wasn't loaded: the
+  /// backend has one less either way
+  ///
+  /// Removing moves every item behind it one place up in the backend, so the
+  /// first item of the next page moves onto the last loaded one.
+  /// [reloadedPage] is that page asked for once more, see [reloadLastPage]:
+  /// its items that aren't loaded yet are taken, and its counts where it has
+  /// them. Without it, loading more would skip that item
+  PaginatedResult<T> removing(
+    Object? id, {
+    required Object? Function(T item) idOf,
+    PaginatedResult<T>? reloadedPage,
+  }) {
+    final PaginatedResult<T> removed = copyWith(
+      items: [
+        for (final T item in items)
+          if (idOf(item) != id) item,
+      ],
+      totalItems: totalItems - 1,
+    );
+    if (reloadedPage == null) return removed;
+    return removed.copyWith(
+      items: [
+        ...removed.items,
+        ...removed._notLoaded(reloadedPage.items, idOf),
+      ],
+      totalItems: reloadedPage.totalItems != 0
+          ? reloadedPage.totalItems
+          : removed.totalItems,
+      totalPages: reloadedPage.totalPages != 0
+          ? reloadedPage.totalPages
+          : totalPages,
+    );
+  }
 }
