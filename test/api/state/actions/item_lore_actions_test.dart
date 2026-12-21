@@ -132,6 +132,23 @@ void main() {
       expect(store.state.selectedItem!.lore.items.map((l) => l.id), ['l1']);
     });
 
+    test('asks for a page of 10 when the page size is unknown '
+        '(regression)', () async {
+      final store = storeWith(
+        item.copyWith(lore: item.lore.copyWith(pageSize: 0)),
+      );
+      String? size;
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter((options) {
+            size = options.uri.queryParameters['size'];
+            return FakeHttpClientAdapter.response(nextPage);
+          });
+
+      await store.dispatchAndWait(ItemLoreLoadNextPageAction());
+
+      expect(size, '10');
+    });
+
     test('counts as waiting while the next lore lines load', () async {
       final store = storeWith(item);
       bool? waitingDuringRequest;

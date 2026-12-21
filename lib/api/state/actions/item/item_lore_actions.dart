@@ -44,7 +44,7 @@ class ItemLoreLoadNextPageAction extends ReduxAction<AppState>
     final nextResult = await ApiService().itemApi.getLore(
       selectedItem.id!,
       page: lore.currentPage + 1,
-      size: lore.pageSize,
+      size: lore.requestSize,
     );
 
     // Another item was selected, or the lore of this one changed, while
