@@ -347,6 +347,44 @@ void main() {
         expect(store.state.selectedItem!.lore.totalItems, 2);
       });
 
+      test('brings in the line that moved up onto the loaded page, which '
+          'loading more would skip', () async {
+        final store = storeWith(
+          item.copyWith(
+            lore: const PaginatedResult(
+              items: lines,
+              totalItems: 6,
+              totalPages: 2,
+              currentPage: 1,
+              pageSize: 3,
+            ),
+          ),
+        );
+        ApiService().itemApi.apiClient.dio.httpClientAdapter =
+            FakeHttpClientAdapter(
+              (options) => FakeHttpClientAdapter.response(
+                options.method == 'DELETE'
+                    ? response
+                    : {
+                        'items': [
+                          lines[0].toJson(),
+                          lines[2].toJson(),
+                          {'id': 'l4', 'text': 'd', 'orderIndex': 2},
+                        ],
+                        'totalItems': 5,
+                        'totalPages': 2,
+                        'currentPage': 1,
+                        'pageSize': 3,
+                      },
+              ),
+            );
+
+        await store.dispatchAndWait(ItemLoreDeleteAction(lines[1]));
+
+        expect(loreIds(store), ['l1', 'l3', 'l4']);
+        expect(store.state.selectedItem!.lore.totalItems, 5);
+      });
+
       test('leaves another selected item alone (regression)', () async {
         final store = storeWith(item);
         respondAfterSelectingOther(store, response);
