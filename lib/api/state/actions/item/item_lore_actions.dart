@@ -85,14 +85,7 @@ class ItemLoreAddAction extends ReduxAction<AppState> with NonReentrant {
     final ItemModel? current = _stillSelected(state, itemModel);
     if (current == null) return null;
 
-    final loreLines = current.lore;
-
-    final updatedLines = loreLines.copyWith(
-      items: [...loreLines.items, addedLore],
-      totalItems: loreLines.totalItems + 1,
-    );
-
-    final updatedModel = current.copyWith(lore: updatedLines);
+    final updatedModel = current.copyWith(lore: current.lore.adding(addedLore));
 
     return state.copyWith(selectedItem: updatedModel);
   }
@@ -114,14 +107,9 @@ class ItemLoreDeleteAction extends ReduxAction<AppState> with NonReentrant {
     final ItemModel? current = _stillSelected(state, itemModel);
     if (current == null) return null;
 
-    final loreLines = current.lore;
-
-    final updatedLines = loreLines.copyWith(
-      items: loreLines.items.where((l) => l.id != itemLoreDto.id).toList(),
-      totalItems: loreLines.totalItems - 1,
+    final updatedModel = current.copyWith(
+      lore: current.lore.removingWhere((l) => l.id == itemLoreDto.id),
     );
-
-    final updatedModel = current.copyWith(lore: updatedLines);
 
     return state.copyWith(selectedItem: updatedModel);
   }
