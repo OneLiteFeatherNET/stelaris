@@ -194,6 +194,19 @@ void main() {
 
       expect(textures.map((asset) => asset.id), ['t-1', 't-2']);
     });
+
+    test('asks for the pages in the size of the asset client', () async {
+      final backend = _FakeBackend(
+        assets: [_asset(id: 't-1', key: 'vulpes:item/a', kind: 'TEXTURE')],
+      );
+
+      await _library(backend).assetsOf(_projectId, AssetKind.TEXTURE);
+
+      expect(
+        backend.requests.map((request) => request.uri.queryParameters['size']),
+        ['200'],
+      );
+    });
   });
 
   group('textureKeysOf', () {

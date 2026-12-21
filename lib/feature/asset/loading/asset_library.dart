@@ -113,19 +113,9 @@ class AssetLibrary {
     }
   }
 
-  /// Every asset of [kind] in [projectId], read page by page.
-  Future<List<AssetModel>> assetsOf(String projectId, AssetKind kind) async {
-    final assets = <AssetModel>[];
-    var page = 0;
-    while (true) {
-      final result = await _assets.getPage(projectId, kind: kind, page: page);
-      assets.addAll(result.items);
-      page++;
-      if (result.items.isEmpty || page >= result.totalPages) {
-        return assets;
-      }
-    }
-  }
+  /// Every asset of [kind] in [projectId]
+  Future<List<AssetModel>> assetsOf(String projectId, AssetKind kind) =>
+      _assets.getAll(projectId, kind: kind);
 
   /// The texture keys the model JSON [asset] refers to, read once per
   /// sha1.
