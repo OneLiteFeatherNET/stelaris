@@ -79,6 +79,34 @@ void main() {
     });
   });
 
+  group('getAll', () {
+    /// A page of the three pages of [kind], with one asset each
+    ResponseBody page(int index) => FakeHttpClientAdapter.response({
+      'items': [_assetJson(id: 'a-$index')],
+      'totalItems': 3,
+      'totalPages': 3,
+      'currentPage': index,
+      'pageSize': 200,
+    });
+
+    test('loads every page of the kind in pages of 50', () async {
+      final requests = <RequestOptions>[];
+      apiClient.dio.httpClientAdapter = FakeHttpClientAdapter((options) {
+        requests.add(options);
+        return page(int.parse(options.uri.queryParameters['page']!));
+      });
+
+      final assets = await assetApi.getAll('p-1', kind: AssetKind.MODEL);
+
+      expect(assets.map((asset) => asset.id), ['a-0', 'a-1', 'a-2']);
+      expect(requests.map((request) => request.uri.queryParameters), [
+        {'kind': 'MODEL', 'page': '0', 'size': '50'},
+        {'kind': 'MODEL', 'page': '1', 'size': '50'},
+        {'kind': 'MODEL', 'page': '2', 'size': '50'},
+      ]);
+    });
+  });
+
   group('upload', () {
     test('POSTs a multipart form with the key, the name and the named file', () async {
       final adapter = RecordingHttpClientAdapter(_assetJson(id: 'new'));

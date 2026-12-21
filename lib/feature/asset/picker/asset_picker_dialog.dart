@@ -17,8 +17,6 @@ import 'package:stelaris_models/stelaris_models.dart';
 /// The kinds the picker lists by default: the models an item can refer to.
 const Set<AssetKind> modelAssetKinds = {AssetKind.MODEL, AssetKind.BBMODEL};
 
-const _pageSize = 50;
-
 /// The tab of the upload, behind the one that lists the assets.
 const _uploadTab = 1;
 
@@ -200,7 +198,8 @@ class _AssetPickerState extends State<AssetPicker>
     });
     try {
       final lists = await Future.wait([
-        for (final kind in widget.kinds) _fetchAll(kind),
+        for (final kind in widget.kinds)
+          ApiService().assetApi.getAll(widget.projectId, kind: kind),
       ]);
       if (!mounted) return;
       final assets = _sortedByKey(lists.expand((list) => list));
@@ -222,22 +221,6 @@ class _AssetPickerState extends State<AssetPicker>
         _loadError = ProblemDetail.fromDioException(error);
         _loading = false;
       });
-    }
-  }
-
-  Future<List<AssetModel>> _fetchAll(AssetKind kind) async {
-    final assets = <AssetModel>[];
-    var page = 0;
-    while (true) {
-      final result = await ApiService().assetApi.getPage(
-        widget.projectId,
-        kind: kind,
-        page: page,
-        size: _pageSize,
-      );
-      assets.addAll(result.items);
-      page++;
-      if (page >= result.totalPages) return assets;
     }
   }
 
