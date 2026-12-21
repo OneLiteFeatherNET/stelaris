@@ -292,6 +292,30 @@ void main() {
     List<String?> charIds(Store<AppState> store) =>
         store.state.selectedFont!.chars.items.map((c) => c.id).toList();
 
+    test('brings in the char that moved up onto the loaded page, which '
+        'loading more would skip', () async {
+      final store = Store<AppState>(
+        initialState: const AppState(selectedFont: font),
+      );
+      respond(
+        reloadedPage: {
+          'items': [
+            c2.toJson(),
+            {'id': 'c3', 'line': 'c'},
+          ],
+          'totalItems': 5,
+          'totalPages': 3,
+          'currentPage': 1,
+          'pageSize': 2,
+        },
+      );
+
+      await store.dispatchAndWait(FontStringDelete('font-1', c1));
+
+      expect(charIds(store), ['c2', 'c3']);
+      expect(store.state.selectedFont!.chars.totalItems, 5);
+    });
+
     test('keeps form edits made while the char is deleted '
         '(regression)', () async {
       final store = Store<AppState>(
