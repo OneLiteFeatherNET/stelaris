@@ -100,7 +100,7 @@ class LoadMoreListAction<T extends DataModel>
     // loaded, so the page no longer continues it.
     if (!identical(list.of(state), current)) return null;
 
-    return list.withList(state, current.append(next));
+    return list.withList(state, current.append(next, idOf: (item) => item.id));
   }
 }
 
@@ -128,13 +128,26 @@ extension PaginatedLoading<T> on PaginatedResult<T> {
   /// Appends [next], the page after [currentPage], to the loaded items. The
   /// counts of [next] win; where the backend left them out (0), the loaded
   /// ones or what was requested are kept.
-  PaginatedResult<T> append(PaginatedResult<T> next) => copyWith(
-    items: [...items, ...next.items],
+  ///
+  /// Items whose id, read by [idOf], is already loaded are left out: an item
+  /// created here was added at the end of the list and comes again with its
+  /// page
+  PaginatedResult<T> append(
+    PaginatedResult<T> next, {
+    required Object? Function(T item) idOf,
+  }) => copyWith(
+    items: [...items, ..._notLoaded(next.items, idOf)],
     totalItems: next.totalItems != 0 ? next.totalItems : totalItems,
     totalPages: next.totalPages != 0 ? next.totalPages : totalPages,
     currentPage: next.currentPage != 0 ? next.currentPage : currentPage + 1,
     pageSize: next.pageSize != 0 ? next.pageSize : requestSize,
   );
+
+  /// The items of [page] whose id, read by [idOf], isn't loaded
+  Iterable<T> _notLoaded(List<T> page, Object? Function(T item) idOf) {
+    final Set<Object?> loaded = {for (final T item in items) idOf(item)};
+    return page.where((item) => !loaded.contains(idOf(item)));
+  }
 
   /// Appends [item], which was just created in the backend, and counts it.
   PaginatedResult<T> adding(T item) =>

@@ -60,7 +60,9 @@ class FontCharLoadMoreAction extends ReduxAction<AppState>
     // Built on the current font, so form edits made while the page loaded
     // are kept.
     return state.copyWith(
-      selectedFont: font.copyWith(chars: current.append(next)),
+      selectedFont: font.copyWith(
+        chars: current.append(next, idOf: (char) => char.id),
+      ),
     );
   }
 }

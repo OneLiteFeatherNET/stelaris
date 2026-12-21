@@ -16,6 +16,9 @@ PaginatedResult<String> page(
   pageSize: pageSize,
 );
 
+/// The strings of the tests are their own ids
+Object? idOf(String item) => item;
+
 void main() {
   group('requestSize', () {
     test('is the size of the loaded pages', () {
@@ -44,7 +47,7 @@ void main() {
         pageSize: 2,
       );
 
-      final merged = loaded.append(next);
+      final merged = loaded.append(next, idOf: idOf);
 
       expect(merged.items, ['a', 'b', 'c', 'd']);
       expect(merged.totalItems, 6);
@@ -63,13 +66,25 @@ void main() {
         pageSize: 2,
       );
 
-      final merged = loaded.append(page(const ['c', 'd']));
+      final merged = loaded.append(page(const ['c', 'd']), idOf: idOf);
 
       expect(merged.items, ['a', 'b', 'c', 'd']);
       expect(merged.totalItems, 6);
       expect(merged.totalPages, 3);
       expect(merged.currentPage, 2);
       expect(merged.pageSize, 2);
+    });
+
+    test('leaves out the items that are already loaded', () {
+      // A created item was added at the end and comes again with its page
+      final loaded = page(const ['a', 'b', 'x'], currentPage: 1, pageSize: 2);
+
+      final merged = loaded.append(
+        page(const ['c', 'x'], currentPage: 2),
+        idOf: idOf,
+      );
+
+      expect(merged.items, ['a', 'b', 'x', 'c']);
     });
   });
 

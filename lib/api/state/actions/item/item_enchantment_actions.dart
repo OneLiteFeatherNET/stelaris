@@ -65,7 +65,12 @@ class ItemEnchantmentLoadMoreAction extends ReduxAction<AppState>
     // Built on the current item, so form edits made while the page loaded
     // are kept.
     return state.copyWith(
-      selectedItem: item.copyWith(enchantments: enchantments.append(next)),
+      selectedItem: item.copyWith(
+        enchantments: enchantments.append(
+          next,
+          idOf: (enchantment) => enchantment.id,
+        ),
+      ),
     );
   }
 }
