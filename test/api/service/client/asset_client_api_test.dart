@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -89,7 +90,7 @@ void main() {
       'pageSize': 200,
     });
 
-    test('loads every page of the kind in pages of 50', () async {
+    test('loads every page of the kind in pages of 200', () async {
       final requests = <RequestOptions>[];
       apiClient.dio.httpClientAdapter = FakeHttpClientAdapter((options) {
         requests.add(options);
@@ -100,10 +101,23 @@ void main() {
 
       expect(assets.map((asset) => asset.id), ['a-0', 'a-1', 'a-2']);
       expect(requests.map((request) => request.uri.queryParameters), [
-        {'kind': 'MODEL', 'page': '0', 'size': '50'},
-        {'kind': 'MODEL', 'page': '1', 'size': '50'},
-        {'kind': 'MODEL', 'page': '2', 'size': '50'},
+        {'kind': 'MODEL', 'page': '0', 'size': '200'},
+        {'kind': 'MODEL', 'page': '1', 'size': '200'},
+        {'kind': 'MODEL', 'page': '2', 'size': '200'},
       ]);
+    });
+
+    test('asks for the pages after the first at once', () async {
+      final adapter = _HoldingAdapter(page);
+      apiClient.dio.httpClientAdapter = adapter;
+
+      final assets = assetApi.getAll('p-1', kind: AssetKind.MODEL);
+      await pumpEventQueue();
+
+      // The later pages are all asked for while none of them answered
+      expect(adapter.asked, [0, 1, 2]);
+      adapter.answerHeld();
+      expect((await assets).map((asset) => asset.id), ['a-0', 'a-1', 'a-2']);
     });
   });
 
@@ -357,4 +371,37 @@ class _RecordingBytesAdapter extends FakeHttpClientAdapter {
     lastRequest = options;
     return super.fetch(options, requestStream, cancelFuture);
   }
+}
+
+/// Answers the first page at once and holds back the later ones until
+/// [answerHeld], to see which pages are asked for meanwhile
+class _HoldingAdapter implements HttpClientAdapter {
+  _HoldingAdapter(this._page);
+
+  final ResponseBody Function(int index) _page;
+  final List<int> asked = [];
+  final List<(int, Completer<ResponseBody>)> _held = [];
+
+  void answerHeld() {
+    for (final (index, completer) in _held) {
+      completer.complete(_page(index));
+    }
+  }
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) {
+    final index = int.parse(options.uri.queryParameters['page']!);
+    asked.add(index);
+    if (index == 0) return Future.value(_page(index));
+    final completer = Completer<ResponseBody>();
+    _held.add((index, completer));
+    return completer.future;
+  }
+
+  @override
+  void close({bool force = false}) {}
 }

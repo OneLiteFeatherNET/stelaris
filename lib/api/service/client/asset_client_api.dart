@@ -58,16 +58,16 @@ class AssetClientApi {
     );
   }
 
-  /// Fetches every asset of [projectId] of [kind], page by page
+  /// Fetches every asset of [projectId] of [kind]. The first page tells how
+  /// many there are, the others are then asked for at once
   Future<List<AssetModel>> getAll(String projectId, {AssetKind? kind}) async {
-    final assets = <AssetModel>[];
-    var page = 0;
-    while (true) {
-      final result = await getPage(projectId, kind: kind, page: page);
-      assets.addAll(result.items);
-      page++;
-      if (page >= result.totalPages) return assets;
-    }
+    const size = 200;
+    final first = await getPage(projectId, kind: kind, size: size);
+    final rest = await Future.wait([
+      for (var page = 1; page < first.totalPages; page++)
+        getPage(projectId, kind: kind, page: page, size: size),
+    ]);
+    return [...first.items, for (final result in rest) ...result.items];
   }
 
   /// Fetches the asset [id] of [projectId].
