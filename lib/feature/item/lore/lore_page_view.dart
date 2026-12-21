@@ -43,7 +43,7 @@ class _LorePageViewState extends State<LorePageView>
 
   @override
   void onLoadMore() {
-    context.dispatch(ItemLoreLoadNextPageAction());
+    context.dispatchListLoad(ItemLoreLoadNextPageAction.new);
   }
 
   @override

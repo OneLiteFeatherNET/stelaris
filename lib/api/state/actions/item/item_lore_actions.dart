@@ -29,9 +29,10 @@ class ItemLoreFetchAction extends ReduxAction<AppState> {
 /// Appends the next page of lore lines to the selected item, if there is one.
 ///
 /// While it loads, `isWaiting(ItemLoreLoadNextPageAction)` is true, and
-/// another one dispatched meanwhile is dropped.
+/// another one dispatched meanwhile is dropped. A failed load doesn't throw,
+/// see [ReportsListLoadFailure]
 class ItemLoreLoadNextPageAction extends ReduxAction<AppState>
-    with NonReentrant {
+    with NonReentrant, ReportsListLoadFailure {
   @override
   Future<AppState?> reduce() async {
     final selectedItem = state.selectedItem;

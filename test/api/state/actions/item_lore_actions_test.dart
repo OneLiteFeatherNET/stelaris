@@ -112,6 +112,26 @@ void main() {
       expect(store.state.selectedItem!.lore.currentPage, 2);
     });
 
+    test('counts failed next lore lines as failed and keeps the loaded '
+        'ones', () async {
+      final store = storeWith(item);
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter.json({
+            'title': 'Service Unavailable',
+            'status': 503,
+            'detail': 'The database is down',
+          }, statusCode: 503);
+
+      await store.dispatchAndWait(ItemLoreLoadNextPageAction());
+
+      expect(store.isFailed(ItemLoreLoadNextPageAction), isTrue);
+      expect(
+        store.exceptionFor(ItemLoreLoadNextPageAction)?.message,
+        'The database is down',
+      );
+      expect(store.state.selectedItem!.lore.items.map((l) => l.id), ['l1']);
+    });
+
     test('counts as waiting while the next lore lines load', () async {
       final store = storeWith(item);
       bool? waitingDuringRequest;
