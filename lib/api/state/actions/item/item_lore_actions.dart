@@ -14,7 +14,7 @@ class ItemLoreFetchAction extends ReduxAction<AppState> {
     final PaginatedResult<ItemLoreDto> result = await ApiService().itemApi
         .getLore(
           selectedItem.id!,
-          page: selectedItem.lore.currentPage,
+          page: 1,
           size: selectedItem.lore.requestSize,
         );
 
