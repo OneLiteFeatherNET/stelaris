@@ -94,6 +94,23 @@ void main() {
     expect(asked, 1);
   });
 
+  testWidgets('asks for more items when the first ones fit on screen', (
+    tester,
+  ) async {
+    var asked = 0;
+    await pumpGrid(
+      tester,
+      width: 700,
+      count: 2,
+      onLoadMore: () => asked++,
+      hasMore: true,
+    );
+
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(asked, 1);
+  });
+
   testWidgets('asks only once when loading more brings nothing', (
     tester,
   ) async {

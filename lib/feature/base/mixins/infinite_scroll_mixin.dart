@@ -29,6 +29,7 @@ mixin InfiniteScrollMixin<T extends StatefulWidget> on State<T> {
     super.initState();
     _lastCount = loadedItemCount();
     scrollController.addListener(_onScroll);
+    _checkAfterFrame();
   }
 
   @override
@@ -42,7 +43,8 @@ mixin InfiniteScrollMixin<T extends StatefulWidget> on State<T> {
     _checkAfterFrame();
   }
 
-  /// Checks once laid out whether the items still end within reach
+  /// Checks once laid out whether the items still end within reach, e.g.
+  /// because they all fit on screen and there is nothing to scroll
   void _checkAfterFrame() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _onScroll();
