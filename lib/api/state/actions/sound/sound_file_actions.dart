@@ -166,15 +166,8 @@ class LoadMoreSoundFiles extends ReduxAction<AppState>
       return null;
     }
 
-    final PaginatedResult<SoundFileSource> entries = model.files;
-
     final updatedSoundEvent = current.copyWith(
-      files: entries.copyWith(
-        items: List.of(entries.items, growable: true)..addAll(files.items),
-        currentPage: files.currentPage,
-        totalPages: files.totalPages,
-        totalItems: files.totalItems,
-      ),
+      files: model.files.append(files, idOf: (file) => file.id),
     );
 
     return state.copyWith(selectedSoundEvent: updatedSoundEvent);

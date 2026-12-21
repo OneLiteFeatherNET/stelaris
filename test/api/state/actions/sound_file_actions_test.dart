@@ -242,6 +242,22 @@ void main() {
       expect(store.state.selectedSoundEvent!.files.currentPage, 2);
     });
 
+    test('leaves out the files that are already loaded', () async {
+      // A linked file was added at the end and comes again with its page
+      final store = storeWith(sound);
+      (ApiService().soundApi as SoundClientApi)
+          .apiClient
+          .dio
+          .httpClientAdapter = FakeHttpClientAdapter.json({
+        ...nextPage,
+        'items': [json('f1'), json('f2')],
+      });
+
+      await store.dispatchAndWait(loadMore());
+
+      expect(fileIds(store), ['f1', 'f2']);
+    });
+
     test('loads the next files only once when asked twice in a row',
         () async {
       final store = storeWith(sound);
