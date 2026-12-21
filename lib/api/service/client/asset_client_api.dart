@@ -58,6 +58,18 @@ class AssetClientApi {
     );
   }
 
+  /// Fetches every asset of [projectId] of [kind]. The first page tells how
+  /// many there are, the others are then asked for at once
+  Future<List<AssetModel>> getAll(String projectId, {AssetKind? kind}) async {
+    const size = 200;
+    final first = await getPage(projectId, kind: kind, size: size);
+    final rest = await Future.wait([
+      for (var page = 1; page < first.totalPages; page++)
+        getPage(projectId, kind: kind, page: page, size: size),
+    ]);
+    return [...first.items, for (final result in rest) ...result.items];
+  }
+
   /// Fetches the asset [id] of [projectId].
   Future<AssetModel> getById(String projectId, String id) async {
     final uri = apiClient.uri('project/$projectId/$_endpoint/$id');
