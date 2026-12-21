@@ -112,6 +112,28 @@ void main() {
       expect(store.state.selectedItem!.enchantments.currentPage, 2);
     });
 
+    test('counts failed next enchantments as failed and keeps the loaded '
+        'ones', () async {
+      final store = storeWith(item);
+      ApiService().itemApi.apiClient.dio.httpClientAdapter =
+          FakeHttpClientAdapter.json({
+            'title': 'Service Unavailable',
+            'status': 503,
+            'detail': 'The database is down',
+          }, statusCode: 503);
+
+      await store.dispatchAndWait(ItemEnchantmentLoadMoreAction());
+
+      expect(store.isFailed(ItemEnchantmentLoadMoreAction), isTrue);
+      expect(
+        store.exceptionFor(ItemEnchantmentLoadMoreAction)?.message,
+        'The database is down',
+      );
+      expect(store.state.selectedItem!.enchantments.items.map((e) => e.id), [
+        'e1',
+      ]);
+    });
+
     test('counts as waiting while the next enchantments load', () async {
       final store = storeWith(item);
       bool? waitingDuringRequest;

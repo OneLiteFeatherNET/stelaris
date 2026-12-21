@@ -35,9 +35,10 @@ class ItemEnchantmentFetchAction extends ReduxAction<AppState> {
 /// one.
 ///
 /// While it loads, `isWaiting(ItemEnchantmentLoadMoreAction)` is true, and
-/// another one dispatched meanwhile is dropped.
+/// another one dispatched meanwhile is dropped. A failed load doesn't throw,
+/// see [ReportsListLoadFailure]
 class ItemEnchantmentLoadMoreAction extends ReduxAction<AppState>
-    with NonReentrant {
+    with NonReentrant, ReportsListLoadFailure {
   @override
   Future<AppState?> reduce() async {
     final selectedItem = state.selectedItem;
