@@ -52,7 +52,11 @@ class _BlockStateCreateDialogState extends State<BlockStateCreateDialog> {
   /// every keystroke
   bool _named = false;
 
-  Map<String, int> get _contexts => contextCountsOf(
+  /// How many blockstates use each block, counted again only once all are
+  /// loaded instead of on every build
+  late Map<String, int> _contexts = _countContexts();
+
+  Map<String, int> _countContexts() => contextCountsOf(
     StoreProvider.state<AppState>(context, notify: false).blockStates.items,
   );
 
@@ -68,7 +72,7 @@ class _BlockStateCreateDialogState extends State<BlockStateCreateDialog> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       await context.dispatchAndWait(LoadAllBlockStatesAction());
-      if (mounted) setState(() {});
+      if (mounted) setState(() => _contexts = _countContexts());
     });
   }
 
